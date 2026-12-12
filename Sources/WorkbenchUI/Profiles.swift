@@ -135,7 +135,7 @@ struct ProfileSummary: Decodable, Sendable {
 struct ProfileStore {
     let root: URL
     let metadata: URL
-    static let standard = Self(
+    static let standalone = Self(
         root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/clashfx"),
         metadata: URL.applicationSupportDirectory.appendingPathComponent("Clash Monitor/Subscriptions")
     )
@@ -148,7 +148,7 @@ struct ProfileStore {
             guard ["yaml", "yml"].contains(url.pathExtension.lowercased()),
                   let values = try? url.resourceValues(forKeys: keys),
                   values.isRegularFile == true, values.isSymbolicLink != true else { return nil }
-            return ProfileFile(url: url)
+            return ProfileFile(url: root.appendingPathComponent(url.lastPathComponent, isDirectory: false))
         }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
@@ -341,7 +341,12 @@ struct ProfilesPage: View {
     @Binding var appearance: Appearance
     let surface: Color
     let host: WorkbenchHost?
-    private let store = ProfileStore.standard
+    private var store: ProfileStore {
+        guard let directory = host?.configurationDirectory else { return .standalone }
+        let metadata = directory.appendingPathComponent(".workbench-subscriptions", isDirectory: true)
+        return ProfileStore(root: directory, metadata: metadata)
+    }
+    private var configurationOwner: String { host == nil ? "ClashFX 管理" : "Workbench 管理" }
     @State private var files: [ProfileFile] = []
     @State private var selected: URL?
     @State private var summary: ProfileSummary?
@@ -390,7 +395,7 @@ struct ProfilesPage: View {
                     ForEach(files) { file in
                         VStack(alignment: .leading, spacing: 5) {
                             Text(file.title).font(.headline).lineLimit(1)
-                            Text(file.isManaged ? (store.source(for: file) == nil ? "本地导入" : "HTTPS 订阅") : "ClashFX 管理")
+                            Text(file.isManaged ? (store.source(for: file) == nil ? "本地导入" : "HTTPS 订阅") : configurationOwner)
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 5)

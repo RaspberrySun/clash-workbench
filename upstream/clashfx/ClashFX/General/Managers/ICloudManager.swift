@@ -22,10 +22,14 @@ class ICloudManager {
 
     private var disposeBag = DisposeBag()
 
-    let useiCloud = BehaviorRelay<Bool>(value: false)
-    let userEnableiCloudRelay = BehaviorRelay<Bool>(value: UserDefaults.standard.bool(forKey: "kUserEnableiCloud"))
+    private static var savedICloudPreference: Bool {
+        !Paths.isWorkbenchEdition && UserDefaults.standard.bool(forKey: "kUserEnableiCloud")
+    }
 
-    var userEnableiCloud: Bool = UserDefaults.standard.bool(forKey: "kUserEnableiCloud") {
+    let useiCloud = BehaviorRelay<Bool>(value: false)
+    let userEnableiCloudRelay = BehaviorRelay<Bool>(value: ICloudManager.savedICloudPreference)
+
+    private(set) var userEnableiCloud = ICloudManager.savedICloudPreference {
         didSet {
             ConfigManager.rememberConfigName(
                 ConfigManager.selectConfigName,
@@ -39,6 +43,7 @@ class ICloudManager {
 
     @discardableResult
     func setUserEnableiCloud(_ enabled: Bool) -> Bool {
+        guard !Paths.isWorkbenchEdition else { return !enabled }
         guard !enabled || icloudAvailable else {
             userEnableiCloud = false
             return false
@@ -49,6 +54,7 @@ class ICloudManager {
     }
 
     func setup() {
+        guard !Paths.isWorkbenchEdition else { return }
         addNotification()
         useiCloud.distinctUntilChanged().subscribe(onNext: {
             [weak self] enabled in
@@ -144,6 +150,10 @@ class ICloudManager {
     }
 
     func getUrl(complete: ((URL?) -> Void)? = nil) {
+        guard !Paths.isWorkbenchEdition else {
+            DispatchQueue.main.async { complete?(nil) }
+            return
+        }
         queue.async {
             guard var url = FileManager.default.url(forUbiquityContainerIdentifier: nil) else {
                 DispatchQueue.main.async {

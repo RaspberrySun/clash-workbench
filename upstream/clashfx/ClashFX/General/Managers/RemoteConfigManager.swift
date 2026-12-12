@@ -28,7 +28,7 @@ class RemoteConfigManager {
     static let shared = RemoteConfigManager()
 
     private init() {
-        if let savedConfigs = UserDefaults.standard.object(forKey: "kRemoteConfigs") as? Data {
+        if let savedConfigs = ProfilePreferences.defaults.object(forKey: "kRemoteConfigs") as? Data {
             let decoder = JSONDecoder()
             if let loadedConfig = try? decoder.decode([RemoteConfigModel].self, from: savedConfigs) {
                 configs = loadedConfig
@@ -44,15 +44,15 @@ class RemoteConfigManager {
         Logger.log("Saving Remote Config Setting")
         let encoder = JSONEncoder()
         if let encoded = try? encoder.encode(configs) {
-            UserDefaults.standard.set(encoded, forKey: "kRemoteConfigs")
+            ProfilePreferences.defaults.set(encoded, forKey: "kRemoteConfigs")
         }
     }
 
     func migrateOldRemoteConfig() {
-        if let url = UserDefaults.standard.string(forKey: "kRemoteConfigUrl"),
+        if let url = ProfilePreferences.defaults.string(forKey: "kRemoteConfigUrl"),
            let name = URL(string: url)?.host {
             configs.append(RemoteConfigModel(url: url, name: name))
-            UserDefaults.standard.removeObject(forKey: "kRemoteConfigUrl")
+            ProfilePreferences.defaults.removeObject(forKey: "kRemoteConfigUrl")
             saveConfigs()
         }
     }
@@ -79,10 +79,10 @@ class RemoteConfigManager {
 
     static var autoUpdateEnable: Bool {
         get {
-            return UserDefaults.standard.object(forKey: "kAutoUpdateEnable") as? Bool ?? true
+            return ProfilePreferences.defaults.object(forKey: "kAutoUpdateEnable") as? Bool ?? true
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: "kAutoUpdateEnable")
+            ProfilePreferences.defaults.set(newValue, forKey: "kAutoUpdateEnable")
             RemoteConfigManager.shared.setupAutoUpdateTimer()
         }
     }
@@ -575,12 +575,12 @@ class RemoteConfigManager {
 
     func migrateLegacyGeneratedRemoteConfigsIfNeeded() {
         let targetVersion = Self.generatedShareLinkTemplateVersion
-        let completedVersion = UserDefaults.standard.integer(forKey: Self.generatedShareLinkMigrationKey)
-        let shouldRunLocalMigration = !UserDefaults.standard.bool(forKey: Self.generatedShareLinkLocalMatchAutoMigrationKey) &&
+        let completedVersion = ProfilePreferences.defaults.integer(forKey: Self.generatedShareLinkMigrationKey)
+        let shouldRunLocalMigration = !ProfilePreferences.defaults.bool(forKey: Self.generatedShareLinkLocalMatchAutoMigrationKey) &&
             (completedVersion < targetVersion || AppVersionUtil.hasVersionChanged || AppVersionUtil.isFirstLaunch)
         let locallyRepairedConfigs = shouldRunLocalMigration ? migrateGeneratedLocalConfigFiles() : []
         if shouldRunLocalMigration {
-            UserDefaults.standard.set(true, forKey: Self.generatedShareLinkLocalMatchAutoMigrationKey)
+            ProfilePreferences.defaults.set(true, forKey: Self.generatedShareLinkLocalMatchAutoMigrationKey)
         }
         guard completedVersion < targetVersion || !locallyRepairedConfigs.isEmpty else { return }
         guard AppVersionUtil.hasVersionChanged || AppVersionUtil.isFirstLaunch || !locallyRepairedConfigs.isEmpty else { return }
@@ -600,7 +600,7 @@ class RemoteConfigManager {
 
         let didRepairSelectedLocalConfig = locallyRepairedConfigs.contains(ConfigManager.selectConfigName)
         guard !candidates.isEmpty else {
-            UserDefaults.standard.set(targetVersion, forKey: Self.generatedShareLinkMigrationKey)
+            ProfilePreferences.defaults.set(targetVersion, forKey: Self.generatedShareLinkMigrationKey)
             if !locallyRepairedConfigs.isEmpty {
                 Logger.log("[Generated Config Migration] Repaired \(locallyRepairedConfigs.count) generated local config fallback rule(s): \(locallyRepairedConfigs.joined(separator: ", "))")
             }
@@ -647,7 +647,7 @@ class RemoteConfigManager {
 
         group.notify(queue: .main) {
             self.saveConfigs()
-            UserDefaults.standard.set(targetVersion, forKey: Self.generatedShareLinkMigrationKey)
+            ProfilePreferences.defaults.set(targetVersion, forKey: Self.generatedShareLinkMigrationKey)
             if !locallyRepairedConfigs.isEmpty {
                 Logger.log("[Generated Config Migration] Repaired \(locallyRepairedConfigs.count) generated local config fallback rule(s): \(locallyRepairedConfigs.joined(separator: ", "))")
             }

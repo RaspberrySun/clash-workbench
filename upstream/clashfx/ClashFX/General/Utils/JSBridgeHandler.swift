@@ -98,8 +98,8 @@ class JsBridgeUtil {
                     return
                 }
 
-                let clashHome = FileManager.default.homeDirectoryForCurrentUser
-                    .appendingPathComponent(".config/clashfx/dashboard")
+                let clashHome = URL(fileURLWithPath: kConfigFolderPath, isDirectory: true)
+                    .appendingPathComponent("dashboard", isDirectory: true)
                 let fm = FileManager.default
                 try? fm.removeItem(at: clashHome)
 

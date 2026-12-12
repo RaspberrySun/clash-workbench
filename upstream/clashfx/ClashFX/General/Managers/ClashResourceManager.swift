@@ -78,7 +78,8 @@ class ClashResourceManager {
 
     static func showCreateConfigDirFailAlert(err: String) {
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("ClashFX fail to create ~/.config/clashfx folder. Please check privileges or manually create folder and restart ClashFX." + err, comment: "")
+        alert.messageText = NSLocalizedString("Could not create the configuration directory.", comment: "")
+        alert.informativeText = "\(kConfigFolderPath)\n\n\(err)"
         alert.alertStyle = .warning
         alert.addButton(withTitle: NSLocalizedString("Quit", comment: ""))
         alert.runModal()

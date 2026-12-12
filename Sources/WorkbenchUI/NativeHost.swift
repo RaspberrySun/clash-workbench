@@ -46,15 +46,17 @@ enum WorkbenchResources {
         case editConfiguration, editCustomRules, manageSubscriptions, settings
     }
 
+    public let configurationDirectory: URL
     let endpoint: () -> Endpoint?
     let status: () -> Status
     let perform: (Action) -> Void
     let activateProfile: (String) async -> Bool
     let selectNode: (String, String) -> Bool
 
-    public init(endpoint: @escaping () -> Endpoint?, status: @escaping () -> Status,
+    public init(configurationDirectory: URL, endpoint: @escaping () -> Endpoint?, status: @escaping () -> Status,
                 perform: @escaping (Action) -> Void, activateProfile: @escaping (String) async -> Bool,
                 selectNode: @escaping (String, String) -> Bool) {
+        self.configurationDirectory = configurationDirectory
         self.endpoint = endpoint
         self.status = status
         self.perform = perform

@@ -108,16 +108,21 @@ class GeneralSettingViewController: NSViewController {
             LaunchAtLogin.shared.isEnabled = $0
         }.disposed(by: disposeBag)
 
-        ICloudManager.shared.userEnableiCloudRelay
-            .map { $0 ? .on : .off }
-            .bind(to: useiCloudButton.rx.state)
-            .disposed(by: disposeBag)
-        useiCloudButton.rx.state.map { $0 == .on }.subscribe { enabled in
-            guard ICloudManager.shared.setUserEnableiCloud(enabled) || !enabled else {
-                NSAlert.alert(with: NSLocalizedString("iCloud not available", comment: ""))
-                return
-            }
-        }.disposed(by: disposeBag)
+        if Paths.isWorkbenchEdition {
+            useiCloudButton.state = .off
+            useiCloudButton.isEnabled = false
+        } else {
+            ICloudManager.shared.userEnableiCloudRelay
+                .map { $0 ? .on : .off }
+                .bind(to: useiCloudButton.rx.state)
+                .disposed(by: disposeBag)
+            useiCloudButton.rx.state.map { $0 == .on }.subscribe { enabled in
+                guard ICloudManager.shared.setUserEnableiCloud(enabled) || !enabled else {
+                    NSAlert.alert(with: NSLocalizedString("iCloud not available", comment: ""))
+                    return
+                }
+            }.disposed(by: disposeBag)
+        }
         reduceNotificationsButton.toolTip = NSLocalizedString("Reduce alerts if notification permission is disabled", comment: "")
         reduceNotificationsButton.state = Settings.disableNoti ? .on : .off
         reduceNotificationsButton.rx.state.map { $0 == .on }.subscribe {

@@ -20,7 +20,7 @@ struct SavedProxyModel: Codable {
     static let key = "SavedProxyModels"
 
     static func loadsFromUserDefault() -> [SavedProxyModel] {
-        if let data = UserDefaults.standard.object(forKey: key) as? Data,
+        if let data = ProfilePreferences.defaults.object(forKey: key) as? Data,
            let models = try? JSONDecoder().decode([SavedProxyModel].self, from: data) {
             var set = Set<String>()
             return models.filter { model in
@@ -35,7 +35,7 @@ struct SavedProxyModel: Codable {
     static func save(_ models: [SavedProxyModel]) {
         do {
             let data = try JSONEncoder().encode(models)
-            UserDefaults.standard.set(data, forKey: key)
+            ProfilePreferences.defaults.set(data, forKey: key)
         } catch let err {
             Logger.log("save model fail,\(err)", level: .error)
             assertionFailure()

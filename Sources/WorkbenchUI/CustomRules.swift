@@ -117,9 +117,7 @@ struct CustomRuleFile: Decodable, Sendable {
     let prepend: [String]
     let append: [String]
 
-    static let url = ProfileStore.standard.root.appendingPathComponent(".profile_mixin.yaml")
-
-    static func read(_ url: URL = Self.url) throws -> Self {
+    static func read(_ url: URL) throws -> Self {
         guard FileManager.default.fileExists(atPath: url.path) else { return Self(prepend: [], append: []) }
         let info = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
         guard info.isRegularFile == true, let fileSize = info.fileSize, fileSize <= 8 * 1024 * 1024 else {
@@ -153,6 +151,10 @@ struct CustomRulesPage: View {
     let surface: Color
     let accent: Color
     let host: WorkbenchHost?
+    private var ruleFileURL: URL {
+        let directory = host?.configurationDirectory ?? ProfileStore.standalone.root
+        return directory.appendingPathComponent(".profile_mixin.yaml")
+    }
     @State private var rules: [CustomRule] = []
     @State private var runtime: RuntimeRuleSnapshot?
     @State private var matches: [RuleKey: RuntimeRuleSnapshot.Rule] = [:]
@@ -179,8 +181,8 @@ struct CustomRulesPage: View {
                     Button("编辑自定义规则") { host.perform(.editCustomRules) }
                 }
                 Button("在 Finder 中显示") {
-                    NSWorkspace.shared.activateFileViewerSelecting([CustomRuleFile.url])
-                }.disabled(!FileManager.default.fileExists(atPath: CustomRuleFile.url.path))
+                    NSWorkspace.shared.activateFileViewerSelecting([ruleFileURL])
+                }.disabled(!FileManager.default.fileExists(atPath: ruleFileURL.path))
             }
             HStack(spacing: 12) {
                 summary("自定义规则", value: String(rules.count), icon: "list.bullet")
@@ -252,7 +254,8 @@ struct CustomRulesPage: View {
     private func refresh() async {
         loading = true
         defer { if !Task.isCancelled { loading = false } }
-        async let disk = Task.detached { Result { try CustomRuleFile.read() } }.value
+        let file = ruleFileURL
+        async let disk = Task.detached { Result { try CustomRuleFile.read(file) } }.value
         async let current = monitor.customRuleSnapshot()
         let (saved, live) = await (disk, current)
         guard !Task.isCancelled else { return }

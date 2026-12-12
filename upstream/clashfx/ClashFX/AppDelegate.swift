@@ -556,10 +556,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private lazy var dnsSnapshotStore = TunDNSSnapshotStore(
         defaults: .standard,
-        journalURL: URL(fileURLWithPath: kConfigFolderPath).appendingPathComponent(".tun_dns_snapshot.json")
+        journalURL: Paths.sharedDNSSnapshotURL
     )
     private var hasSavedDNSInfo: Bool {
-        FileManager.default.fileExists(atPath: kConfigFolderPath + ".tun_dns_snapshot.json") ||
+        FileManager.default.fileExists(atPath: Paths.sharedDNSSnapshotURL.path) ||
             !(UserDefaults.standard.dictionary(forKey: "kSavedDNSInfo") ?? [:]).isEmpty
     }
 
@@ -600,9 +600,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             runtimeLaunchBlocked = false
             return true
         case .occupied:
-            rejectRuntimeLaunch(message: NSLocalizedString(
-                "ClashFX is already running. This copy will close to protect the active proxy.", comment: ""
-            ))
+            let message = isWorkbenchEdition
+                ? NSLocalizedString("Another ClashFX or Clash Workbench instance is already running. This copy will close to protect the active proxy.", comment: "")
+                : NSLocalizedString("ClashFX is already running. This copy will close to protect the active proxy.", comment: "")
+            rejectRuntimeLaunch(message: message)
         case .unavailable:
             rejectRuntimeLaunch(message: NSLocalizedString("ClashFX could not obtain exclusive runtime control.", comment: ""))
         }
@@ -611,7 +612,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func rejectRuntimeLaunch(message: String) {
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("ClashFX", comment: "")
+        alert.messageText = isWorkbenchEdition ? "Clash Workbench" : NSLocalizedString("ClashFX", comment: "")
         alert.informativeText = message
         alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
         alert.runModal()
@@ -736,7 +737,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Logger.log("applicationWillFinishLaunching")
         signal(SIGPIPE, SIG_IGN)
         // crash recorder
-        failLaunchProtect()
+        if !isWorkbenchEdition {
+            failLaunchProtect()
+        }
         NSAppleEventManager.shared()
             .setEventHandler(self,
                              andSelector: #selector(handleURL(event:reply:)),
@@ -746,7 +749,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard ownsRuntimeControl else { return }
-        Paths.migrateFromLegacyIfNeeded()
+        if isWorkbenchEdition {
+            let prefersICloud = UserDefaults.standard.bool(forKey: "kUserEnableiCloud")
+            let fm = FileManager.default
+            let cloudDocuments = prefersICloud && !fm.fileExists(atPath: kConfigFolderPath)
+                ? fm.url(forUbiquityContainerIdentifier: nil)?.appendingPathComponent("Documents", isDirectory: true)
+                : nil
+            do {
+                try Paths.prepareWorkbenchDirectory(iCloudDocuments: cloudDocuments)
+            } catch {
+                runtimeLaunchBlocked = true
+                rejectRuntimeLaunch(message: NSLocalizedString("Could not copy the ClashFX configuration into the Workbench directory.", comment: "") + "\n\n" + error.localizedDescription)
+                return
+            }
+            ProfilePreferences.migrateFromClashFXIfNeeded(prefersICloud: prefersICloud)
+            failLaunchProtect()
+        } else {
+            Paths.migrateFromLegacyIfNeeded()
+        }
         Logger.log("applicationDidFinishLaunching")
         Logger.log("Appversion: \(AppVersionUtil.currentVersion) \(AppVersionUtil.currentBuild)")
         ProcessInfo.processInfo.disableSuddenTermination()
@@ -846,7 +866,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // start proxy
         Logger.log("initClashCore")
-        initClashCore()
+        let coreStatus = kConfigFolderPath.withCString { home in
+            initClashCoreWithHomeDir(UnsafeMutablePointer(mutating: home))
+        }
+        guard coreStatus == 0 else {
+            Logger.log("Could not initialize the embedded core configuration directory", level: .error)
+            NSAlert.alert(with: NSLocalizedString("Could not initialize the proxy engine.", comment: ""))
+            return
+        }
         Logger.log("initClashCore finish")
         setupData()
         prepareStartupProxyRecoveryIfNeeded()
@@ -1700,12 +1727,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             let secret: String
         }
 
-        // setup ui config first — copy bundled dashboard into ~/.config/clashfx/
+        // Keep the dashboard under the selected configuration directory.
         // so it passes mihomo's safe-path check (which rejects DerivedData paths)
         if let bundleDashboard = Bundle.main.resourceURL?.appendingPathComponent("dashboard"),
            FileManager.default.fileExists(atPath: bundleDashboard.path) {
-            let clashHome = FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent(".config/clashfx/dashboard")
+            let clashHome = URL(fileURLWithPath: kConfigFolderPath, isDirectory: true)
+                .appendingPathComponent("dashboard", isDirectory: true)
             let fm = FileManager.default
 
             if fm.fileExists(atPath: clashHome.path) {
@@ -4271,7 +4298,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension AppDelegate {
     private var isWorkbenchEdition: Bool {
-        Bundle.main.object(forInfoDictionaryKey: "ClashWorkbenchEdition") as? Bool == true
+        Paths.isWorkbenchEdition
     }
 
     private func installWorkbenchPanelMenuItem() {
@@ -4290,6 +4317,7 @@ extension AppDelegate {
         guard isWorkbenchEdition, ownsRuntimeControl else { return }
         if workbenchWindow == nil {
             let host = WorkbenchHost(
+                configurationDirectory: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true),
                 endpoint: { [weak self] in
                     guard self?.ownsRuntimeControl == true, ConfigManager.shared.isRunning,
                           RemoteControlManager.selectConfig == nil,
@@ -7673,22 +7701,29 @@ extension AppDelegate {
             }
         }
         cleanupSettlement = activeCleanupSettlement
+        let homes = isWorkbenchEdition ? [kConfigFolderPath, kClashFXConfigFolderPath] : [kConfigFolderPath]
         activeCleanupSettlement.scheduleTimeout(
-            after: Self.staleEnhancedCoreCleanupTimeout,
+            after: Self.staleEnhancedCoreCleanupTimeout * Double(homes.count),
             outcome: { .unknown }
         )
-        helper.cleanupMihomoCore(
-            withBinaryPath: binaryPath,
-            configPath: kConfigFolderPath + ".enhanced_config.",
-            homeDir: kConfigFolderPath
-        ) { error in
-            if let error {
-                Logger.log("Stale mihomo_core cleanup failed: \(error)", level: .warning)
-                _ = activeCleanupSettlement.finish(.failed(error))
-            } else {
+        func cleanNextHome(_ remainingHomes: ArraySlice<String>) {
+            guard ownsRuntimeControl, !activeCleanupSettlement.isSettled else { return }
+            guard let home = remainingHomes.first else {
                 _ = activeCleanupSettlement.finish(.confirmedStopped)
+                return
+            }
+            helper.cleanupMihomoCore(withBinaryPath: binaryPath, configPath: home + ".enhanced_config.", homeDir: home) { error in
+                if let error {
+                    Logger.log("Stale mihomo_core cleanup failed: \(error)", level: .warning)
+                    _ = activeCleanupSettlement.finish(.failed(error))
+                } else {
+                    DispatchQueue.main.async {
+                        cleanNextHome(remainingHomes.dropFirst())
+                    }
+                }
             }
         }
+        cleanNextHome(homes[...])
     }
 
     private func verifyStaleCoreIsStopped(completion: @escaping (StartupCoreCleanupEvidence) -> Void) {
@@ -8792,7 +8827,7 @@ extension AppDelegate {
             return
         #else
             UserDefaults.standard.register(defaults: ["NSApplicationCrashOnExceptions": false])
-            let x = UserDefaults.standard
+            let x = isWorkbenchEdition ? ProfilePreferences.defaults : .standard
             var launch_fail_times = 0
             if let xx = x.object(forKey: "launch_fail_times") as? Int { launch_fail_times = xx }
             launch_fail_times += 1
@@ -8801,7 +8836,9 @@ extension AppDelegate {
                 // 发生连续崩溃
                 ConfigFileManager.backupAndRemoveConfigFile()
                 try? FileManager.default.removeItem(atPath: kConfigFolderPath + "Country.mmdb")
-                if let domain = Bundle.main.bundleIdentifier {
+                if isWorkbenchEdition {
+                    ProfilePreferences.reset()
+                } else if let domain = Bundle.main.bundleIdentifier {
                     UserDefaults.standard.removePersistentDomain(forName: domain)
                     UserDefaults.standard.synchronize()
                 }

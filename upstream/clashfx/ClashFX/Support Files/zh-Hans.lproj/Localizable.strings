@@ -933,6 +933,10 @@
 
 /* Runtime ownership and bounded System Proxy recovery */
 "ClashFX is already running. This copy will close to protect the active proxy." = "ClashFX 已在运行。此副本将关闭，以保护当前代理。";
+"Another ClashFX or Clash Workbench instance is already running. This copy will close to protect the active proxy." = "另一个 ClashFX 或 Clash Workbench 已在运行。为保护当前代理，此副本将退出。";
+"Could not copy the ClashFX configuration into the Workbench directory." = "无法将 ClashFX 配置复制到 Workbench 目录。";
+"Could not initialize the proxy engine." = "无法初始化代理引擎。";
+"Could not create the configuration directory." = "无法创建配置目录。";
 "ClashFX could not obtain exclusive runtime control." = "ClashFX 无法取得独占运行控制权。";
 "System Proxy recovery paused after repeated conflicts. Click to retry." = "系统代理恢复因持续冲突已暂停。点击可重试。";
 

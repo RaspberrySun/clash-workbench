@@ -29,6 +29,31 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+func TestEmbeddedCoreHomeUsesExplicitConfigurationDirectory(t *testing.T) {
+	originalHome, originalConfig := C.Path.HomeDir(), C.Path.Config()
+	t.Cleanup(func() {
+		C.SetHomeDir(originalHome)
+		C.SetConfig(originalConfig)
+	})
+
+	home := filepath.Join(t.TempDir(), ".config", "clashwb")
+	if !setEmbeddedCoreHome(home + string(filepath.Separator)) {
+		t.Fatal("embedded core rejected an absolute configuration directory")
+	}
+	wantConfig := filepath.Join(home, "config.yaml")
+	for _, invalid := range []string{"", "relative/clashwb", string(filepath.Separator)} {
+		if setEmbeddedCoreHome(invalid) {
+			t.Errorf("embedded core accepted invalid configuration directory %q", invalid)
+		}
+	}
+	if actual := C.Path.HomeDir(); actual != home {
+		t.Errorf("core home = %q, want %q", actual, home)
+	}
+	if actual := C.Path.Config(); actual != wantConfig {
+		t.Errorf("core config = %q, want %q", actual, wantConfig)
+	}
+}
+
 type delayedURLTestAdapter struct {
 	*outbound.Base
 	mu    sync.RWMutex

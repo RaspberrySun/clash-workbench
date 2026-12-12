@@ -167,14 +167,14 @@ private struct WorldMap: View {
 
     var body: some View {
         Canvas { context, size in
-            let span = 146.0
-            let scale = min((size.width - 10) / 360, (size.height - 12) / span)
+            let span: CGFloat = 146
+            let scale: CGFloat = min((size.width - 10) / 360, (size.height - 12) / span)
             guard scale > 0 else { return }
             let left = (size.width - 360 * scale) / 2
             let top = (size.height - span * scale) / 2
 
             func point(_ x: Double, _ y: Double) -> CGPoint {
-                CGPoint(x: left + (x + 180) * scale, y: top + (84 - y) * scale)
+                CGPoint(x: left + CGFloat(x + 180) * scale, y: top + CGFloat(84 - y) * scale)
             }
 
             var grid = Path()
@@ -204,7 +204,7 @@ private struct WorldMap: View {
 
             if let coordinate = location?.coordinate {
                 let pin = point(coordinate.longitude, min(84, max(-62, coordinate.latitude)))
-                func circle(_ radius: Double) -> Path {
+                func circle(_ radius: CGFloat) -> Path {
                     Path(ellipseIn: CGRect(x: pin.x - radius, y: pin.y - radius, width: radius * 2, height: radius * 2))
                 }
                 context.fill(circle(13), with: .color(accent.opacity(0.20)))

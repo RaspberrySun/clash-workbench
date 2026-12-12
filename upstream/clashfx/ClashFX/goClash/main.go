@@ -1071,6 +1071,22 @@ func installEmbeddedRuntimeMutationGate() {
 
 //export initClashCore
 func initClashCore() {
+	homeDir, _ := os.UserHomeDir()
+	initializeEmbeddedCore(filepath.Join(homeDir, ".config", "clashfx"))
+}
+
+//export initClashCoreWithHomeDir
+func initClashCoreWithHomeDir(homeDir *C.char) C.int {
+	if !initializeEmbeddedCore(C.GoString(homeDir)) {
+		return -1
+	}
+	return 0
+}
+
+func initializeEmbeddedCore(homeDir string) bool {
+	if !setEmbeddedCoreHome(homeDir) {
+		return false
+	}
 	installEmbeddedRuntimeMutationGate()
 	// Reserve at least one CPU core for the UI thread to prevent Go goroutines
 	// from saturating all cores during heavy operations (config switch, health checks)
@@ -1078,12 +1094,17 @@ func initClashCore() {
 	if numCPU > 2 {
 		runtime.GOMAXPROCS(numCPU - 1)
 	}
+	return true
+}
 
-	homeDir, _ := os.UserHomeDir()
-	clashHome := filepath.Join(homeDir, ".config", "clashfx")
+func setEmbeddedCoreHome(homeDir string) bool {
+	clashHome := filepath.Clean(homeDir)
+	if !filepath.IsAbs(clashHome) || clashHome == string(filepath.Separator) {
+		return false
+	}
 	constant.SetHomeDir(clashHome)
-	configFile := filepath.Join(constant.Path.HomeDir(), constant.Path.Config())
-	constant.SetConfig(configFile)
+	constant.SetConfig(filepath.Join(clashHome, "config.yaml"))
+	return true
 }
 
 func readConfig(path string) ([]byte, error) {

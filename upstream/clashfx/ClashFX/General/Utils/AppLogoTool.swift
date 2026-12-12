@@ -7,7 +7,7 @@ import AppKit
 import CoreServices
 
 enum AppLogoTool {
-    static let customLogoPath = (NSHomeDirectory() as NSString).appendingPathComponent("/.config/clashfx/appLogo.png")
+    static let customLogoPath = kConfigFolderPath + "appLogo.png"
     private static let selectedLogoKey: String = {
         let isWorkbench = Bundle.main.object(forInfoDictionaryKey: "ClashWorkbenchEdition") as? Bool == true
         return isWorkbench ? "AppLogoTool.workbenchSelectedLogo" : "AppLogoTool.selectedLogo"

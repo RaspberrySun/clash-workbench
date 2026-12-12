@@ -281,9 +281,7 @@ class PrivilegedHelperManager {
     }
 
     private func loadPendingDNSRecoverySnapshot() -> PendingDNSRecoverySnapshot {
-        let journalURL = URL(fileURLWithPath: kConfigFolderPath)
-            .appendingPathComponent(".tun_dns_snapshot.json")
-        let snapshot = TunDNSSnapshotStore(defaults: .standard, journalURL: journalURL).load()
+        let snapshot = TunDNSSnapshotStore(defaults: .standard, journalURL: Paths.sharedDNSSnapshotURL).load()
         guard !snapshot.isEmpty else { return .none }
         if let error = snapshot["error"] as? String {
             return .invalid(error)

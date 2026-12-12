@@ -19,7 +19,7 @@ jobs:
           - arch: arm64
             runner: macos-26
           - arch: x86_64
-            runner: macos-26-intel
+            runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -34,11 +34,25 @@ jobs:
         with:
           go-version: '1.25'
           cache-dependency-path: upstream/clashfx/ClashFX/goClash/go.sum
+      - name: Select Xcode SDK for Intel
+        if: matrix.arch == 'x86_64'
+        run: |
+          developer_dir=/Applications/Xcode_26.3.app/Contents/Developer
+          DEVELOPER_DIR="$developer_dir" xcodebuild -version
+          echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+      - name: Prepare the native core and dependencies
+        timeout-minutes: 15
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          PYTHONUNBUFFERED: '1'
+          CLASHFX_NATIVE_CORE: ${{ matrix.arch }}
+        run: bash upstream/clashfx/install_dependency.sh
       - name: Build integrated app
+        timeout-minutes: 20
         env:
           GIT_TERMINAL_PROMPT: '0'
           WORKBENCH_ARCH: ${{ matrix.arch }}
-        run: ./build-workbench.sh --prepare
+        run: ./build-workbench.sh
       - name: Package verified build
         env:
           WORKBENCH_ARCH: ${{ matrix.arch }}
@@ -80,9 +94,9 @@ jobs:
           - Apple 芯片 / Apple silicon (M-series): `Clash-Workbench-macOS-arm64.zip`
           - Intel 芯片 / Intel: `Clash-Workbench-macOS-x86_64.zip`
 
-          解压后将 **Clash Workbench.app** 移到「应用程序」。使用前请退出官方 ClashFX，并导入你自己的配置。
+          解压后将 **Clash Workbench.app** 移到「应用程序」。使用前请退出官方 ClashFX。首次启动会把现有配置复制到 `~/.config/clashwb`。
 
-          Unzip the archive and move **Clash Workbench.app** to Applications. Quit the official ClashFX app before launching Workbench and import your own configuration.
+          Unzip the archive and move **Clash Workbench.app** to Applications. Quit the official ClashFX app before launching Workbench. The first launch copies existing configuration to `~/.config/clashwb`.
 
           此预览版使用临时签名，尚未经过 Apple 公证。系统可能阻止首次打开，TUN 和系统代理的授权需在目标 Mac 上验证。
 

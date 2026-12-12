@@ -12,14 +12,16 @@ Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗
 
 | Mac | 下载 ZIP |
 | --- | --- |
-| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-arm64.zip) |
-| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-x86_64.zip) |
+| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-arm64.zip) |
+| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-x86_64.zip) |
 
-[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.1-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
+[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.2-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
 
 1. 解压对应的 ZIP，将 **Clash Workbench.app** 拖到「应用程序」。
-2. 如果原装 ClashFX 正在运行，先从菜单栏退出。两个客户端共用配置目录和系统组件。
-3. 打开 Clash Workbench，在「配置」页导入并启用你自己的 Clash YAML 文件。也可以从订阅管理中添加订阅。
+2. 如果原装 ClashFX 正在运行，先从菜单栏退出，让 Workbench 接管本机代理。
+3. 首次打开 Workbench 时，应用会把现有 ClashFX 配置、分流规则、订阅和节点选择复制到独立目录 `~/.config/clashwb`。如果是全新安装，可以在「配置」页导入 Clash YAML，或从订阅管理添加订阅。
+
+之后，Workbench 在新目录保存配置，并沿用原有的系统代理互斥保护。首次迁移会带上本机可读的 iCloud 配置副本，Workbench 后续使用本地配置。YAML 中手写的绝对文件路径按原值保留。
 
 > **预览版**使用临时签名，尚未经过 Apple 公证。macOS 可能阻止首次打开。TUN 和系统代理的授权需在目标 Mac 上验证。
 

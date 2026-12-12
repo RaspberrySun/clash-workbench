@@ -11,10 +11,63 @@ import Foundation
 import RxCocoa
 import RxSwift
 
+enum ProfilePreferences {
+    private static let workbenchDomain = "com.clashfx.workbench.profiles"
+    private static let migrationKey = "didMigrateClashFXProfilePreferences"
+    static let selectedConfigNameKey = "selectConfigName"
+    static let selectedLocalConfigNameKey = "selectedLocalConfigName"
+    static let selectedICloudConfigNameKey = "selectedICloudConfigName"
+
+    static let defaults: UserDefaults = {
+        guard Paths.isWorkbenchEdition else { return .standard }
+        guard let workbench = UserDefaults(suiteName: workbenchDomain) else {
+            preconditionFailure("Could not open the Workbench profile preferences")
+        }
+        return workbench
+    }()
+
+    static func migrateFromClashFXIfNeeded(prefersICloud: Bool) {
+        guard Paths.isWorkbenchEdition, !defaults.bool(forKey: migrationKey) else { return }
+        let legacy = UserDefaults.standard
+        let subscriptionKeys = [
+            "kRemoteConfigs",
+            "kRemoteConfigUrl",
+            "kAutoUpdateEnable",
+            "configAutoUpdateInterval",
+            "kGeneratedShareLinkRemoteConfigMigrationVersion",
+            "kGeneratedShareLinkLocalMatchAutoMigrated",
+            SavedProxyModel.key,
+        ]
+        for key in subscriptionKeys where defaults.object(forKey: key) == nil {
+            if let value = legacy.object(forKey: key) {
+                defaults.set(value, forKey: key)
+            }
+        }
+
+        let legacySelectionKeys = prefersICloud
+            ? [selectedConfigNameKey, selectedICloudConfigNameKey, selectedLocalConfigNameKey]
+            : [selectedLocalConfigNameKey, selectedConfigNameKey]
+        let availableProfiles = Set(ConfigManager.getConfigFilesList())
+        let candidates = [defaults.string(forKey: selectedConfigNameKey), defaults.string(forKey: selectedLocalConfigNameKey)]
+            + legacySelectionKeys.map { legacy.string(forKey: $0) }
+        if let selected = candidates.compactMap({ $0 }).first(where: availableProfiles.contains) {
+            for key in [selectedConfigNameKey, selectedLocalConfigNameKey] where defaults.object(forKey: key) == nil {
+                defaults.set(selected, forKey: key)
+            }
+        }
+        defaults.set(true, forKey: migrationKey)
+    }
+
+    static func reset() {
+        guard Paths.isWorkbenchEdition else { return }
+        defaults.removePersistentDomain(forName: workbenchDomain)
+        // A reset should not import the legacy preferences again on the next launch.
+        defaults.set(true, forKey: migrationKey)
+    }
+}
+
 class ConfigManager {
     static let shared = ConfigManager()
-    private static let selectedLocalConfigNameKey = "selectedLocalConfigName"
-    private static let selectedICloudConfigNameKey = "selectedICloudConfigName"
     private let disposeBag = DisposeBag()
     var apiPort = "8080"
     var allowExternalControl = false
@@ -47,25 +100,25 @@ class ConfigManager {
 
     static var selectConfigName: String {
         get {
-            return UserDefaults.standard.string(forKey: "selectConfigName") ?? "config"
+            return ProfilePreferences.defaults.string(forKey: ProfilePreferences.selectedConfigNameKey) ?? "config"
         }
         set {
-            UserDefaults.standard.set(newValue, forKey: "selectConfigName")
+            ProfilePreferences.defaults.set(newValue, forKey: ProfilePreferences.selectedConfigNameKey)
             rememberConfigName(newValue, forICloudStorage: ICloudManager.shared.useiCloud.value)
             watchCurrentConfigFile()
         }
     }
 
     static func rememberedConfigName(forICloudStorage usesICloud: Bool) -> String? {
-        UserDefaults.standard.string(forKey: selectedConfigNameKey(forICloudStorage: usesICloud))
+        ProfilePreferences.defaults.string(forKey: selectedConfigNameKey(forICloudStorage: usesICloud))
     }
 
     static func rememberConfigName(_ configName: String, forICloudStorage usesICloud: Bool) {
-        UserDefaults.standard.set(configName, forKey: selectedConfigNameKey(forICloudStorage: usesICloud))
+        ProfilePreferences.defaults.set(configName, forKey: selectedConfigNameKey(forICloudStorage: usesICloud))
     }
 
     private static func selectedConfigNameKey(forICloudStorage usesICloud: Bool) -> String {
-        usesICloud ? selectedICloudConfigNameKey : selectedLocalConfigNameKey
+        usesICloud ? ProfilePreferences.selectedICloudConfigNameKey : ProfilePreferences.selectedLocalConfigNameKey
     }
 
     static func watchCurrentConfigFile() {
@@ -138,7 +191,7 @@ class ConfigManager {
         guard oldName != newName else { return }
 
         if selectConfigName == oldName {
-            UserDefaults.standard.set(newName, forKey: "selectConfigName")
+            ProfilePreferences.defaults.set(newName, forKey: ProfilePreferences.selectedConfigNameKey)
         }
 
         for usesICloud in [false, true] where rememberedConfigName(forICloudStorage: usesICloud) == oldName {

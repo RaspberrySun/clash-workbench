@@ -17,7 +17,7 @@ enum StatusItemTool {
 
     static let defaultMenuIconID = "default"
     static let customMenuIconID = "custom"
-    static let customImagePath = (NSHomeDirectory() as NSString).appendingPathComponent("/.config/clashfx/menuImage.png")
+    static let customImagePath = kConfigFolderPath + "menuImage.png"
 
     static let builtInMenuIcons: [BuiltInMenuIcon] = [
         BuiltInMenuIcon(id: "cat-outline-face", title: NSLocalizedString("Outline Face Cat", comment: ""), resourceName: "menu-cat-outline-face"),

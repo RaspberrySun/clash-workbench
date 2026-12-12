@@ -12,14 +12,16 @@ Clash Workbench is a native macOS proxy client based on ClashFX. Its main window
 
 | Mac | Download ZIP |
 | --- | --- |
-| Apple silicon (M-series) | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-arm64.zip) |
-| Intel | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-x86_64.zip) |
+| Apple silicon (M-series) | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-arm64.zip) |
+| Intel | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-x86_64.zip) |
 
-[Release notes and SHA-256 checksums](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.1-preview) · [All releases](https://github.com/RaspberrySun/clash-workbench/releases)
+[Release notes and SHA-256 checksums](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.2-preview) · [All releases](https://github.com/RaspberrySun/clash-workbench/releases)
 
 1. Unzip the archive and drag **Clash Workbench.app** to **Applications**.
-2. Quit the official ClashFX app from the menu bar if it is running. The two clients share a configuration directory and system components.
-3. Launch Clash Workbench and import and activate your own Clash YAML file on the configuration page. You can also add a subscription through the subscription manager.
+2. Quit the official ClashFX app from the menu bar if it is running. This lets Workbench take control of the system proxy.
+3. On first launch, Workbench copies existing ClashFX profiles, routing rules, subscriptions, and node selections into its own directory at `~/.config/clashwb`. On a fresh installation, import a Clash YAML profile on the configuration page or add a subscription.
+
+Workbench stores subsequent configuration changes in its own directory, while the apps continue to take turns controlling the system proxy. First launch also imports locally available iCloud profile copies. Workbench uses local profiles after that. Absolute file paths in YAML are preserved.
 
 > This **preview** is ad hoc signed and has yet to be notarized by Apple. macOS may block the first launch. TUN and system proxy authorization need to be verified on the target Mac.
 
