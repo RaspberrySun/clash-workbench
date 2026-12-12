@@ -1,0 +1,11 @@
+.DS_Store
+*.app/
+*.icns
+.build/
+DerivedData/
+*.xcuserstate
+*.xcuserdata/
+.env
+.env.*
+*.yaml
+*.yml
