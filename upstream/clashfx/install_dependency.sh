@@ -10,7 +10,11 @@ REPOSITORY_ROOT="$(cd "$(dirname "$0")" && pwd)"
 echo "Build Clash core"
 
 cd "$REPOSITORY_ROOT/ClashFX/goClash"
-python3 build_clash_universal.py
+if [ -n "${CLASHFX_NATIVE_CORE:-}" ]; then
+    python3 build_clash_universal.py --native
+else
+    python3 build_clash_universal.py
+fi
 cd "$REPOSITORY_ROOT"
 
 echo "Pod install"

@@ -2,7 +2,8 @@ name: Build macOS application
 
 on:
   push:
-    branches: [main, integrate/native-desktop]
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -10,7 +11,16 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    name: Build macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-26
+          - arch: x86_64
+            runner: macos-26-intel
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
@@ -27,12 +37,57 @@ jobs:
       - name: Build integrated app
         env:
           GIT_TERMINAL_PROMPT: '0'
+          WORKBENCH_ARCH: ${{ matrix.arch }}
         run: ./build-workbench.sh --prepare
       - name: Package verified build
+        env:
+          WORKBENCH_ARCH: ${{ matrix.arch }}
         run: |
-          /usr/bin/ditto -c -k --keepParent "build-output/Clash Workbench.app" "build-output/Clash-Workbench-macOS.zip"
+          /usr/bin/ditto -c -k --keepParent "build-output/Clash Workbench.app" "build-output/Clash-Workbench-macOS-${WORKBENCH_ARCH}.zip"
       - uses: actions/upload-artifact@v6
         with:
-          name: Clash-Workbench-macOS
-          path: build-output/Clash-Workbench-macOS.zip
+          name: Clash-Workbench-macOS-${{ matrix.arch }}
+          path: build-output/Clash-Workbench-macOS-${{ matrix.arch }}.zip
+          compression-level: 0
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: Clash-Workbench-macOS-*
+          merge-multiple: true
+          path: dist
+      - name: Publish both preview packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: dist
+        run: |
+          arm=Clash-Workbench-macOS-arm64.zip
+          intel=Clash-Workbench-macOS-x86_64.zip
+          test -s "$arm"
+          test -s "$intel"
+          sha256sum "$arm" "$intel" > SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          ## macOS 13 或更新版本 / macOS 13 or later
+
+          - Apple 芯片 / Apple silicon (M-series): `Clash-Workbench-macOS-arm64.zip`
+          - Intel 芯片 / Intel: `Clash-Workbench-macOS-x86_64.zip`
+
+          解压后将 **Clash Workbench.app** 移到「应用程序」。使用前请退出官方 ClashFX，并导入你自己的配置。
+
+          Unzip the archive and move **Clash Workbench.app** to Applications. Quit the official ClashFX app before launching Workbench and import your own configuration.
+
+          此预览版使用临时签名，尚未经过 Apple 公证。系统可能阻止首次打开，TUN 和系统代理的授权需在目标 Mac 上验证。
+
+          This preview is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. TUN and system proxy authorization need to be verified on the target Mac.
+          EOF
+          gh release create "$GITHUB_REF_NAME" "$arm" "$intel" SHA256SUMS.txt \
+            --verify-tag --prerelease --title "Clash Workbench $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
