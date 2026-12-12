@@ -1,28 +1,30 @@
-# Clash Monitor
+# Clash Workbench
 
-Clash Monitor 是一个独立的 macOS 桌面面板，通过本机控制器连接正在运行的 ClashFX。
+Clash Workbench 把 ClashFX 的 macOS 菜单栏客户端和原生监控面板打包在一起。菜单栏中的「打开 Workbench 面板」会打开内置面板。面板使用同一个运行中的 Mihomo 控制器。
 
-## 功能
+## 完整应用
 
-- 在首页查看公网出口地图、实时上传和下载，以及按应用归类的活跃连接和流量。
-- 用应用图标卡片查看代理组、节点和路由。可手动选择的代理组支持切换节点，并按应用域名测试延迟。
-- 预览 ClashFX 配置中的代理组、节点和规则，查看自定义规则与当前运行规则的匹配状态。
-- 导入本地 YAML 或 HTTPS 订阅，更新和删除由面板管理的配置。
-- 支持跟随系统、浅色和深色外观。
+需要 macOS 13 或更新版本、完整 Xcode、Go、Python 3 和 Ruby Bundler。首次构建：
 
-## 本地构建
+```sh
+./build-workbench.sh --prepare
+```
 
-需要 macOS 13 或更新版本和 Xcode 命令行工具。在项目目录运行：
+以后运行 `./build-workbench.sh`。应用包输出到 `build-output/Clash Workbench.app`。上游 Helper 的授权和签名校验保留。要验证 TUN，请使用符合上游要求的签名并按正常流程授权。整合版与官方 ClashFX 共用运行时身份和配置，启动整合版前请先退出官方客户端。整合版通过本仓库更新。
+
+## 单独构建面板
+
+只有 Xcode 命令行工具时也可以构建面板。面板可以连接已经安装、正在运行的 ClashFX。它只连接本机的回环地址。
 
 ```sh
 ./build.sh
-open "Clash Monitor.app"
+open "build-output/Clash Workbench Panel.app"
 ```
 
-构建脚本生成使用本地临时签名的应用包。此仓库发布源码和构建资源，应用包由本地生成。
+面板支持公网出口地图、实时和分应用流量、节点切换及按应用域名测速。配置页可以预览代理组、节点、订阅规则和自定义分流，也可以导入本地 YAML 或 HTTPS 订阅。
 
-## 使用
+## 来源
 
-先启动 ClashFX，再打开 Clash Monitor。面板从本机 ClashFX 配置识别控制器，只连接回环地址。ClashFX 已有订阅可继续在 ClashFX 中管理。需要查看公司或其他自定义规则时，打开「配置 → 自定义规则」。
+上游 [ClashFX 1.1.12](https://github.com/Clash-FX/ClashFX/tree/ff967e52e88421dfa24035b7328f96cf1de30b27) 的源码、测试和改动说明见 [upstream](upstream/README.md)。该目录保留上游 [AGPL-3.0 许可证](upstream/clashfx/LICENSE)。
 
-公网 IP 归属由 ipwho.is 查询，地图底图来自 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)。应用卡片中的服务图标来自相应服务的官方资源，商标归其各自所有者。
+公网 IP 归属由 ipwho.is 查询，地图底图来自 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)。应用卡片中的服务图标来自相应服务的官方资源，商标归各自所有者。

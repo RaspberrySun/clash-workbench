@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-app="Clash Monitor.app"
+app=${1:-"build-output/Clash Workbench Panel.app"}
+case "$app" in
+    *.app) ;;
+    *) echo "Expected a destination ending in .app" >&2; exit 2 ;;
+esac
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 temp_dir=$(mktemp -d)
 trap 'rm -rf "$temp_dir"' EXIT
@@ -16,12 +20,24 @@ iconutil -c icns "$iconset" -o "$app/Contents/Resources/CatIcon.icns"
 mkdir -p "$app/Contents/Resources/BrandIcons"
 cp Assets/BrandIcons/*.png "$app/Contents/Resources/BrandIcons/"
 cp Assets/WorldLand.json "$app/Contents/Resources/"
-swiftc -parse-as-library -O Monitor.swift Profiles.swift EgressMap.swift CustomRules.swift -o "$app/Contents/MacOS/ClashMonitor"
+set --
+for arch in ${WORKBENCH_ARCHS:-$(uname -m)}; do
+    case "$arch" in arm64|x86_64) ;; *) echo "Unsupported architecture: $arch" >&2; exit 2 ;; esac
+    binary="$temp_dir/ClashMonitor-$arch"
+    swiftc -target "$arch-apple-macosx13.0" -parse-as-library -O \
+        Monitor.swift Profiles.swift EgressMap.swift CustomRules.swift -o "$binary"
+    set -- "$@" "$binary"
+done
+if [ "$#" -eq 1 ]; then
+    cp "$1" "$app/Contents/MacOS/ClashMonitor"
+else
+    lipo -create "$@" -output "$app/Contents/MacOS/ClashMonitor"
+fi
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Clash Monitor</string>
+<key>CFBundleName</key><string>Clash Workbench Panel</string>
 <key>CFBundleIdentifier</key><string>local.clash-monitor.dashboard</string>
 <key>CFBundleIconFile</key><string>CatIcon.icns</string>
 <key>CFBundleExecutable</key><string>ClashMonitor</string>
@@ -31,5 +47,5 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 </dict></plist>
 PLIST
-codesign --force --sign - "$app"
+codesign --force --sign "${WORKBENCH_SIGN_IDENTITY:--}" "$app"
 codesign --verify "$app"

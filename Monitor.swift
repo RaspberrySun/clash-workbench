@@ -1059,7 +1059,7 @@ private struct GroupEditor: View {
 #else
 @main struct ClashMonitor: App {
     var body: some Scene {
-        Window("Clash Monitor", id: "dashboard") { AppearanceHost() }
+        Window("Clash Workbench", id: "dashboard") { AppearanceHost() }
             .defaultSize(width: 850, height: 690)
     }
 }

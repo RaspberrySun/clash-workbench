@@ -7,5 +7,7 @@ DerivedData/
 *.xcuserdata/
 .env
 .env.*
-*.yaml
-*.yml
+/*.yaml
+/*.yml
+
+/build-output/
