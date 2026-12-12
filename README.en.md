@@ -1,5 +1,7 @@
 # Clash Workbench
 
+<img src="upstream/clashfx/ClashFX/Images.xcassets/AppIcon.appiconset/icon_128x128.png" alt="Clash Workbench cat app icon" width="96">
+
 [简体中文](README.md) · English
 
 Clash Workbench is a native macOS proxy client based on ClashFX. Its main window and menu bar share ClashFX's system proxy, TUN, and configuration controls. The app bundles the Mihomo core.
@@ -10,10 +12,10 @@ Clash Workbench is a native macOS proxy client based on ClashFX. Its main window
 
 | Mac | Download ZIP |
 | --- | --- |
-| Apple silicon (M-series) | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.0-preview/Clash-Workbench-macOS-arm64.zip) |
-| Intel | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.0-preview/Clash-Workbench-macOS-x86_64.zip) |
+| Apple silicon (M-series) | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-arm64.zip) |
+| Intel | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-x86_64.zip) |
 
-[Release notes and SHA-256 checksums](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.0-preview) · [All releases](https://github.com/RaspberrySun/clash-workbench/releases)
+[Release notes and SHA-256 checksums](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.1-preview) · [All releases](https://github.com/RaspberrySun/clash-workbench/releases)
 
 1. Unzip the archive and drag **Clash Workbench.app** to **Applications**.
 2. Quit the official ClashFX app from the menu bar if it is running. The two clients share a configuration directory and system components.

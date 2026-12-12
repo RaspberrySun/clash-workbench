@@ -43,6 +43,7 @@ xcodebuild -workspace "$upstream/ClashFX.xcworkspace" -scheme ClashFX \
 
 product="$output/DerivedData/Build/Products/Release/ClashFX.app"
 test -x "$product/Contents/MacOS/ClashFX"
+test -s "$product/Contents/Resources/AppIcon.icns"
 test ! -d "$product/Contents/Applications/Clash Workbench Panel.app"
 test -n "$(find "$product/Contents/Resources" -name WorldLand.json -print -quit)"
 if [ -n "$arch" ]; then

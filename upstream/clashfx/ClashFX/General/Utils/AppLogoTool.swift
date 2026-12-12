@@ -8,7 +8,10 @@ import CoreServices
 
 enum AppLogoTool {
     static let customLogoPath = (NSHomeDirectory() as NSString).appendingPathComponent("/.config/clashfx/appLogo.png")
-    private static let selectedLogoKey = "AppLogoTool.selectedLogo"
+    private static let selectedLogoKey: String = {
+        let isWorkbench = Bundle.main.object(forInfoDictionaryKey: "ClashWorkbenchEdition") as? Bool == true
+        return isWorkbench ? "AppLogoTool.workbenchSelectedLogo" : "AppLogoTool.selectedLogo"
+    }()
     private static let defaultLogoID = "default"
     private static let customLogoID = "custom"
 

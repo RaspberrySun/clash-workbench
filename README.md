@@ -1,5 +1,7 @@
 # Clash Workbench
 
+<img src="upstream/clashfx/ClashFX/Images.xcassets/AppIcon.appiconset/icon_128x128.png" alt="Clash Workbench 猫咪应用图标" width="96">
+
 简体中文 · [English](README.en.md)
 
 Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗口和菜单栏共用 ClashFX 的代理、TUN 和配置管理，内置 Mihomo 内核。
@@ -10,10 +12,10 @@ Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗
 
 | Mac | 下载 ZIP |
 | --- | --- |
-| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.0-preview/Clash-Workbench-macOS-arm64.zip) |
-| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.0-preview/Clash-Workbench-macOS-x86_64.zip) |
+| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-arm64.zip) |
+| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.1-preview/Clash-Workbench-macOS-x86_64.zip) |
 
-[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.0-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
+[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.1-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
 
 1. 解压对应的 ZIP，将 **Clash Workbench.app** 拖到「应用程序」。
 2. 如果原装 ClashFX 正在运行，先从菜单栏退出。两个客户端共用配置目录和系统组件。
