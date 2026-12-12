@@ -1,0 +1,143 @@
+name: Build Intel fallback for v0.1.1-preview
+
+on:
+  push:
+    branches: [build/intel-preview]
+
+permissions:
+  contents: read
+
+env:
+  PREVIEW_TAG: v0.1.1-preview
+  PREVIEW_SHA: 43fe5187d95db291ad9cf51a728a223042a01659
+
+jobs:
+  build-intel:
+    name: Build on native Intel macOS 15
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      WORKBENCH_ARCH: x86_64
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/v0.1.1-preview
+          persist-credentials: false
+      - name: Verify source, processor and toolchain
+        run: |
+          test "$(git rev-parse HEAD)" = "$PREVIEW_SHA"
+          test "$(uname -m)" = x86_64
+          xcodebuild -version
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          working-directory: upstream/clashfx
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25'
+          cache-dependency-path: upstream/clashfx/ClashFX/goClash/go.sum
+      - name: Prepare native core and dependencies
+        timeout-minutes: 15
+        env:
+          CLASHFX_NATIVE_CORE: x86_64
+        run: bash upstream/clashfx/install_dependency.sh
+      - name: Build and verify the Intel app
+        timeout-minutes: 15
+        run: ./build-workbench.sh
+      - name: Package verified app
+        run: |
+          /usr/bin/ditto -c -k --keepParent "build-output/Clash Workbench.app" "build-output/Clash-Workbench-macOS-x86_64.zip"
+          /usr/bin/unzip -tq "build-output/Clash-Workbench-macOS-x86_64.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Clash-Workbench-macOS-x86_64
+          path: build-output/Clash-Workbench-macOS-x86_64.zip
+          compression-level: 0
+          if-no-files-found: error
+
+  publish-preview:
+    name: Publish the verified preview assets
+    needs: build-intel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: release-v0.1.1-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: Clash-Workbench-macOS-x86_64
+          path: dist
+      - uses: actions/download-artifact@v7
+        with:
+          artifact-ids: '16626398204'
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: '48997518566'
+          path: dist
+      - name: Publish if another job has not already released it
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          arm=Clash-Workbench-macOS-arm64.zip
+          intel=Clash-Workbench-macOS-x86_64.zip
+          checksums=SHA256SUMS.txt
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$PREVIEW_TAG" --jq .object.sha)" = "$PREVIEW_SHA"
+          test -s "$arm"
+          test -s "$intel"
+          unzip -tq "$arm"
+          unzip -tq "$intel"
+          sha256sum "$arm" "$intel" > "$checksums"
+
+          release_is_complete() {
+            gh release view "$PREVIEW_TAG" --json isDraft,isPrerelease,assets 2>/dev/null |
+              jq -e --arg arm "$arm" --arg intel "$intel" --arg checksums "$checksums" '
+                .isDraft == false and .isPrerelease == true and
+                ([.assets[] | select(.size > 0) | .name] as $names |
+                 all([$arm, $intel, $checksums][]; . as $name | $names | index($name) != null))
+              ' >/dev/null
+          }
+
+          if release_is_complete; then
+            echo "The complete preview is already published."
+            exit 0
+          fi
+
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          ## macOS 13 或更新版本 / macOS 13 or later
+
+          - Apple 芯片 / Apple silicon: `Clash-Workbench-macOS-arm64.zip`
+          - Intel 芯片 / Intel: `Clash-Workbench-macOS-x86_64.zip`
+
+          此预览版带有猫咪应用图标。解压后将应用移到「应用程序」。使用前请退出官方 ClashFX。
+
+          This preview includes the cat app icon. Unzip the archive, move the app to Applications, and quit the official ClashFX app before launching Workbench.
+
+          此版本使用临时签名，尚未获 Apple 公证。This preview is ad hoc signed and has not been notarized by Apple.
+          EOF
+
+          if gh release create "$PREVIEW_TAG" "$arm" "$intel" "$checksums" \
+            --verify-tag --prerelease --title "Clash Workbench $PREVIEW_TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"; then
+            release_is_complete
+            exit
+          fi
+
+          # The original workflow may publish concurrently. Never replace its assets.
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            if release_is_complete; then
+              echo "The original workflow published the complete preview."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "No complete prerelease is visible for $PREVIEW_TAG." >&2
+          exit 1
