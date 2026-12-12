@@ -152,6 +152,7 @@ struct CustomRulesPage: View {
     @ObservedObject var monitor: Monitor
     let surface: Color
     let accent: Color
+    let host: WorkbenchHost?
     @State private var rules: [CustomRule] = []
     @State private var runtime: RuntimeRuleSnapshot?
     @State private var matches: [RuleKey: RuntimeRuleSnapshot.Rule] = [:]
@@ -174,6 +175,9 @@ struct CustomRulesPage: View {
                 } label: {
                     Label("刷新", systemImage: "arrow.clockwise")
                 }.disabled(loading)
+                if let host {
+                    Button("编辑自定义规则") { host.perform(.editCustomRules) }
+                }
                 Button("在 Finder 中显示") {
                     NSWorkspace.shared.activateFileViewerSelecting([CustomRuleFile.url])
                 }.disabled(!FileManager.default.fileExists(atPath: CustomRuleFile.url.path))

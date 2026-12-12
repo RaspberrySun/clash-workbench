@@ -17,11 +17,12 @@ enum Appearance: String, CaseIterable, Identifiable {
 }
 
 struct AppearanceHost: View {
+    let host: WorkbenchHost?
     @AppStorage("monitorAppearance") private var appearance: Appearance = .system
     @State private var inheritedScheme = Self.scheme(for: NSApplication.shared.effectiveAppearance)
 
     var body: some View {
-        Dashboard(appearance: $appearance)
+        Dashboard(appearance: $appearance, host: host)
             .environment(\.colorScheme, appearance.scheme ?? inheritedScheme)
             .background(EffectiveAppearanceObserver { scheme in
                 if appearance == .system { inheritedScheme = scheme }
@@ -339,6 +340,7 @@ enum ProfileError: LocalizedError {
 struct ProfilesPage: View {
     @Binding var appearance: Appearance
     let surface: Color
+    let host: WorkbenchHost?
     private let store = ProfileStore.standard
     @State private var files: [ProfileFile] = []
     @State private var selected: URL?
@@ -371,6 +373,9 @@ struct ProfilesPage: View {
                     Label("重新扫描", systemImage: "arrow.clockwise")
                 }
                 Button("打开配置文件夹") { NSWorkspace.shared.open(store.root) }
+                if let host {
+                    Button("订阅管理") { host.perform(.manageSubscriptions) }
+                }
                 Spacer()
                 AppearanceButtons(selection: $appearance).fixedSize()
             }
@@ -417,7 +422,9 @@ struct ProfilesPage: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(surface, in: RoundedRectangle(cornerRadius: 14))
             }
-            Text("在 ClashFX 的「配置」菜单选择要启用的文件。ClashFX 自带订阅的刷新和删除在「远程配置管理」中操作。")
+            Text(host == nil
+                 ? "在 ClashFX 的「配置」菜单选择要启用的文件。ClashFX 自带订阅的刷新和删除在「远程配置管理」中操作。"
+                 : "选中本地配置后可直接启用，订阅的更新和删除可在「订阅管理」中操作。")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .onAppear { reload() }
@@ -452,6 +459,11 @@ struct ProfilesPage: View {
             Button("取消", role: .cancel) {}
             Button("移到废纸篓", role: .destructive) {
                 do {
+                    guard host?.status().configuration != file.name else {
+                        setMessage("请先切换到其他配置，再删除当前配置。")
+                        failed = true
+                        return
+                    }
                     try store.trash(file)
                     reload()
                     setMessage("已将配置移到废纸篓。")
@@ -466,6 +478,21 @@ struct ProfilesPage: View {
         HStack {
             Text(file.title).font(.title3.bold()).lineLimit(1).help(file.title)
             Spacer()
+            if let host {
+                Button("启用配置") {
+                    busy = true
+                    Task { @MainActor in
+                        defer { busy = false }
+                        if await host.activateProfile(file.name) {
+                            setMessage("已启用「" + file.title + "」。")
+                        } else {
+                            setMessage("配置未启用。请检查当前配置来源或 ClashFX 状态。")
+                            failed = true
+                        }
+                    }
+                }.disabled(host.status().configuration == file.name)
+                Button("编辑当前") { host.perform(.editConfiguration) }
+            }
             if file.isManaged {
                 if let source = store.source(for: file) {
                     Button("更新订阅") {
@@ -477,7 +504,7 @@ struct ProfilesPage: View {
                 Button(role: .destructive) { confirmingTrash = true } label: {
                     Image(systemName: "trash")
                 }.help("删除配置").accessibilityLabel("删除配置")
-            } else {
+            } else if host == nil {
                 Button("在 ClashFX 管理") {
                     if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.clashfx.app") {
                         NSWorkspace.shared.open(url)

@@ -331,6 +331,18 @@ class MenuItemFactory {
         }
     }
 
+    /// Start the same guarded selection transaction as the native menu.
+    static func selectWorkbenchNode(group: String, node: String) -> Bool {
+        dispatchPrecondition(condition: .onQueue(.main))
+        guard !ProxyGroupSelectionController.isAnyOperationInProgress,
+              let snapshot = cachedProxyData,
+              let proxy = snapshot.proxiesMap[group], proxy.type == .select,
+              proxy.all?.contains(node) == true else { return false }
+        let controller = makeSelectionController(group: proxy, snapshot: snapshot)
+        controller.select(group: group, name: node)
+        return true
+    }
+
     private static func makeSelectionController(
         group: ClashProxy,
         snapshot: ClashProxyResp

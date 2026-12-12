@@ -156,7 +156,7 @@ struct EgressCard: View {
 private struct WorldMap: View {
     // Land outlines from Natural Earth 1:110m v5.1.2 (public domain).
     private static let land: [[[[Double]]]] = {
-        guard let url = Bundle.main.url(forResource: "WorldLand", withExtension: "json"),
+        guard let url = WorkbenchResources.bundle.url(forResource: "WorldLand", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return [] }
         return (try? JSONDecoder().decode([[[[Double]]]].self, from: data)) ?? []
     }()

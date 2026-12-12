@@ -1,0 +1,38 @@
+name: Build macOS application
+
+on:
+  push:
+    branches: [main, integrate/native-desktop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          working-directory: upstream/clashfx
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25'
+          cache-dependency-path: upstream/clashfx/ClashFX/goClash/go.sum
+      - name: Build integrated app
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: ./build-workbench.sh --prepare
+      - name: Package verified build
+        run: |
+          /usr/bin/ditto -c -k --keepParent "build-output/Clash Workbench.app" "build-output/Clash-Workbench-macOS.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Clash-Workbench-macOS
+          path: build-output/Clash-Workbench-macOS.zip
+          if-no-files-found: error

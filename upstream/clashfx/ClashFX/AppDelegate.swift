@@ -17,6 +17,8 @@ import RxCocoa
 import RxSwift
 import SystemConfiguration
 import Yams
+import SwiftUI
+import WorkbenchUI
 
 let statusItemLengthWithSpeed: CGFloat = 65
 
@@ -136,6 +138,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @IBOutlet var checkForUpdateMenuItem: NSMenuItem!
 
     @IBOutlet var statusMenu: NSMenu!
+    private var workbenchWindow: NSWindow?
     @IBOutlet var proxySettingMenuItem: NSMenuItem!
     @IBOutlet var autoStartMenuItem: NSMenuItem!
 
@@ -770,6 +773,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         installWorkbenchPanelMenuItem()
         DispatchQueue.main.async {
             self.postFinishLaunching()
+            self.showWorkbenchWindow()
         }
     }
 
@@ -802,7 +806,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         setupConfigEditorMenuItem()
         setupProfileMixinMenuItem()
         // Workbench builds are updated from this repository, not the upstream appcast.
-        if workbenchPanelURL == nil {
+        if !isWorkbenchEdition {
             AutoUpgradeManager.shared.setup()
             AutoUpgradeManager.shared.setupCheckForUpdatesMenuItem(checkForUpdateMenuItem)
         }
@@ -991,6 +995,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 .filter(\.isVisible)
                 .forEach { $0.makeKeyAndOrderFront(nil) }
         }
+        if isWorkbenchEdition && ownsRuntimeControl && !flag { showWorkbenchWindow() }
         return false
     }
 
@@ -4263,16 +4268,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 // MARK: Main actions
 
 extension AppDelegate {
-    private var workbenchPanelURL: URL? {
-        guard #available(macOS 13.0, *) else { return nil }
-        let url = Bundle.main.bundleURL.appendingPathComponent(
-            "Contents/Applications/Clash Workbench Panel.app", isDirectory: true
-        )
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    private var isWorkbenchEdition: Bool {
+        Bundle.main.object(forInfoDictionaryKey: "ClashWorkbenchEdition") as? Bool == true
     }
 
     private func installWorkbenchPanelMenuItem() {
-        guard workbenchPanelURL != nil else { return }
+        guard isWorkbenchEdition else { return }
         let title = NSLocalizedString("Open Workbench Panel", comment: "Menu item that opens the native dashboard")
         let item = NSMenuItem(title: title, action: #selector(openWorkbenchPanel(_:)), keyEquivalent: "")
         item.target = self
@@ -4280,10 +4281,75 @@ extension AppDelegate {
     }
 
     @objc private func openWorkbenchPanel(_ sender: NSMenuItem) {
-        guard let url = workbenchPanelURL else { return }
-        if !NSWorkspace.shared.open(url) {
-            NSAlert(error: CocoaError(.fileReadUnknown)).runModal()
+        showWorkbenchWindow()
+    }
+
+    private func showWorkbenchWindow() {
+        guard isWorkbenchEdition, ownsRuntimeControl else { return }
+        if workbenchWindow == nil {
+            let host = WorkbenchHost(
+                endpoint: { [weak self] in
+                    guard self?.ownsRuntimeControl == true, ConfigManager.shared.isRunning,
+                          RemoteControlManager.selectConfig == nil,
+                          let url = URL(string: ConfigManager.apiUrl) else { return nil }
+                    let secret = ConfigManager.shared.overrideSecret ?? ConfigManager.shared.apiSecret
+                    return WorkbenchHost.Endpoint(address: url, secret: secret)
+                },
+                status: { [weak self] in
+                    let local = self?.ownsRuntimeControl == true && RemoteControlManager.selectConfig == nil
+                    let coreChanging = self?.isEnhancedModeTransitionInProgress != false || self?.isConfigUpdating != false
+                    let canToggle = local && !coreChanging
+                    return WorkbenchHost.Status(
+                        enhancedMode: ConfigManager.shared.isEnhancedModeActive,
+                        systemProxy: self?.proxySettingMenuItem.state == .on,
+                        canToggleEnhancedMode: canToggle && self?.enhancedModeMenuItem.isEnabled == true,
+                        canToggleSystemProxy: canToggle && self?.proxySettingMenuItem.isEnabled == true,
+                        running: local && ConfigManager.shared.isRunning && !coreChanging,
+                        configuration: ConfigManager.selectConfigName
+                    )
+                },
+                perform: { [weak self] action in
+                    guard let self else { return }
+                    switch action {
+                    case .toggleEnhancedMode: self.actionToggleEnhancedMode(nil)
+                    case .toggleSystemProxy: self.actionSetSystemProxy(nil)
+                    case .reloadConfiguration: self.updateConfig()
+                    case .editConfiguration: self.actionOpenConfigEditor(self)
+                    case .editCustomRules: self.actionOpenProfileMixinEditor(self)
+                    case .manageSubscriptions: ClashWindowController<RemoteConfigViewController>.create().showWindow(self)
+                    case .settings: self.actionMoreSetting(self)
+                    }
+                },
+                activateProfile: { [weak self] name in
+                    guard let self, self.ownsRuntimeControl, !ICloudManager.shared.useiCloud.value,
+                          name == (name as NSString).lastPathComponent,
+                          FileManager.default.fileExists(atPath: Paths.localConfigPath(for: name)) else { return false }
+                    return await withCheckedContinuation { continuation in
+                        self.updateConfig(configName: name, showNotification: false) { error in
+                            continuation.resume(returning: error == nil && ConfigManager.selectConfigName == name)
+                        }
+                    }
+                },
+                selectNode: { [weak self] group, node in
+                    guard self?.ownsRuntimeControl == true, RemoteControlManager.selectConfig == nil else { return false }
+                    return MenuItemFactory.selectWorkbenchNode(group: group, node: node)
+                }
+            )
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 940, height: 750),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                backing: .buffered, defer: false
+            )
+            window.title = "Clash Workbench"
+            window.minSize = NSSize(width: 760, height: 660)
+            window.isReleasedWhenClosed = false
+            window.contentViewController = NSHostingController(rootView: WorkbenchDashboard(host: host))
+            window.center()
+            window.setFrameAutosaveName("ClashWorkbenchMainWindow")
+            workbenchWindow = window
         }
+        workbenchWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     @IBAction func actionDashboard(_ sender: NSMenuItem?) {
@@ -9104,7 +9170,7 @@ extension AppDelegate {
         let anyHelpChild = Settings.trayMenuShowAbout || Settings.trayMenuShowCheckUpdate || Settings.trayMenuShowLogLevel || Settings.trayMenuShowShowLog || Settings.trayMenuShowPorts || anyLabHelpChild
         helpMenuItem.isHidden = !(showHelp && anyHelpChild)
         aboutMenuItem.isHidden = !(showHelp && Settings.trayMenuShowAbout)
-        checkForUpdateMenuItem.isHidden = workbenchPanelURL != nil || !(showHelp && Settings.trayMenuShowCheckUpdate)
+        checkForUpdateMenuItem.isHidden = isWorkbenchEdition || !(showHelp && Settings.trayMenuShowCheckUpdate)
         logLevelMenuItem.isHidden = !(showHelp && Settings.trayMenuShowLogLevel)
         showLogMenuItem.isHidden = !(showHelp && Settings.trayMenuShowShowLog)
         portsMenuItem.isHidden = !(showHelp && Settings.trayMenuShowPorts)

@@ -305,6 +305,14 @@ struct Controller: Sendable {
         }
     }
 
+    static func direct(address: URL, secret: String) -> Controller? {
+        guard ["http", "https"].contains(address.scheme),
+              let host = address.host, ["127.0.0.1", "::1", "[::1]", "localhost"].contains(host),
+              address.port != nil, address.user == nil, address.password == nil,
+              address.path.isEmpty || address.path == "/", address.query == nil, address.fragment == nil else { return nil }
+        return Controller(base: address, secret: secret)
+    }
+
     static func connect() async -> Controller? {
         for controller in candidates() {
             if let _: Snapshot = try? await controller.get("connections") { return controller }
@@ -329,6 +337,16 @@ struct Controller: Sendable {
         }
     }
     private var controller: Controller?
+    private let host: WorkbenchHost?
+
+    init(host: WorkbenchHost? = nil) { self.host = host }
+
+    private func connection() async -> Controller? {
+        guard let host else { return await Controller.connect() }
+        guard let endpoint = host.endpoint(), let candidate = Controller.direct(address: endpoint.address, secret: endpoint.secret),
+              let _: Snapshot = try? await candidate.get("connections") else { return nil }
+        return candidate
+    }
     private(set) var changingSelection = false
 
     func customRuleSnapshot() async -> RuntimeRuleSnapshot? {
@@ -383,10 +401,23 @@ struct Controller: Sendable {
         }
         changingSelection = true
         defer { changingSelection = false }
-        try await controller.select(group: group, node: node)
-        let updated: ProxyCatalog = try await controller.get("proxies")
-        groups = updated.proxies.filter { $0.value.now?.isEmpty == false }
-        guard groups[group]?.now == node else { throw URLError(.resourceUnavailable) }
+        if let host {
+            guard host.selectNode(group, node) else { throw URLError(.resourceUnavailable) }
+            for _ in 0..<20 {
+                try await Task.sleep(for: .milliseconds(500))
+                let updated: ProxyCatalog = try await controller.get("proxies")
+                if updated.proxies[group]?.now == node {
+                    groups = updated.proxies.filter { $0.value.now?.isEmpty == false }
+                    return
+                }
+            }
+        } else {
+            try await controller.select(group: group, node: node)
+            let updated: ProxyCatalog = try await controller.get("proxies")
+            groups = updated.proxies.filter { $0.value.now?.isEmpty == false }
+            if groups[group]?.now == node { return }
+        }
+        throw URLError(.resourceUnavailable)
     }
     struct Sample: Identifiable {
         let date: Date
@@ -401,7 +432,7 @@ struct Controller: Sendable {
 
     func run() async {
         while !Task.isCancelled {
-            guard let controller = await Controller.connect() else {
+            guard let controller = await connection() else {
                 connected = false
                 try? await Task.sleep(for: .seconds(3))
                 continue
@@ -419,8 +450,10 @@ struct Controller: Sendable {
                     if !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
                 }
             }
+            let endpointAtStartup = host?.endpoint()
             await withTaskCancellationHandler {
                 while !Task.isCancelled {
+                    guard host?.endpoint() == endpointAtStartup else { break }
                     do {
                         let current: Snapshot = try await controller.get("connections")
                         snapshot = current
@@ -446,7 +479,14 @@ struct Controller: Sendable {
 }
 
 struct Dashboard: View {
-    @StateObject private var monitor = Monitor()
+    @StateObject private var monitor: Monitor
+    let host: WorkbenchHost?
+
+    init(appearance: Binding<Appearance>, host: WorkbenchHost?) {
+        _appearance = appearance
+        self.host = host
+        _monitor = StateObject(wrappedValue: Monitor(host: host))
+    }
     @StateObject private var egress = EgressLookup()
     @State private var filter = ""
     @State private var page = 0
@@ -499,9 +539,9 @@ struct Dashboard: View {
                         Text("自定义规则").tag(1)
                     }.pickerStyle(.segmented).labelsHidden().frame(width: 240)
                     if configSection == 1 {
-                        CustomRulesPage(monitor: monitor, surface: surface, accent: downloadColor)
+                        CustomRulesPage(monitor: monitor, surface: surface, accent: downloadColor, host: host)
                     } else {
-                        ProfilesPage(appearance: $appearance, surface: surface)
+                        ProfilesPage(appearance: $appearance, surface: surface, host: host)
                     }
                 }
             } else if monitor.connected {
@@ -534,6 +574,7 @@ struct Dashboard: View {
         let count = app.map { monitor.appHistory.last?.counts[$0] ?? 0 } ?? (monitor.snapshot?.connections?.count ?? 0)
         return ScrollView {
         VStack(alignment: .leading, spacing: 16) {
+            if let host { NativeControls(host: host, surface: surface) }
             EgressCard(lookup: egress, surface: surface, accent: downloadColor)
             if monitor.connected {
             HStack(spacing: 12) {
@@ -831,7 +872,7 @@ private struct AppBadge: View {
         let badge = Self.style(for: name) ?? Style(symbol: "point.3.connected.trianglepath.dotted", color: .indigo, brand: nil)
         Group {
             if let brand = badge.brand,
-               let url = Bundle.main.url(forResource: brand, withExtension: "png", subdirectory: "BrandIcons"),
+               let url = WorkbenchResources.bundle.url(forResource: brand, withExtension: "png", subdirectory: "BrandIcons"),
                let icon = NSImage(contentsOf: url) {
                 Image(nsImage: icon).resizable().scaledToFit().padding(6)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1056,10 +1097,10 @@ private struct GroupEditor: View {
         throw URLError(.cannotDecodeContentData)
     }
 }
-#else
+#elseif WORKBENCH_STANDALONE
 @main struct ClashMonitor: App {
     var body: some Scene {
-        Window("Clash Workbench", id: "dashboard") { AppearanceHost() }
+        Window("Clash Workbench", id: "dashboard") { WorkbenchDashboard() }
             .defaultSize(width: 850, height: 690)
     }
 }

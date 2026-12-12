@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C10F20A00000000000000006 /* WorkbenchUI in Frameworks */ = {isa = PBXBuildFile; productRef = C10F20A00000000000000005 /* WorkbenchUI */; };
 		5A1C0DE0A11CE000000000A2 /* RuntimePortHandoffWaiter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C0DE0A11CE000000000A1 /* RuntimePortHandoffWaiter.swift */; };
 		5A1C0DE0A11CE000000000A3 /* RuntimePortHandoffWaiter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C0DE0A11CE000000000A1 /* RuntimePortHandoffWaiter.swift */; };
 		5A1C0DE0A11CE000000000B2 /* RuntimePortHandoffWaiterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C0DE0A11CE000000000B1 /* RuntimePortHandoffWaiterTests.swift */; };
@@ -581,6 +582,7 @@
 			files = (
 				F9C180A3243C6590005EE8C4 /* goClash.a in Frameworks */,
 				4905A2C82A2058D400AEDA2E /* KeyboardShortcuts in Frameworks */,
+				C10F20A00000000000000006 /* WorkbenchUI in Frameworks */,
 				9E0E2F1481CB327D3753969D /* libPods-ClashFX.a in Frameworks */,
 				4908087B29F8F405007A4944 /* libresolv.tbd in Frameworks */,
 			);
@@ -1112,7 +1114,6 @@
 				663E4677213FCDC4006F11BB /* Copy Files */,
 				318032FABBC2E552CB58B254 /* [CP] Copy Pods Resources */,
 				49B93AD42A3965B40080967C /* Swift Lint */,
-				C10F20A00000000000000003 /* Embed Workbench Panel */,
 			);
 			buildRules = (
 			);
@@ -1122,6 +1123,7 @@
 			name = ClashFX;
 			packageProductDependencies = (
 				4905A2C72A2058D400AEDA2E /* KeyboardShortcuts */,
+				C10F20A00000000000000005 /* WorkbenchUI */,
 			);
 			productName = ClashFX;
 			productReference = 49CF3B1D20CD7463001EBF94 /* ClashFX.app */;
@@ -1187,6 +1189,7 @@
 			mainGroup = 49CF3B1420CD7463001EBF94;
 			packageReferences = (
 				4905A2C62A2058D400AEDA2E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				C10F20A00000000000000004 /* XCLocalSwiftPackageReference "../.." */,
 			);
 			productRefGroup = 49CF3B1E20CD7463001EBF94 /* Products */;
 			projectDirPath = "";
@@ -1226,18 +1229,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		C10F20A00000000000000003 /* Embed Workbench Panel */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = ();
-			inputPaths = ();
-			name = "Embed Workbench Panel";
-			outputPaths = ("$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Applications/Clash Workbench Panel.app");
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "WORKBENCH_ARCHS=\"$ARCHS\" WORKBENCH_SIGN_IDENTITY=\"${EXPANDED_CODE_SIGN_IDENTITY:--}\" \"$SRCROOT/../../build.sh\" \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Applications/Clash Workbench Panel.app\"\n";
-		};
 
         C10F20A00000000000000001 /* Verify Core Capabilities */ = {
             isa = PBXShellScriptBuildPhase;
@@ -2046,6 +2037,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		C10F20A00000000000000004 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		4905A2C62A2058D400AEDA2E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -2058,6 +2056,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		C10F20A00000000000000005 /* WorkbenchUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10F20A00000000000000004 /* XCLocalSwiftPackageReference "../.." */;
+			productName = WorkbenchUI;
+		};
 		4905A2C72A2058D400AEDA2E /* KeyboardShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4905A2C62A2058D400AEDA2E /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;

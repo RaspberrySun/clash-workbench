@@ -13,19 +13,19 @@ iconset="$temp_dir/CatIcon.iconset"
 mkdir -p "$iconset"
 for size in 16 32 128 256 512; do
     double=$((size * 2))
-    sips -z "$size" "$size" Assets/CatIcon.png --out "$iconset/icon_${size}x${size}.png" >/dev/null
-    sips -z "$double" "$double" Assets/CatIcon.png --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
+    sips -z "$size" "$size" Sources/WorkbenchUI/Assets/CatIcon.png --out "$iconset/icon_${size}x${size}.png" >/dev/null
+    sips -z "$double" "$double" Sources/WorkbenchUI/Assets/CatIcon.png --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/CatIcon.icns"
 mkdir -p "$app/Contents/Resources/BrandIcons"
-cp Assets/BrandIcons/*.png "$app/Contents/Resources/BrandIcons/"
-cp Assets/WorldLand.json "$app/Contents/Resources/"
+cp Sources/WorkbenchUI/Assets/BrandIcons/*.png "$app/Contents/Resources/BrandIcons/"
+cp Sources/WorkbenchUI/Assets/WorldLand.json "$app/Contents/Resources/"
 set --
 for arch in ${WORKBENCH_ARCHS:-$(uname -m)}; do
     case "$arch" in arm64|x86_64) ;; *) echo "Unsupported architecture: $arch" >&2; exit 2 ;; esac
     binary="$temp_dir/ClashMonitor-$arch"
-    swiftc -target "$arch-apple-macosx13.0" -parse-as-library -O \
-        Monitor.swift Profiles.swift EgressMap.swift CustomRules.swift -o "$binary"
+    swiftc -target "$arch-apple-macosx13.0" -D WORKBENCH_STANDALONE -parse-as-library -O \
+        Sources/WorkbenchUI/*.swift -o "$binary"
     set -- "$@" "$binary"
 done
 if [ "$#" -eq 1 ]; then

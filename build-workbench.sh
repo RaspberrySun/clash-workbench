@@ -23,12 +23,13 @@ fi
 
 mkdir -p "$output"
 xcodebuild -workspace "$upstream/ClashFX.xcworkspace" -scheme ClashFX \
-    -configuration Release -derivedDataPath "$output/DerivedData" build
+    -configuration Release -derivedDataPath "$output/DerivedData" \
+    "CODE_SIGN_IDENTITY=${WORKBENCH_SIGN_IDENTITY:--}" ENABLE_HARDENED_RUNTIME="${WORKBENCH_HARDENED_RUNTIME:-NO}" build
 
 product="$output/DerivedData/Build/Products/Release/ClashFX.app"
-panel="$product/Contents/Applications/Clash Workbench Panel.app"
-test -x "$panel/Contents/MacOS/ClashMonitor"
-codesign --verify --strict "$panel"
+test -x "$product/Contents/MacOS/ClashFX"
+test ! -d "$product/Contents/Applications/Clash Workbench Panel.app"
+test -n "$(find "$product/Contents/Resources" -name WorldLand.json -print -quit)"
 codesign --verify --strict "$product"
 
 stage=$(mktemp -d "$output/.workbench.XXXXXX")

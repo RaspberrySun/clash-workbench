@@ -1,0 +1,115 @@
+import SwiftUI
+
+enum WorkbenchResources {
+    static let bundle: Bundle = {
+        #if SWIFT_PACKAGE
+        Bundle.module
+        #else
+        Bundle.main
+        #endif
+    }()
+}
+
+/// Bridge to the existing ClashFX lifecycle. Reads of traffic and connections
+/// use the currently owned, authenticated loopback controller.
+@MainActor public struct WorkbenchHost {
+    public struct Endpoint: Equatable, Sendable {
+        public let address: URL
+        public let secret: String
+        public init(address: URL, secret: String) {
+            self.address = address
+            self.secret = secret
+        }
+    }
+
+    public struct Status: Equatable, Sendable {
+        public let enhancedMode: Bool
+        public let systemProxy: Bool
+        public let canToggleEnhancedMode: Bool
+        public let canToggleSystemProxy: Bool
+        public let running: Bool
+        public let configuration: String
+
+        public init(enhancedMode: Bool, systemProxy: Bool, canToggleEnhancedMode: Bool,
+                    canToggleSystemProxy: Bool, running: Bool, configuration: String) {
+            self.enhancedMode = enhancedMode
+            self.systemProxy = systemProxy
+            self.canToggleEnhancedMode = canToggleEnhancedMode
+            self.canToggleSystemProxy = canToggleSystemProxy
+            self.running = running
+            self.configuration = configuration
+        }
+    }
+
+    public enum Action {
+        case toggleEnhancedMode, toggleSystemProxy, reloadConfiguration
+        case editConfiguration, editCustomRules, manageSubscriptions, settings
+    }
+
+    let endpoint: () -> Endpoint?
+    let status: () -> Status
+    let perform: (Action) -> Void
+    let activateProfile: (String) async -> Bool
+    let selectNode: (String, String) -> Bool
+
+    public init(endpoint: @escaping () -> Endpoint?, status: @escaping () -> Status,
+                perform: @escaping (Action) -> Void, activateProfile: @escaping (String) async -> Bool,
+                selectNode: @escaping (String, String) -> Bool) {
+        self.endpoint = endpoint
+        self.status = status
+        self.perform = perform
+        self.activateProfile = activateProfile
+        self.selectNode = selectNode
+    }
+}
+
+@MainActor public struct WorkbenchDashboard: View {
+    private let host: WorkbenchHost?
+    public init(host: WorkbenchHost? = nil) { self.host = host }
+    public var body: some View { AppearanceHost(host: host) }
+}
+
+struct NativeControls: View {
+    let host: WorkbenchHost
+    let surface: Color
+    @State private var status: WorkbenchHost.Status?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("代理引擎").font(.headline)
+                if let status {
+                    Label(status.configuration, systemImage: "doc.text")
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 4)
+            if let status {
+                Button { host.perform(.toggleEnhancedMode) } label: {
+                    Label(status.enhancedMode ? "TUN 已开启" : "TUN 已关闭",
+                          systemImage: status.enhancedMode ? "shield.checkered" : "shield")
+                }
+                .disabled(!status.canToggleEnhancedMode)
+                .help("切换 ClashFX 增强模式")
+                Button { host.perform(.toggleSystemProxy) } label: {
+                    Label(status.systemProxy ? "系统代理已开启" : "系统代理已关闭", systemImage: "network")
+                }
+                .disabled(!status.canToggleSystemProxy)
+            }
+            Button("重载配置") { host.perform(.reloadConfiguration) }
+                .disabled(status?.running != true)
+            Button { host.perform(.settings) } label: { Image(systemName: "gearshape") }
+                .help("打开 ClashFX 设置").accessibilityLabel("打开 ClashFX 设置")
+        }
+        .buttonStyle(.bordered)
+        .padding(14)
+        .background(surface, in: RoundedRectangle(cornerRadius: 12))
+        .task {
+            while !Task.isCancelled {
+                let current = host.status()
+                if status != current { status = current }
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            }
+        }
+    }
+}
