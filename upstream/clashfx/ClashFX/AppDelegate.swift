@@ -995,7 +995,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 .filter(\.isVisible)
                 .forEach { $0.makeKeyAndOrderFront(nil) }
         }
-        if isWorkbenchEdition && ownsRuntimeControl && !flag { showWorkbenchWindow() }
+        if isWorkbenchEdition && ownsRuntimeControl && !flag {
+            DispatchQueue.main.async { self.showWorkbenchWindow() }
+        }
         return false
     }
 
@@ -4281,10 +4283,10 @@ extension AppDelegate {
     }
 
     @objc private func openWorkbenchPanel(_ sender: NSMenuItem) {
-        showWorkbenchWindow()
+        DispatchQueue.main.async { self.showWorkbenchWindow() }
     }
 
-    private func showWorkbenchWindow() {
+    @MainActor private func showWorkbenchWindow() {
         guard isWorkbenchEdition, ownsRuntimeControl else { return }
         if workbenchWindow == nil {
             let host = WorkbenchHost(
