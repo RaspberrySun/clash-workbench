@@ -52,6 +52,7 @@ jobs:
         env:
           GIT_TERMINAL_PROMPT: '0'
           WORKBENCH_ARCH: ${{ matrix.arch }}
+          WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: ./build-workbench.sh
       - name: Package verified build
         env:
@@ -97,6 +98,10 @@ jobs:
           解压后将 **Clash Workbench.app** 移到「应用程序」。使用前请退出官方 ClashFX。首次启动会把现有配置复制到 `~/.config/clashwb`。
 
           Unzip the archive and move **Clash Workbench.app** to Applications. Quit the official ClashFX app before launching Workbench. The first launch copies existing configuration to `~/.config/clashwb`.
+
+          应用会主动检查 GitHub 更新。也可以从概览页或菜单栏的帮助菜单手动检查。
+
+          Workbench checks GitHub for updates automatically. You can also check manually from the overview or the Help menu.
 
           此预览版使用临时签名，尚未经过 Apple 公证。系统可能阻止首次打开，TUN 和系统代理的授权需在目标 Mac 上验证。
 

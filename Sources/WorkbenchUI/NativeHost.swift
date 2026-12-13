@@ -29,21 +29,23 @@ enum WorkbenchResources {
         public let canToggleSystemProxy: Bool
         public let running: Bool
         public let configuration: String
+        public let updateVersion: String?
 
         public init(enhancedMode: Bool, systemProxy: Bool, canToggleEnhancedMode: Bool,
-                    canToggleSystemProxy: Bool, running: Bool, configuration: String) {
+                    canToggleSystemProxy: Bool, running: Bool, configuration: String, updateVersion: String? = nil) {
             self.enhancedMode = enhancedMode
             self.systemProxy = systemProxy
             self.canToggleEnhancedMode = canToggleEnhancedMode
             self.canToggleSystemProxy = canToggleSystemProxy
             self.running = running
             self.configuration = configuration
+            self.updateVersion = updateVersion
         }
     }
 
     public enum Action {
         case toggleEnhancedMode, toggleSystemProxy, reloadConfiguration
-        case editConfiguration, editCustomRules, manageSubscriptions, settings
+        case editConfiguration, editCustomRules, manageSubscriptions, settings, checkForUpdates
     }
 
     public let configurationDirectory: URL
@@ -77,31 +79,43 @@ struct NativeControls: View {
     @State private var status: WorkbenchHost.Status?
 
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("代理引擎").font(.headline)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("代理引擎").font(.headline)
+                    if let status {
+                        Label(status.configuration, systemImage: "doc.text")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 4)
                 if let status {
-                    Label(status.configuration, systemImage: "doc.text")
-                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Button { host.perform(.toggleEnhancedMode) } label: {
+                        Label(status.enhancedMode ? "TUN 已开启" : "TUN 已关闭",
+                              systemImage: status.enhancedMode ? "shield.checkered" : "shield")
+                    }
+                    .disabled(!status.canToggleEnhancedMode)
+                    .help("切换 ClashFX 增强模式")
+                    Button { host.perform(.toggleSystemProxy) } label: {
+                        Label(status.systemProxy ? "系统代理已开启" : "系统代理已关闭", systemImage: "network")
+                    }
+                    .disabled(!status.canToggleSystemProxy)
                 }
+                Button("重载配置") { host.perform(.reloadConfiguration) }
+                    .disabled(status?.running != true)
+                Button { host.perform(.checkForUpdates) } label: { Image(systemName: "arrow.down.circle") }
+                    .help(NSLocalizedString("Check for Workbench Updates…", comment: ""))
+                    .accessibilityLabel(NSLocalizedString("Check for Workbench Updates…", comment: ""))
+                Button { host.perform(.settings) } label: { Image(systemName: "gearshape") }
+                    .help("打开 ClashFX 设置").accessibilityLabel("打开 ClashFX 设置")
             }
-            Spacer(minLength: 4)
-            if let status {
-                Button { host.perform(.toggleEnhancedMode) } label: {
-                    Label(status.enhancedMode ? "TUN 已开启" : "TUN 已关闭",
-                          systemImage: status.enhancedMode ? "shield.checkered" : "shield")
+            if let version = status?.updateVersion {
+                Button { host.perform(.checkForUpdates) } label: {
+                    Label(String(format: NSLocalizedString("Workbench %@ available", comment: ""), version),
+                          systemImage: "arrow.down.circle.fill")
                 }
-                .disabled(!status.canToggleEnhancedMode)
-                .help("切换 ClashFX 增强模式")
-                Button { host.perform(.toggleSystemProxy) } label: {
-                    Label(status.systemProxy ? "系统代理已开启" : "系统代理已关闭", systemImage: "network")
-                }
-                .disabled(!status.canToggleSystemProxy)
+                .buttonStyle(.link)
             }
-            Button("重载配置") { host.perform(.reloadConfiguration) }
-                .disabled(status?.running != true)
-            Button { host.perform(.settings) } label: { Image(systemName: "gearshape") }
-                .help("打开 ClashFX 设置").accessibilityLabel("打开 ClashFX 设置")
         }
         .buttonStyle(.bordered)
         .padding(14)

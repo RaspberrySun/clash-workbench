@@ -12,10 +12,10 @@ Clash Workbench is a native macOS proxy client based on ClashFX. Its main window
 
 | Mac | Download ZIP |
 | --- | --- |
-| Apple silicon (M-series) | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-arm64.zip) |
-| Intel | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-x86_64.zip) |
+| Apple silicon (M-series) | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.3-preview/Clash-Workbench-macOS-arm64.zip) |
+| Intel | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.3-preview/Clash-Workbench-macOS-x86_64.zip) |
 
-[Release notes and SHA-256 checksums](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.2-preview) · [All releases](https://github.com/RaspberrySun/clash-workbench/releases)
+[Release notes and SHA-256 checksums](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.3-preview) · [All releases](https://github.com/RaspberrySun/clash-workbench/releases)
 
 1. Unzip the archive and drag **Clash Workbench.app** to **Applications**.
 2. Quit the official ClashFX app from the menu bar if it is running. This lets Workbench take control of the system proxy.
@@ -44,6 +44,7 @@ The screenshots use sample traffic, nodes, and IP addresses. They show the curre
 - View live download and upload rates, per-app traffic, active connections, and the public egress map.
 - Import, activate, and edit profiles, manage subscriptions, and inspect custom routing rules.
 - Switch directly between light, dark, and system appearance.
+- Check GitHub Releases at launch and every 12 hours while running. Check manually from the overview or the menu bar’s Help menu. When an update is available, Workbench links to the download for your Mac.
 
 ## Build from source
 

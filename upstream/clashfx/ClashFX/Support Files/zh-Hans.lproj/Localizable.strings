@@ -937,6 +937,20 @@
 "Could not copy the ClashFX configuration into the Workbench directory." = "无法将 ClashFX 配置复制到 Workbench 目录。";
 "Could not initialize the proxy engine." = "无法初始化代理引擎。";
 "Could not create the configuration directory." = "无法创建配置目录。";
+"Check for Workbench Updates…" = "检查 Workbench 更新…";
+"Checking for Updates…" = "正在检查更新…";
+"Workbench Update Available" = "发现 Workbench 新版本";
+"Workbench %@ is available. You are using %@." = "Workbench %@ 已发布，当前版本为 %@。";
+"Download Update" = "下载更新";
+"Release Notes" = "发布说明";
+"Close" = "关闭";
+"Your Workbench Is Up to Date" = "Workbench 已是最新版本";
+"You are using %@." = "当前版本为 %@。";
+"Could Not Check for Updates" = "无法检查更新";
+"Try again when GitHub is reachable." = "请在 GitHub 可访问时重试。";
+"Development Build" = "开发构建";
+"This build has no release version. You can check GitHub for published versions." = "此构建没有发布版本号。可以在 GitHub 查看已发布版本。";
+"Workbench %@ available" = "Workbench %@ 可用";
 "ClashFX could not obtain exclusive runtime control." = "ClashFX 无法取得独占运行控制权。";
 "System Proxy recovery paused after repeated conflicts. Click to retry." = "系统代理恢复因持续冲突已暂停。点击可重试。";
 

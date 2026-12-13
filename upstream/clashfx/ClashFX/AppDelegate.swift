@@ -139,6 +139,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @IBOutlet var statusMenu: NSMenu!
     private var workbenchWindow: NSWindow?
+    private var workbenchUpdateMonitor: WorkbenchUpdateMonitor?
     @IBOutlet var proxySettingMenuItem: NSMenuItem!
     @IBOutlet var autoStartMenuItem: NSMenuItem!
 
@@ -793,6 +794,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         installWorkbenchPanelMenuItem()
         DispatchQueue.main.async {
             self.postFinishLaunching()
+            if self.isWorkbenchEdition, self.ownsRuntimeControl {
+                let updates = WorkbenchUpdateMonitor(menuItem: self.checkForUpdateMenuItem)
+                self.workbenchUpdateMonitor = updates
+                updates.start()
+            }
             self.showWorkbenchWindow()
         }
     }
@@ -825,7 +831,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         setupLanguageMenu()
         setupConfigEditorMenuItem()
         setupProfileMixinMenuItem()
-        // Workbench builds are updated from this repository, not the upstream appcast.
+        // Workbench releases use their own GitHub release feed.
         if !isWorkbenchEdition {
             AutoUpgradeManager.shared.setup()
             AutoUpgradeManager.shared.setupCheckForUpdatesMenuItem(checkForUpdateMenuItem)
@@ -4335,7 +4341,8 @@ extension AppDelegate {
                         canToggleEnhancedMode: canToggle && self?.enhancedModeMenuItem.isEnabled == true,
                         canToggleSystemProxy: canToggle && self?.proxySettingMenuItem.isEnabled == true,
                         running: local && ConfigManager.shared.isRunning && !coreChanging,
-                        configuration: ConfigManager.selectConfigName
+                        configuration: ConfigManager.selectConfigName,
+                        updateVersion: self?.workbenchUpdateMonitor?.availableVersion
                     )
                 },
                 perform: { [weak self] action in
@@ -4348,6 +4355,7 @@ extension AppDelegate {
                     case .editCustomRules: self.actionOpenProfileMixinEditor(self)
                     case .manageSubscriptions: ClashWindowController<RemoteConfigViewController>.create().showWindow(self)
                     case .settings: self.actionMoreSetting(self)
+                    case .checkForUpdates: self.workbenchUpdateMonitor?.checkNow()
                     }
                 },
                 activateProfile: { [weak self] name in
@@ -9209,7 +9217,7 @@ extension AppDelegate {
         let anyHelpChild = Settings.trayMenuShowAbout || Settings.trayMenuShowCheckUpdate || Settings.trayMenuShowLogLevel || Settings.trayMenuShowShowLog || Settings.trayMenuShowPorts || anyLabHelpChild
         helpMenuItem.isHidden = !(showHelp && anyHelpChild)
         aboutMenuItem.isHidden = !(showHelp && Settings.trayMenuShowAbout)
-        checkForUpdateMenuItem.isHidden = isWorkbenchEdition || !(showHelp && Settings.trayMenuShowCheckUpdate)
+        checkForUpdateMenuItem.isHidden = !(showHelp && Settings.trayMenuShowCheckUpdate)
         logLevelMenuItem.isHidden = !(showHelp && Settings.trayMenuShowLogLevel)
         showLogMenuItem.isHidden = !(showHelp && Settings.trayMenuShowShowLog)
         portsMenuItem.isHidden = !(showHelp && Settings.trayMenuShowPorts)

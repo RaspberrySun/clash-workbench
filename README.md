@@ -12,10 +12,10 @@ Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗
 
 | Mac | 下载 ZIP |
 | --- | --- |
-| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-arm64.zip) |
-| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.2-preview/Clash-Workbench-macOS-x86_64.zip) |
+| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.3-preview/Clash-Workbench-macOS-arm64.zip) |
+| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.3-preview/Clash-Workbench-macOS-x86_64.zip) |
 
-[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.2-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
+[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.3-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
 
 1. 解压对应的 ZIP，将 **Clash Workbench.app** 拖到「应用程序」。
 2. 如果原装 ClashFX 正在运行，先从菜单栏退出，让 Workbench 接管本机代理。
@@ -44,6 +44,7 @@ Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗
 - 查看实时上传和下载、分应用流量、活跃连接及公网出口地图。
 - 导入、启用和编辑配置，管理订阅，并查看自定义分流规则。
 - 直接切换浅色、深色或跟随系统外观。
+- 启动时和运行期间每 12 小时检查 GitHub Releases。概览页下载图标和菜单栏「帮助 → 检查 Workbench 更新」也支持手动检查，更新提示会提供适合本机芯片的下载链接。
 
 ## 从源代码构建
 

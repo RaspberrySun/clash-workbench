@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 upstream="$PWD/upstream/clashfx"
 output="$PWD/build-output"
 arch=${WORKBENCH_ARCH:-}
+release_version=${WORKBENCH_RELEASE_VERSION:-}
 case "$arch" in
     '') ;;
     arm64|x86_64)
@@ -39,13 +40,17 @@ if [ -n "$arch" ]; then
 fi
 xcodebuild -workspace "$upstream/ClashFX.xcworkspace" -scheme ClashFX \
     -configuration Release -derivedDataPath "$output/DerivedData" \
-    "CODE_SIGN_IDENTITY=${WORKBENCH_SIGN_IDENTITY:--}" ENABLE_HARDENED_RUNTIME="${WORKBENCH_HARDENED_RUNTIME:-NO}" "$@" build
+    "CODE_SIGN_IDENTITY=${WORKBENCH_SIGN_IDENTITY:--}" ENABLE_HARDENED_RUNTIME="${WORKBENCH_HARDENED_RUNTIME:-NO}" \
+    "WORKBENCH_RELEASE_VERSION=$release_version" "$@" build
 
 product="$output/DerivedData/Build/Products/Release/ClashFX.app"
 test -x "$product/Contents/MacOS/ClashFX"
 test -s "$product/Contents/Resources/AppIcon.icns"
 test ! -d "$product/Contents/Applications/Clash Workbench Panel.app"
 test -n "$(find "$product/Contents/Resources" -name WorldLand.json -print -quit)"
+if [ -n "$release_version" ]; then
+    test "$(/usr/libexec/PlistBuddy -c 'Print :ClashWorkbenchVersion' "$product/Contents/Info.plist")" = "$release_version"
+fi
 if [ -n "$arch" ]; then
     for executable in Contents/MacOS/ClashFX Contents/Resources/mihomo_core Contents/Library/LaunchServices/com.clashfx.app.Helper; do
         actual=$(lipo -archs "$product/$executable")

@@ -37,6 +37,8 @@
 	<string>Clash Workbench</string>
 	<key>ClashWorkbenchEdition</key>
 	<true/>
+	<key>ClashWorkbenchVersion</key>
+	<string>$(WORKBENCH_RELEASE_VERSION)</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
