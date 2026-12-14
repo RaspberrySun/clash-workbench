@@ -49,6 +49,7 @@ final class NSUserNotificationCenter {
 }
 // All potential process/file-system resource paths are shadowed. Startup's
 // dashboard branch must not run in this in-memory bridge contract fixture.
+let kConfigFolderPath = "/unused-in-memory-fixture/"
 enum Bundle { struct Main { var resourceURL: URL? { nil } }; static let main = Main() }
 final class Process {
     var executableURL: URL?; var arguments: [String]?

@@ -180,6 +180,13 @@ final class PortProgressFixture {
 }
 
 final class AppDelegateFixture {
+    var authorizationGranted = true
+    var authorizationRequests = 0
+    func authorizeWorkbenchIfNeeded(_ action: WorkbenchRuntime.PrivilegedAction) -> Bool {
+        precondition(action == .tunnel)
+        authorizationRequests += 1
+        return authorizationGranted
+    }
     // Diagnostic-only in production (reads the port owner); not part of the handoff contract.
     static func logPortConflictOwner(_ error: String) {}
     func beginRuntimeTransitionStatus(_ message: String, id: UUID) {}
@@ -1013,6 +1020,7 @@ def main():
         target = f"{platform.machine()}-apple-macosx12.0"
         subprocess.run(
             ["swiftc", "-swift-version", "5", "-target", target,
+             str(ROOT.parents[1] / 'Sources/WorkbenchRuntime/WorkbenchRuntime.swift'),
              str(ROOT / "ClashFX/General/Utils/HandoffDiagnostics.swift"),
              str(ROOT / "ClashFX/General/Utils/RuntimePortHandoffWaiter.swift"),
              str(source), "-o", str(binary)],

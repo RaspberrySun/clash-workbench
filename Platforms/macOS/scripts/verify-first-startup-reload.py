@@ -122,6 +122,8 @@ enum ProxyGroupSelectionController { static var isAnyOperationInProgress = false
 struct BaselineReceipt { let id = UUID() }
 struct FixtureTransactions { var confirmed: BaselineReceipt? = BaselineReceipt() }
 final class StartupFixture {
+    var isWorkbenchEdition = true
+    var workbenchState: WorkbenchRuntime.State = .starting
     func beginRuntimeTransitionStatus(_ message: String, id: UUID) {}
     func updateRuntimeTransitionStatus(_ message: String, id: UUID) {}
     func clearRuntimeTransitionStatus(id: UUID? = nil) {}
@@ -431,7 +433,12 @@ enhanced.loadCompletion?("bootstrap restored: bind refused")
 check(events.contains("restore") && !events.contains("alert"), "intermediate startup error blocked mode restoration")
 check(enhanced.startupConfigurationFailure != nil, "intermediate error was silently discarded")
 resetStartup(false)
-let normal = StartupFixture(); normal.loadInitialConfigurationAfterCoreCleanup()
+let integrated = StartupFixture(); integrated.loadInitialConfigurationAfterCoreCleanup()
+integrated.loadCompletion?("Proxy port handoff timed out before bind readiness was confirmed for 17890/tcp.")
+check(integrated.workbenchState == .portsBusy([17890]) && !events.contains("alert") && events.contains("fence"),
+      "Workbench must stay open and report the port without publishing a failed profile")
+resetStartup(false)
+let normal = StartupFixture(); normal.isWorkbenchEdition = false; normal.loadInitialConfigurationAfterCoreCleanup()
 normal.loadCompletion?("startup configuration restored: bind refused")
 check(events.firstIndex(of: "initial-complete")! < events.firstIndex(of: "alert")!, "alert preceded startup completion")
 check(events.contains("fence"), "failed bootstrap remained available as a complete profile")
@@ -609,6 +616,8 @@ def main():
         source = directory / 'main.swift'; source.write_text(swift)
         binary = directory / 'fixture'
         command = ['swiftc', '-swift-version', '5', '-target', platform.machine() + '-apple-macosx12.0',
+                   str(ROOT.parents[1] / 'Sources/WorkbenchRuntime/WorkbenchRuntime.swift'),
+                   str(utils / 'HandoffDiagnostics.swift'),
                    str(utils / 'RuntimeConfigTransactionController.swift'),
                    str(utils / 'RuntimeConfigApplyDiagnostics.swift'),
                    str(utils / 'RuntimePortHandoffWaiter.swift'),

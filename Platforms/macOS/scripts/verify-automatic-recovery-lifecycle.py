@@ -79,6 +79,13 @@ class Transactions {func invalidate(){}}
 var bridgeResumeCalls=0
 func clashResumeCore()->UnsafeMutablePointer<CChar>? {bridgeResumeCalls+=1;return strdup("success")}
 class Probe {
+    var authorizationGranted = true
+    var authorizationRequests = 0
+    func authorizeWorkbenchIfNeeded(_ action: WorkbenchRuntime.PrivilegedAction) -> Bool {
+        precondition(action == .tunnel)
+        authorizationRequests += 1
+        return authorizationGranted
+    }
     static let wakeEnhancedModeRestartMaxAttempts=2
     static let enhancedModeRestoreRetryDelay=0.0
     var claudeLockChange:Int?
@@ -126,6 +133,14 @@ tests=r"""
 }
 let snapshot=Data(#"{"proxies":{"TAGSS":{"name":"TAGSS","type":"Selector","now":"DIRECT","all":["DIRECT","Node"]},"DIRECT":{"name":"DIRECT","type":"Direct"},"Node":{"name":"Node","type":"Shadowsocks"}}}"#.utf8)
 func reset(){ApiRequest.reads=[];ConfigManager.selectConfigName="A";Settings.enhancedMode=true;ConfigManager.shared.isEnhancedModeActive=true;ConfigManager.shared.isRunning=true}
+reset()
+let denied=Probe()
+Settings.enhancedMode=false;ConfigManager.shared.isEnhancedModeActive=false
+ConfigManager.shared.isRunning=true
+denied.authorizationGranted=false;denied.clickEnhancedModeMenu()
+check(denied.authorizationRequests==1 && denied.normalToggleCalls==0 && ConfigManager.shared.isRunning && !Settings.enhancedMode, "authorization cancellation must preserve the local engine")
+denied.authorizationGranted=true;denied.clickEnhancedModeMenu()
+check(denied.authorizationRequests==2 && denied.normalToggleCalls==1, "another explicit toggle must retry authorization")
 reset()
 let app=Probe();app.holdLaunch=true
 check(app.automaticRecoveryConfigurationReloadError()==nil,"normal reload must remain allowed")
@@ -244,5 +259,5 @@ print("PASS: actual AppDelegate checkpoint/retry/failure/readback, uncertain-run
 with tempfile.TemporaryDirectory(prefix='clashfx-auto-recovery-lifecycle-') as d:
     d=Path(d); main=d/'main.swift';main.write_text(header+menu_policy+"\n"+methods+tests)
     exe=d/'probe'
-    subprocess.run(['swiftc',str(ROOT/'ClashFX/General/Utils/RuntimeProxySelectionRestoreSequence.swift'),str(ROOT/'ClashFX/General/Utils/RuntimeConfigApplyDiagnostics.swift'),str(main),'-o',str(exe)],check=True)
+    subprocess.run(['swiftc',str(ROOT.parents[1] / 'Sources/WorkbenchRuntime/WorkbenchRuntime.swift'),str(ROOT/'ClashFX/General/Utils/RuntimeProxySelectionRestoreSequence.swift'),str(ROOT/'ClashFX/General/Utils/RuntimeConfigApplyDiagnostics.swift'),str(main),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True,timeout=20)

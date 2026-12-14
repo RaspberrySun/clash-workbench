@@ -1,0 +1,46 @@
+name: Workbench runtime regressions
+
+on:
+  push:
+    branches: [main, 'feature/workbench-native-runtime']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    name: Startup, permissions, ports and recovery
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the local startup and helper state machine
+        run: |
+          python3 scripts/verify-workbench.py
+          swiftc Platforms/macOS/ClashFX/Macro/Paths.swift \
+            Platforms/macOS/ClashFX/General/Utils/RuntimeControlLease.swift \
+            Platforms/macOS/ClashFX/General/Utils/HandoffDiagnostics.swift \
+            Sources/WorkbenchRuntime/WorkbenchRuntime.swift \
+            Sources/WorkbenchUI/WorkbenchUpdateChecker.swift Tests/WorkbenchState/main.swift \
+            -o "$RUNNER_TEMP/workbench-state"
+          "$RUNNER_TEMP/workbench-state"
+      - name: Exercise native handoff and recovery with local fixtures
+        working-directory: Platforms/macOS
+        run: |
+          failed=0
+          for suite in builtin-profile-handoff builtin-start-result first-startup-reload \
+            automatic-recovery-lifecycle automatic-recovery-launch-order builtin-resume-provenance \
+            proxy-interaction-runtime enhanced-readiness-helper-queue helper-home-identity \
+            hosted-runtime-dns-parser recovery-event-journal helper-bundle-metadata
+          do
+            echo "::group::$suite"
+            if ! python3 "scripts/verify-$suite.py"; then
+              echo "::error::Failed $suite"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
