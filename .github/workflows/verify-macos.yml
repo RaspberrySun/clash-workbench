@@ -19,7 +19,9 @@ jobs:
           - arch: arm64
             runner: macos-26
           - arch: x86_64
-            runner: macos-15-intel
+            # The virtual GPU on macos-15-intel aborts when rendering SwiftUI Canvas
+            # (actions/runner-images#15251). Keep the full GUI startup check on Intel.
+            runner: macos-26-intel
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -34,12 +36,8 @@ jobs:
         with:
           go-version: '1.25'
           cache-dependency-path: Platforms/macOS/ClashFX/goClash/go.sum
-      - name: Select Xcode SDK for Intel
-        if: matrix.arch == 'x86_64'
-        run: |
-          developer_dir=/Applications/Xcode_26.3.app/Contents/Developer
-          DEVELOPER_DIR="$developer_dir" xcodebuild -version
-          echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+      - name: Report native toolchain
+        run: xcodebuild -version
       - name: Prepare the native core and dependencies
         timeout-minutes: 15
         env:
@@ -53,7 +51,13 @@ jobs:
           GIT_TERMINAL_PROMPT: '0'
           WORKBENCH_ARCH: ${{ matrix.arch }}
           WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.5-dev.1' }}
-        run: ./build-workbench.sh
+        run: |
+          if ! ./build-workbench.sh > "$RUNNER_TEMP/build.log" 2>&1; then
+            grep -E 'error:|fatal error:' "$RUNNER_TEMP/build.log" | tail -60 || true
+            tail -80 "$RUNNER_TEMP/build.log"
+            exit 1
+          fi
+          grep -E 'passed\.|Verified |BUILD SUCCEEDED' "$RUNNER_TEMP/build.log" | cut -c1-300 || true
       - name: Check packaged Workbench without an installed helper or another client
         timeout-minutes: 3
         run: python3 scripts/verify-standalone-launch.py "build-output/Clash Workbench.app"
