@@ -34,9 +34,9 @@ import (
 )
 
 const (
-	listenerChildFlag    = "-clashfx-bind-listener"
-	listenerOwnerUIDKey  = "CLASHFX_LISTENER_UID"
-	listenerOwnerGIDKey  = "CLASHFX_LISTENER_GID"
+	listenerChildFlag    = "-workbench-bind-listener"
+	listenerOwnerUIDKey  = "WORKBENCH_LISTENER_UID"
+	listenerOwnerGIDKey  = "WORKBENCH_LISTENER_GID"
 	listenerChildTimeout = 3 * time.Second
 	// The socketpair end is the child's first inherited descriptor.
 	listenerChildDescriptor = 3

@@ -44,7 +44,7 @@ class ConfigEditorWindowController: NSWindowController {
             backing: .buffered,
             defer: false
         )
-        window.title = "ClashFX Config Editor"
+        window.title = "Clash Workbench Config Editor"
         window.center()
         window.minSize = NSSize(width: 750, height: 450)
         super.init(window: window)
@@ -328,7 +328,7 @@ class ConfigEditorWindowController: NSWindowController {
             applyEditorColors()
 
             let fileName = (path as NSString).lastPathComponent
-            window?.title = "ClashFX Config Editor — \(fileName)"
+            window?.title = "Clash Workbench Config Editor — \(fileName)"
             selectFilePopupItemForCurrentFile()
             let lineCount = content.components(separatedBy: "\n").count
             statusLabel.stringValue = "\(lineCount) lines"

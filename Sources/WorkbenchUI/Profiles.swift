@@ -136,8 +136,8 @@ struct ProfileStore {
     let root: URL
     let metadata: URL
     static let standalone = Self(
-        root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/clashfx"),
-        metadata: URL.applicationSupportDirectory.appendingPathComponent("Clash Monitor/Subscriptions")
+        root: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/clashwb"),
+        metadata: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/clashwb/.workbench-subscriptions")
     )
     private static let limit = 8 * 1024 * 1024
 
@@ -331,7 +331,7 @@ enum ProfileError: LocalizedError {
         case .invalidName: "请输入有效的配置名称。"
         case .insecureURL: "请输入有效的 HTTPS 订阅地址。"
         case .download: "订阅服务器未返回可用的配置。"
-        case .protected: "这份配置由 ClashFX 管理，请在 ClashFX 中操作。"
+        case .protected: "这份配置由 Workbench 管理，请在 Workbench 中操作。"
         case .cannotWrite: "无法保存配置文件。"
         }
     }
@@ -346,7 +346,7 @@ struct ProfilesPage: View {
         let metadata = directory.appendingPathComponent(".workbench-subscriptions", isDirectory: true)
         return ProfileStore(root: directory, metadata: metadata)
     }
-    private var configurationOwner: String { host == nil ? "ClashFX 管理" : "Workbench 管理" }
+    private var configurationOwner: String { "Workbench 管理" }
     @State private var files: [ProfileFile] = []
     @State private var selected: URL?
     @State private var summary: ProfileSummary?
@@ -428,7 +428,7 @@ struct ProfilesPage: View {
                 .background(surface, in: RoundedRectangle(cornerRadius: 14))
             }
             Text(host == nil
-                 ? "在 ClashFX 的「配置」菜单选择要启用的文件。ClashFX 自带订阅的刷新和删除在「远程配置管理」中操作。"
+                 ? "在 Workbench 的「配置」菜单选择要启用的文件。Workbench 自带订阅的刷新和删除在「远程配置管理」中操作。"
                  : "选中本地配置后可直接启用，订阅的更新和删除可在「订阅管理」中操作。")
                 .font(.caption).foregroundStyle(.secondary)
         }
@@ -475,7 +475,7 @@ struct ProfilesPage: View {
                 } catch { setError(error) }
             }
         } message: { file in
-            Text("将移除「\(file.title)」及面板保存的订阅关联。如果 ClashFX 当前使用它，请先在 ClashFX 中切换到其他配置。")
+            Text("将移除「\(file.title)」及面板保存的订阅关联。如果 Workbench 当前使用它，请先在 Workbench 中切换到其他配置。")
         }
     }
 
@@ -491,7 +491,7 @@ struct ProfilesPage: View {
                         if await host.activateProfile(file.name) {
                             setMessage("已启用「" + file.title + "」。")
                         } else {
-                            setMessage("配置未启用。请检查当前配置来源或 ClashFX 状态。")
+                            setMessage("配置未启用。请检查当前配置来源或 Workbench 状态。")
                             failed = true
                         }
                     }
@@ -510,8 +510,8 @@ struct ProfilesPage: View {
                     Image(systemName: "trash")
                 }.help("删除配置").accessibilityLabel("删除配置")
             } else if host == nil {
-                Button("在 ClashFX 管理") {
-                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.clashfx.app") {
+                Button("在 Workbench 管理") {
+                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "io.github.raspberrysun.clashworkbench") {
                         NSWorkspace.shared.open(url)
                     }
                 }

@@ -48,7 +48,7 @@ final class SystemProxyManager: NSObject {
 
         var errorDescription: String? {
             switch self {
-            case .runtimeNotOwned: return "This process does not own ClashFX runtime control."
+            case .runtimeNotOwned: return "This process does not own Clash Workbench runtime control."
             case .helperUnavailable: return "System Proxy Helper is unavailable."
             case let .captureFailed(reason): return "Could not capture System Proxy: \(reason)"
             case let .enableFailed(reason): return "Could not enable System Proxy: \(reason)"
@@ -58,7 +58,7 @@ final class SystemProxyManager: NSObject {
         }
     }
 
-    private let transitionQueue = DispatchQueue(label: "com.clashfx.system-proxy-transition")
+    private let transitionQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.system-proxy-transition")
     private let operations: SerializedAsyncOperationQueue
     private var isTerminating = false
     private let mutationLock = NSLock()
@@ -168,7 +168,7 @@ final class SystemProxyManager: NSObject {
             guard let self = self else {
                 done()
                 DispatchQueue.main.async {
-                    completion(.failure(NSError(domain: "com.clashfx.system-proxy", code: 1)))
+                    completion(.failure(NSError(domain: "io.github.raspberrysun.clashworkbench.system-proxy", code: 1)))
                 }
                 return
             }
@@ -523,7 +523,7 @@ final class SystemProxyManager: NSObject {
                         let alreadyOwnsLiveProxy = self.dependencies.liveSystemPointsToClashFX() &&
                             SystemProxyOperationPolicy.isClashFXOwnedSnapshot(snapshot, httpPort: port, socksPort: socksPort)
                         guard !alreadyOwnsLiveProxy else {
-                            self.fail(.captureFailed("current proxy settings already belong to ClashFX; no original snapshot is available"), complete: complete)
+                            self.fail(.captureFailed("current proxy settings already belong to Clash Workbench; no original snapshot is available"), complete: complete)
                             return
                         }
                         self.saveSnapshot(snapshot)

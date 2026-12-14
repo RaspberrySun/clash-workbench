@@ -61,7 +61,7 @@ def verify_app(path):
         if declared is not None and version(declared) > version(ceiling):
             raise RuntimeError(f'App {arch} Info.plist minimum is {declared}, expected <= {ceiling}')
     verify_binary(path / 'Contents/MacOS' / info['CFBundleExecutable'])
-    for name in ['mihomo_core', 'com.clashfx.app.Helper']:
+    for name in ['mihomo_core', 'io.github.raspberrysun.clashworkbench.Helper']:
         matches = [candidate for candidate in path.rglob(name) if candidate.is_file()]
         if len(matches) != 1:
             raise RuntimeError(f'Expected exactly one bundled {name}, found {len(matches)}')

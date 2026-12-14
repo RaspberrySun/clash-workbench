@@ -27,7 +27,7 @@ def main():
 @end
 int main(int argc, const char **argv) { @autoreleasepool {
     NSString *home = [[NSString stringWithUTF8String:argv[1]] stringByResolvingSymlinksInPath];
-    NSString *binary = @"/Library/PrivilegedHelperTools/com.clashfx.app.Helper.mihomo_core";
+    NSString *binary = @"/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.mihomo_core";
     NSString *config = [home stringByAppendingPathComponent:@".enhanced_config.12345678-1234-1234-1234-123456789abc.yaml"];
     Fixture *helper = [Fixture new];
     NSArray *homes = @[home, [home stringByAppendingString:@"/"], [home stringByAppendingString:@"-other"], @"relative/home"];

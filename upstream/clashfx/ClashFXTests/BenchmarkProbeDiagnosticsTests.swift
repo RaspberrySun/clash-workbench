@@ -27,7 +27,7 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
         let token = begin(proxy, conditions: conditions)
         let body = Data(
             #"""
-            {"message":"raw error must stay hidden","clashfx_probe_error":{"kind":"tls","code":"tls_unknown_authority"}}
+            {"message":"raw error must stay hidden","clashwb_probe_error":{"kind":"tls","code":"tls_unknown_authority"}}
             """#.utf8
         )
 
@@ -75,7 +75,7 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
             #"""
             {
               "message": "An error occurred in the delay test",
-              "clashfx_probe_error": {
+              "clashwb_probe_error": {
                 "kind": "mystery",
                 "code": "unknown_secret_code"
               }
@@ -99,7 +99,7 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
         let proxy = try makeProxy(name: "Tokyo", id: "node-1")
         let token = begin(proxy, conditions: BenchmarkConditions(url: "https://example.test/probe"))
         let body = Data(
-            #"{"message":"Timeout","clashfx_probe_error":{"kind":"timeout","code":"probe_timeout"}}"#.utf8
+            #"{"message":"Timeout","clashwb_probe_error":{"kind":"timeout","code":"probe_timeout"}}"#.utf8
         )
         let outcome = ProxyDelayOutcome.decode(statusCode: 504, data: body, transportFailed: false)
         let diagnostic = try XCTUnwrap(makeDiagnostic(token, outcome: outcome, statusCode: 504, data: body))
@@ -138,10 +138,10 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
 
     func testTypedFailureCodeMustMatchItsHTTPStatus() {
         let timeoutOnFailureStatus = Data(
-            #"{"message":"An error occurred in the delay test","clashfx_probe_error":{"kind":"timeout","code":"probe_timeout"}}"#.utf8
+            #"{"message":"An error occurred in the delay test","clashwb_probe_error":{"kind":"timeout","code":"probe_timeout"}}"#.utf8
         )
         let nodeFailureOnTimeoutStatus = Data(
-            #"{"message":"Timeout","clashfx_probe_error":{"kind":"tls","code":"tls_unknown_authority"}}"#.utf8
+            #"{"message":"Timeout","clashwb_probe_error":{"kind":"tls","code":"tls_unknown_authority"}}"#.utf8
         )
 
         XCTAssertEqual(
@@ -154,7 +154,7 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
         )
 
         let typedTimeoutWithChangedLegacyText = Data(
-            #"{"message":"redacted","clashfx_probe_error":{"kind":"timeout","code":"probe_timeout"}}"#.utf8
+            #"{"message":"redacted","clashwb_probe_error":{"kind":"timeout","code":"probe_timeout"}}"#.utf8
         )
         XCTAssertEqual(
             ProxyDelayOutcome.decode(statusCode: 504, data: typedTimeoutWithChangedLegacyText, transportFailed: false),
@@ -184,7 +184,7 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
         for (code, status, outcome, expectedKind, expectedReason) in cases {
             let token = begin(proxy, conditions: conditions)
             let body = Data(
-                "{\"clashfx_probe_error\":{\"kind\":\"ignored\",\"code\":\"\(code)\"}}".utf8
+                "{\"clashwb_probe_error\":{\"kind\":\"ignored\",\"code\":\"\(code)\"}}".utf8
             )
             let diagnostic = try XCTUnwrap(makeDiagnostic(
                 token,
@@ -215,7 +215,7 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
         let token = begin(proxy, conditions: BenchmarkConditions(url: "https://example.test/probe"))
         let error = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)
         let partialBody = Data(
-            #"{"clashfx_probe_error":{"kind":"authentication","code":"authentication_failed"}}"#.utf8
+            #"{"clashwb_probe_error":{"kind":"authentication","code":"authentication_failed"}}"#.utf8
         )
         let outcome = ProxyDelayOutcome.decode(statusCode: nil, data: nil, transportFailed: true)
         let diagnostic = try XCTUnwrap(makeDiagnostic(
@@ -236,7 +236,7 @@ final class BenchmarkProbeDiagnosticsTests: XCTestCase {
         let proxy = try makeProxy(name: "Tokyo", id: "node-1")
         let token = begin(proxy, conditions: BenchmarkConditions(url: "https://example.test/probe"))
         let body = Data(
-            #"{"delay":0,"clashfx_probe_error":{"kind":"tls","code":"tls_unknown_authority"}}"#.utf8
+            #"{"delay":0,"clashwb_probe_error":{"kind":"tls","code":"tls_unknown_authority"}}"#.utf8
         )
         let outcome = ProxyDelayOutcome.decode(statusCode: 200, data: body, transportFailed: false)
         let diagnostic = try XCTUnwrap(makeDiagnostic(token, outcome: outcome, statusCode: 200, data: body))

@@ -187,7 +187,7 @@ func TestStartupRecoverySelectionRejectsMalformedConfigValue(t *testing.T) {
 	home := t.TempDir()
 	port := unusedTCPPort(t)
 	configPath := filepath.Join(home, "config.yaml")
-	config := fmt.Sprintf("external-controller: 127.0.0.1:%d\ntun:\n  enable: false\nx-clashfx-recovery-selections: [TAGSS, Node]\n", port)
+	config := fmt.Sprintf("external-controller: 127.0.0.1:%d\ntun:\n  enable: false\nx-clashwb-recovery-selections: [TAGSS, Node]\n", port)
 	if err := os.WriteFile(configPath, []byte(config), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -307,7 +307,7 @@ func TestStartupSelectionHelper(t *testing.T) {
 	default:
 		t.Fatalf("unknown startup selection scenario %q", scenario)
 	}
-	config = strings.Replace(config, "rules:\n", "x-clashfx-recovery-selections:\n"+formatSelectionMapping(selections)+"rules:\n", 1)
+	config = strings.Replace(config, "rules:\n", "x-clashwb-recovery-selections:\n"+formatSelectionMapping(selections)+"rules:\n", 1)
 	if err := os.WriteFile(configPath, []byte(config), 0600); err != nil {
 		t.Fatal(err)
 	}

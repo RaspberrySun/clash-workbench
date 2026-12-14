@@ -32,7 +32,7 @@ final class RuntimeControlLeaseTests: XCTestCase {
 
     func testAcquireSerializesInstancesAndReleaseKeepsPersistentLockFile() throws {
         let root = try makeTemporaryDirectory()
-        let lockURL = root.appendingPathComponent("ClashFX/runtime-control.lock")
+        let lockURL = root.appendingPathComponent("Clash Workbench/runtime-control.lock")
         let first = RuntimeControlLease(lockURL: lockURL)
         let second = RuntimeControlLease(lockURL: lockURL)
 
@@ -64,7 +64,7 @@ final class RuntimeControlLeaseTests: XCTestCase {
 
     func testLegacyOwnerFoundAfterFlockReleasesLeaseAndKeepsLockFile() throws {
         let root = try makeTemporaryDirectory()
-        let lockURL = root.appendingPathComponent("ClashFX/runtime-control.lock")
+        let lockURL = root.appendingPathComponent("Clash Workbench/runtime-control.lock")
         let lease = RuntimeControlLease(lockURL: lockURL)
         var discoveryCount = 0
 
@@ -84,14 +84,14 @@ final class RuntimeControlLeaseTests: XCTestCase {
 
     func testSeparateBuildLocationsCanCoordinateThroughOneSharedFile() throws {
         let root = try makeTemporaryDirectory()
-        let buildA = root.appendingPathComponent("Build A/ClashFX.app", isDirectory: true)
-        let buildB = root.appendingPathComponent("Build B/ClashFX.app", isDirectory: true)
+        let buildA = root.appendingPathComponent("Build A/Clash Workbench.app", isDirectory: true)
+        let buildB = root.appendingPathComponent("Build B/Clash Workbench.app", isDirectory: true)
         XCTAssertNotEqual(buildA, buildB)
 
         // Each build uses the same per-user Application Support location.
         // The build paths are intentionally not part of the lock URL.
         let sharedLockURL = root
-            .appendingPathComponent("User Library/Application Support/ClashFX", isDirectory: true)
+            .appendingPathComponent("User Library/Application Support/Clash Workbench", isDirectory: true)
             .appendingPathComponent("runtime-control.lock")
         let leaseA = RuntimeControlLease(lockURL: sharedLockURL)
         let leaseB = RuntimeControlLease(lockURL: sharedLockURL)
@@ -116,7 +116,7 @@ final class RuntimeControlLeaseTests: XCTestCase {
             in: .userDomainMask
         ).first)
         let expectedURL = applicationSupport
-            .appendingPathComponent("ClashFX", isDirectory: true)
+            .appendingPathComponent("Clash Workbench", isDirectory: true)
             .appendingPathComponent("runtime-control.lock")
 
         XCTAssertEqual(RuntimeControlLease.productionLockURL(), expectedURL)
@@ -172,7 +172,7 @@ final class RuntimeControlLeaseTests: XCTestCase {
     func testIndependentProcessSeesContentionAndCanAcquireAfterRelease() throws {
         try requirePython3()
         let root = try makeTemporaryDirectory()
-        let lockURL = root.appendingPathComponent("ClashFX/runtime-control.lock")
+        let lockURL = root.appendingPathComponent("Clash Workbench/runtime-control.lock")
         let lease = RuntimeControlLease(lockURL: lockURL)
 
         guard case .acquired = lease.acquire(existingOwner: { nil }) else {
@@ -191,7 +191,7 @@ final class RuntimeControlLeaseTests: XCTestCase {
     func testKernelReleasesLockWhenSeparateOwnerProcessDies() throws {
         try requirePython3()
         let root = try makeTemporaryDirectory()
-        let lockURL = root.appendingPathComponent("ClashFX/runtime-control.lock")
+        let lockURL = root.appendingPathComponent("Clash Workbench/runtime-control.lock")
         let lease = RuntimeControlLease(lockURL: lockURL)
 
         guard case .acquired = lease.acquire(existingOwner: { nil }) else {

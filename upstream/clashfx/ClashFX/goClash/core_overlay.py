@@ -81,7 +81,7 @@ PROBE_DIAGNOSTIC_HELPERS = r'''type clashFXProbeError struct {
 
 type clashFXProbeFailure struct {
 	Message          string            `json:"message"`
-	ClashFXProbeError clashFXProbeError `json:"clashfx_probe_error"`
+	ClashFXProbeError clashFXProbeError `json:"clashwb_probe_error"`
 }
 
 func classifyClashFXProbeError(err error) clashFXProbeError {

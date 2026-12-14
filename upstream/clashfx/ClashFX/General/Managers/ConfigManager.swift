@@ -12,8 +12,8 @@ import RxCocoa
 import RxSwift
 
 enum ProfilePreferences {
-    private static let workbenchDomain = "com.clashfx.workbench.profiles"
-    private static let migrationKey = "didMigrateClashFXProfilePreferences"
+    private static let workbenchDomain = "io.github.raspberrysun.clashworkbench.profiles"
+    private static let migrationKey = "didMigrateLegacyProfilePreferences"
     static let selectedConfigNameKey = "selectConfigName"
     static let selectedLocalConfigNameKey = "selectedLocalConfigName"
     static let selectedICloudConfigNameKey = "selectedICloudConfigName"
@@ -26,9 +26,17 @@ enum ProfilePreferences {
         return workbench
     }()
 
-    static func migrateFromClashFXIfNeeded(prefersICloud: Bool) {
+    static func migrateLegacyPreferencesIfNeeded() {
         guard Paths.isWorkbenchEdition, !defaults.bool(forKey: migrationKey) else { return }
-        let legacy = UserDefaults.standard
+        let standard = UserDefaults.standard
+        let legacy = standard.persistentDomain(forName: "com.clashfx.app") ?? [:]
+        let priorWorkbench = standard.persistentDomain(forName: "com.clashfx.workbench.profiles") ?? [:]
+        // A deliberate reset in an earlier Workbench release must stay empty.
+        let source = priorWorkbench["didMigrateClashFXProfilePreferences"] as? Bool == true
+            ? priorWorkbench : legacy.merging(priorWorkbench) { _, workbench in workbench }
+        if standard.object(forKey: "monitorAppearance") == nil, let appearance = legacy["monitorAppearance"] as? String {
+            standard.set(appearance, forKey: "monitorAppearance")
+        }
         let subscriptionKeys = [
             "kRemoteConfigs",
             "kRemoteConfigUrl",
@@ -39,17 +47,17 @@ enum ProfilePreferences {
             SavedProxyModel.key,
         ]
         for key in subscriptionKeys where defaults.object(forKey: key) == nil {
-            if let value = legacy.object(forKey: key) {
+            if let value = source[key] {
                 defaults.set(value, forKey: key)
             }
         }
 
-        let legacySelectionKeys = prefersICloud
+        let legacySelectionKeys = legacy["kUserEnableiCloud"] as? Bool == true
             ? [selectedConfigNameKey, selectedICloudConfigNameKey, selectedLocalConfigNameKey]
             : [selectedLocalConfigNameKey, selectedConfigNameKey]
         let availableProfiles = Set(ConfigManager.getConfigFilesList())
         let candidates = [defaults.string(forKey: selectedConfigNameKey), defaults.string(forKey: selectedLocalConfigNameKey)]
-            + legacySelectionKeys.map { legacy.string(forKey: $0) }
+            + legacySelectionKeys.map { source[$0] as? String }
         if let selected = candidates.compactMap({ $0 }).first(where: availableProfiles.contains) {
             for key in [selectedConfigNameKey, selectedLocalConfigNameKey] where defaults.object(forKey: key) == nil {
                 defaults.set(selected, forKey: key)

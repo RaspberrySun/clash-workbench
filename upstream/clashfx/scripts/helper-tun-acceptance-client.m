@@ -64,7 +64,7 @@ int main(int argc, const char *argv[]) {
         }
 
         NSXPCConnection *connection = [[NSXPCConnection alloc]
-            initWithMachServiceName:@"com.clashfx.app.Helper"
+            initWithMachServiceName:@"io.github.raspberrysun.clashworkbench.Helper"
                             options:NSXPCConnectionPrivileged];
         NSXPCInterface *remoteInterface =
             [NSXPCInterface interfaceWithProtocol:@protocol(ProxyConfigRemoteProcessProtocol)];

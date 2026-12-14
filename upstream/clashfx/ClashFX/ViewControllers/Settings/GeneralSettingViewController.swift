@@ -243,7 +243,7 @@ class GeneralSettingViewController: NSViewController {
         row.distribution = .fill
         row.spacing = 8
 
-        let hint = NSTextField(labelWithString: NSLocalizedString("When enabled, ClashFX is available only from the menu bar.", comment: ""))
+        let hint = NSTextField(labelWithString: NSLocalizedString("When enabled, Clash Workbench is available only from the menu bar.", comment: ""))
         hint.font = .systemFont(ofSize: 11)
         hint.textColor = .secondaryLabelColor
 

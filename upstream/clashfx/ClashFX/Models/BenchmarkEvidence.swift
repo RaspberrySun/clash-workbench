@@ -46,7 +46,7 @@ enum ProxyDelayOutcome: Equatable {
         // Newer cores include a typed failure code. Require its HTTP status to
         // agree with the probe result before trusting it.
         let message = object["message"] as? String
-        let typedCode = (object["clashfx_probe_error"] as? [String: Any])?["code"] as? String
+        let typedCode = (object["clashwb_probe_error"] as? [String: Any])?["code"] as? String
         if statusCode == 503 {
             if typedCode == "probe_timeout" { return .unavailable }
             if let typedCode, Self.knownCoreFailureCodes.contains(typedCode) {

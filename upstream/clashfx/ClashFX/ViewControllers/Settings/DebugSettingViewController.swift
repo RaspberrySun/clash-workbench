@@ -65,7 +65,7 @@ class DebugSettingViewController: NSViewController {
 
     @IBAction func actionSetUseApiMode(_ sender: Any) {
         let alert = NSAlert()
-        alert.informativeText = NSLocalizedString("Need to Restart the ClashFX to Take effect, Please start clashFX manually", comment: "")
+        alert.informativeText = NSLocalizedString("Need to Restart the Clash Workbench to Take effect, Please start Clash Workbench manually", comment: "")
         alert.addButton(withTitle: NSLocalizedString("Apply and Quit", comment: ""))
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
         if alert.runModal() == .alertFirstButtonReturn {

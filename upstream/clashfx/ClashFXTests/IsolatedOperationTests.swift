@@ -85,7 +85,7 @@ final class IsolatedSystemProxyTests: XCTestCase {
                              liveSystemPointsToClashFX: Bool = false,
                              canControlRuntime: @escaping () -> Bool = { true },
                              shouldSuspend: @escaping () -> Bool = { false }) throws -> (SystemProxyManager, UserDefaults) {
-        let suite = "com.clashfx.isolated-tests.\(UUID().uuidString)"
+        let suite = "io.github.raspberrysun.clashworkbench.isolated-tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         suites.append((defaults, suite))
         helper.current = original
@@ -677,7 +677,7 @@ final class IsolatedSelectorExecutionTests: XCTestCase {
     /// Deadlines are virtual milliseconds. No real network or wall-clock waits.
     private final class Transport {
         struct Pending { let deadline: Int; let delay: Int; let reply: (Int) -> Void }
-        let queue = DispatchQueue(label: "com.clashfx.tests.virtual-transport")
+        let queue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.tests.virtual-transport")
         var now = 0
         var peak = 0
         var pending = [Pending]()

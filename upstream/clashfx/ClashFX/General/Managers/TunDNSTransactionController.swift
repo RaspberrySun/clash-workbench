@@ -341,7 +341,7 @@ final class TunDNSTransactionController {
     // Every controller read/write is submitted to this serial queue. If an
     // operation times out while I/O is running, a later operation's journal
     // work stays behind it and observes or replaces its result in order.
-    private let journalIOQueue = DispatchQueue(label: "com.clashfx.tun-dns-journal", qos: .utility)
+    private let journalIOQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.tun-dns-journal", qos: .utility)
     private let load: () -> [String: Any]
     private let save: ([String: Any]) -> Bool
     private let log: (String) -> Void

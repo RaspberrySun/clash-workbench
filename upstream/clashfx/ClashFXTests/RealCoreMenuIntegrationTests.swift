@@ -425,7 +425,7 @@ final class RealCoreMenuIntegrationTests: XCTestCase {
         XCTAssertEqual(status, 503)
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(received)) as? [String: Any])
         XCTAssertEqual(body["message"] as? String, "An error occurred in the delay test")
-        let envelope = try XCTUnwrap(body["clashfx_probe_error"] as? [String: String])
+        let envelope = try XCTUnwrap(body["clashwb_probe_error"] as? [String: String])
         XCTAssertEqual(envelope["code"], "authentication_failed")
         let outcome = ProxyDelayOutcome.decode(statusCode: status, data: received, transportFailed: false)
         XCTAssertEqual(outcome, .failed)

@@ -117,7 +117,7 @@ final class MenuIntegrationTests: XCTestCase {
         menu.items.contains { item in
             item.title == NSLocalizedString("Benchmark options", comment: "")
                 || item.title == NSLocalizedString("Display Order", comment: "Proxy menu row-order submenu")
-                || item.representedObject as? String == "ClashFX.ProxyGroupMenu.DisplayOrder"
+                || item.representedObject as? String == "ClashWorkbench.ProxyGroupMenu.DisplayOrder"
                 || item.submenu.map(containsRemovedBenchmarkMenuStructure) == true
         }
     }

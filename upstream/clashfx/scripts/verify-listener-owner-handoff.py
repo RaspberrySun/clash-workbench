@@ -206,7 +206,7 @@ class Core:
         self.log_path = self.directory / "core.log"
         environment = []
         if owned:
-            environment = [f"CLASHFX_LISTENER_UID={os.getuid()}", f"CLASHFX_LISTENER_GID={os.getgid()}"]
+            environment = [f"WORKBENCH_LISTENER_UID={os.getuid()}", f"WORKBENCH_LISTENER_GID={os.getgid()}"]
         with self.log_path.open("w") as log:
             self.process = subprocess.Popen(
                 ["sudo", "env", *environment, binary, "-d", str(self.directory), "-f", str(self.config_path)],
@@ -302,7 +302,7 @@ def main():
                 check(OWNER_LINE + str(os.getuid()) in log and FALLBACK_TEXT not in log
                       and "Listener owner process failed" not in log,
                       f"{label}: every proxy listener was created as the user", log)
-                children = subprocess.run(["pgrep", "-f", "clashfx-bind-listener"], capture_output=True, text=True)
+                children = subprocess.run(["pgrep", "-f", "workbench-bind-listener"], capture_output=True, text=True)
                 check(children.returncode == 1, f"{label}: no listener child remains", children.stdout)
                 core.stop()
                 errors = rebind_errors(config, bind_host)

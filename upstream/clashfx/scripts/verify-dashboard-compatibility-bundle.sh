@@ -8,7 +8,7 @@ fi
 
 APP_PATH="$1"
 RESOURCES_PATH="$APP_PATH/Contents/Resources"
-COMPATIBILITY_SCRIPT="$RESOURCES_PATH/DashboardCompatibility/clashfx-compat.js"
+COMPATIBILITY_SCRIPT="$RESOURCES_PATH/DashboardCompatibility/workbench-compat.js"
 DASHBOARD_INDEX="$RESOURCES_PATH/dashboard/index.html"
 
 if [ ! -r "$COMPATIBILITY_SCRIPT" ]; then
@@ -19,7 +19,7 @@ if [ ! -r "$DASHBOARD_INDEX" ]; then
     echo "Missing dashboard index: $DASHBOARD_INDEX" >&2
     exit 1
 fi
-if ! grep -q '__CLASHFX_DASHBOARD_COMPAT__' "$COMPATIBILITY_SCRIPT"; then
+if ! grep -q '__WORKBENCH_DASHBOARD_COMPAT__' "$COMPATIBILITY_SCRIPT"; then
     echo "Dashboard compatibility diagnostic marker is missing" >&2
     exit 1
 fi

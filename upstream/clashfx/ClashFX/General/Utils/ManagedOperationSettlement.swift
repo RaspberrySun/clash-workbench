@@ -20,7 +20,7 @@ final class RecoveryEventJournal {
     }
 
     private let directoryURL: URL
-    private let queue = DispatchQueue(label: "com.clashfx.recovery-event-journal", qos: .utility)
+    private let queue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.recovery-event-journal", qos: .utility)
     private let timestampFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

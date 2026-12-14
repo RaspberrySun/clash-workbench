@@ -47,16 +47,15 @@
 "Cancel" = "Отмена";
 
 /* No comment provided by engineer. */
-"ClashFX fail to create ~/.config/clashfx folder. Please check privileges or manually create folder and restart ClashFX." = "ClashFX не удалось создать папку ~/.config/clashfx. Пожалуйста, проверьте права доступа или создайте папку вручную и перезапустите ClashFX.";
+"Clash Workbench fail to create ~/.config/clashwb folder. Please check privileges or manually create folder and restart Clash Workbench." = "Clash Workbench не удалось создать папку ~/.config/clashwb. Пожалуйста, проверьте права доступа или создайте папку вручную и перезапустите Clash Workbench.";
 
 /* No comment provided by engineer. */
-"ClashFX needs to install/update a helper tool with administrator privileges, otherwise ClashFX won't be able to configure system proxy." = "ClashFX необходимо установить/обновить вспомогательный инструмент с правами администратора, иначе ClashFX не сможет настроить системный прокси.";
 
 /* No comment provided by engineer. */
-"ClashFX Start Error!" = "Ошибка запуска ClashFX!";
+"Clash Workbench Start Error!" = "Ошибка запуска Clash Workbench!";
 
 /* No comment provided by engineer. */
-"ClashFX use a daemon helper to setup your system proxy. Please enable ClashFX in the Login Items under the Allow in the Background section and relaunch the app" = "ClashFX использует фонового помощника для настройки системного прокси. Пожалуйста, включите ClashFX в Объектах входа в разделе Фоновые приложения и перезапустите приложение";
+"Clash Workbench use a daemon helper to setup your system proxy. Please enable Clash Workbench in the Login Items under the Allow in the Background section and relaunch the app" = "Clash Workbench использует фонового помощника для настройки системного прокси. Пожалуйста, включите Clash Workbench в Объектах входа в разделе Фоновые приложения и перезапустите приложение";
 
 /* No comment provided by engineer. */
 "Click OK to quit the app and apply change." = "Нажмите ОК, чтобы выйти из приложения и применить изменения.";
@@ -143,7 +142,7 @@
 "iCloud not available" = "iCloud недоступен";
 
 /* No comment provided by engineer. */
-"If you can not find ClashFX in the settings, you can try reset daemon" = "Если вы не можете найти ClashFX в настройках, вы можете попробовать сбросить демон";
+"If you can not find Clash Workbench in the settings, you can try reset daemon" = "Если вы не можете найти Clash Workbench в настройках, вы можете попробовать сбросить демон";
 
 /* No comment provided by engineer. */
 "Install" = "Установить";
@@ -161,7 +160,7 @@
 "Local Clients" = "Локальные клиенты";
 
 /* No comment provided by engineer. */
-"Need to Restart the ClashFX to Take effect, Please start clashFX manually" = "Необходимо перезапустить ClashFX для применения изменений, пожалуйста, запустите ClashFX вручную";
+"Need to Restart the Clash Workbench to Take effect, Please start Clash Workbench manually" = "Необходимо перезапустить Clash Workbench для применения изменений, пожалуйста, запустите Clash Workbench вручную";
 
 /* No comment provided by engineer. */
 "Never" = "Никогда";
@@ -188,7 +187,7 @@
 "Open System Login Item Setting" = "Открыть настройки объектов входа";
 
 /* No comment provided by engineer. */
-"Please enable the location service for ClashFX to detect your current WiFi network's SSID name and provide the auto-suspend services." = "Пожалуйста, включите службу геолокации, чтобы ClashFX мог определить имя SSID вашей текущей сети WiFi и обеспечить услуги автоматической приостановки.";
+"Please enable the location service for Clash Workbench to detect your current WiFi network's SSID name and provide the auto-suspend services." = "Пожалуйста, включите службу геолокации, чтобы Clash Workbench мог определить имя SSID вашей текущей сети WiFi и обеспечить услуги автоматической приостановки.";
 
 /* Diagnostic shown when mihomo_core returns a config with no usable port */
 "The proxy core is running, but reports no listening port (both mixed-port and port are 0). The active configuration is missing required port fields." = "Прокси-ядро запущено, но не сообщает о слушаемых портах (mixed-port и port равны 0). В активной конфигурации отсутствуют необходимые поля портов.";
@@ -203,13 +202,13 @@
 "Proxy Mode" = "Режим прокси";
 
 /* No comment provided by engineer. */
-"Proxy settings are changed by another process. ClashFX is no longer the default system proxy." = "Настройки прокси изменены другим процессом. ClashFX больше не является системным прокси по умолчанию.";
+"Proxy settings are changed by another process. Clash Workbench is no longer the default system proxy." = "Настройки прокси изменены другим процессом. Clash Workbench больше не является системным прокси по умолчанию.";
 
 /* No comment provided by engineer. */
 "Quit" = "Выйти";
 
 /* No comment provided by engineer. */
-"Quit ClashFX?" = "Выйти из ClashFX?";
+"Quit Clash Workbench?" = "Выйти из Clash Workbench?";
 
 /* No comment provided by engineer. */
 "Recent Connections" = "Недавние соединения";
@@ -295,7 +294,7 @@
 "The status icon is coverd or hide by other app." = "Значок статуса перекрыт или скрыт другим приложением.";
 
 /* No comment provided by engineer. */
-"This version of ClashFX contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "Эта версия ClashFX содержит критические изменения в связи с выпуском ядра clash 1.0. Проверьте, работает ли ваша конфигурация должным образом.";
+"This version of Clash Workbench contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "Эта версия Clash Workbench содержит критические изменения в связи с выпуском ядра clash 1.0. Проверьте, работает ли ваша конфигурация должным образом.";
 
 /* No comment provided by engineer. */
 "total: %d, success: %d" = "всего: %d, успешно: %d";
@@ -365,7 +364,7 @@
 "Language" = "Язык";
 
 /* No comment provided by engineer. */
-"Language change requires restart" = "Смена языка требует перезагрузки. Перезапустить ClashFX сейчас?";
+"Language change requires restart" = "Смена языка требует перезагрузки. Перезапустить Clash Workbench сейчас?";
 
 /* No comment provided by engineer. */
 "Restart Now" = "Перезапустить сейчас";
@@ -455,7 +454,7 @@
 
 /* No comment provided by engineer. */
 "Dashboard" = "Панель управления";
-"Dashboard and core updates are managed by ClashFX" = "Обновления панели и ядра управляются ClashFX";
+"Dashboard and core updates are managed by Clash Workbench" = "Обновления панели и ядра управляются Clash Workbench";
 
 /* No comment provided by engineer. */
 "Connection Details" = "Сведения о соединении";
@@ -504,10 +503,10 @@
 /* No comment provided by engineer. */
 "Show Net Speed" = "Показать скорость сети";
 
-"Show Proxy Speed" = "Показывать скорость прокси ClashFX";
-"Shows traffic that passes through ClashFX's local proxy or Enhanced Mode, not total system traffic." = "Показывает только трафик через локальный прокси ClashFX или расширенный режим, а не общую скорость сети системы.";
+"Show Proxy Speed" = "Показывать скорость прокси Clash Workbench";
+"Shows traffic that passes through Clash Workbench's local proxy or Enhanced Mode, not total system traffic." = "Показывает только трафик через локальный прокси Clash Workbench или расширенный режим, а не общую скорость сети системы.";
 "Hide Dock Icon" = "Скрывать значок в Dock";
-"When enabled, ClashFX is available only from the menu bar." = "После включения ClashFX будет доступен только через значок в строке меню.";
+"When enabled, Clash Workbench is available only from the menu bar." = "После включения Clash Workbench будет доступен только через значок в строке меню.";
 
 /* No comment provided by engineer. */
 "Allow from LAN" = "Разрешить из локальной сети";
@@ -517,8 +516,8 @@
 
 /* App icon picker */
 "Built-in app icons" = "Встроенные значки приложения";
-"FX Portal" = "FX Portal";
-"FX Frost" = "FX Frost";
+"Portal" = "Portal";
+"Frost" = "Frost";
 "Classic Face" = "Classic Face";
 "Classic Sitting" = "Classic Sitting";
 "Flat Blue" = "Flat Blue";
@@ -555,10 +554,10 @@
 "Lab (Experimental)" = "Лаборатория (экспериментальный)";
 "Lab" = "Lab";
 
-"Join the ClashFX Lab?" = "Присоединиться к ClashFX Lab?";
+"Join the Clash Workbench Lab?" = "Присоединиться к Clash Workbench Lab?";
 "Lab builds receive bug fixes and experimental features sooner, but update more often and are less stable than Stable. You can switch back any time. Please report any issues on GitHub." = "Сборки Lab быстрее получают исправления ошибок и экспериментальные функции, но обновляются чаще и менее стабильны. Можно отключить в любой момент. Сообщайте о проблемах на GitHub.";
 "Join Lab" = "Присоединиться";
-"Leave the ClashFX Lab?" = "Покинуть ClashFX Lab?";
+"Leave the Clash Workbench Lab?" = "Покинуть Clash Workbench Lab?";
 "You will keep running your current Lab version until the next Stable release catches up. To downgrade immediately, use \"Roll back to Stable\" below." = "Вы продолжите работу в текущей Lab-версии, пока её не догонит следующий стабильный релиз. Чтобы откатиться немедленно, используйте \"Откатиться на Стабильный\" ниже.";
 "Leave Lab" = "Покинуть Lab";
 
@@ -573,9 +572,8 @@
 
 "Roll back to the latest Stable release" = "Откатиться к последнему Стабильному релизу";
 "This opens the Stable download page in your browser. To complete the rollback:" = "Откроется страница загрузки Стабильной версии в браузере. Чтобы завершить откат:";
-"Download ClashFX.dmg, then mount it." = "Скачайте ClashFX.dmg и смонтируйте.";
-"Drag ClashFX into Applications and choose \"Replace\"." = "Перетащите ClashFX в «Программы», выберите «Заменить».";
-"Reopen ClashFX." = "Перезапустите ClashFX.";
+"Drag Clash Workbench into Applications and choose \"Replace\"." = "Перетащите Clash Workbench в «Программы», выберите «Заменить».";
+"Reopen Clash Workbench." = "Перезапустите Clash Workbench.";
 "Your settings and configuration are preserved." = "Ваши настройки и конфигурации сохранятся.";
 "Stable will not auto-upgrade back to Lab." = "Стабильный канал не будет авто-обновляться обратно на Lab.";
 "If Enhanced Mode is on, please disable it before downgrading." = "Если включён Enhanced Mode, отключите его перед откатом.";
@@ -596,7 +594,7 @@
 "Claude Proxy Lock…" = "Блокировка прокси Claude…";
 "Claude Proxy Lock" = "Блокировка прокси Claude";
 "Pin Claude traffic to one proxy and block fallback" = "Закрепить трафик Claude за одним прокси без переключения";
-"Choose one concrete proxy node. ClashFX will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or ClashFX fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection." = "Выберите один конкретный прокси-узел. В расширенном режиме ClashFX направит через него Claude Desktop, Claude Code и веб-домены Anthropic. При отказе узла или ClashFX защищённый трафик будет заблокирован без переключения на другой маршрут. Пока функция включена, нельзя отключить режим правил, расширенный режим или системный прокси. Расширения браузера, ручные настройки прокси в приложениях и ПО, игнорирующее сетевые настройки macOS, не входят в область защиты.";
+"Choose one concrete proxy node. Clash Workbench will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or Clash Workbench fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection." = "Выберите один конкретный прокси-узел. В расширенном режиме Clash Workbench направит через него Claude Desktop, Claude Code и веб-домены Anthropic. При отказе узла или Clash Workbench защищённый трафик будет заблокирован без переключения на другой маршрут. Пока функция включена, нельзя отключить режим правил, расширенный режим или системный прокси. Расширения браузера, ручные настройки прокси в приложениях и ПО, игнорирующее сетевые настройки macOS, не входят в область защиты.";
 "Apply Lock" = "Применить";
 "Enable Lock" = "Включить";
 "Disable Lock" = "Отключить";
@@ -612,7 +610,7 @@
 "Global Shortcut" = "Сочетания";
 "Shortcut Scope" = "Область сочетаний";
 "Enable Global Shortcuts" = "Включить глобальные сочетания";
-"Shortcuts work while the ClashFX menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global." = "Сочетания работают, пока открыто меню ClashFX. Включите глобальные сочетания, чтобы использовать их в других приложениях. «Открыть меню» всегда работает глобально.";
+"Shortcuts work while the Clash Workbench menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global." = "Сочетания работают, пока открыто меню Clash Workbench. Включите глобальные сочетания, чтобы использовать их в других приложениях. «Открыть меню» всегда работает глобально.";
 "Debug" = "Отладка";
 "Application Settings" = "Настройки приложения";
 "Network Automation" = "Автоматизация сети";
@@ -623,7 +621,7 @@
 "Copy shortcuts were changed to avoid intercepting Command-C. You can customize them in Settings > Global Shortcut." = "Сочетания для копирования изменены, чтобы не перехватывать Command-C. Их можно настроить в «Настройки > Глобальные сочетания».";
 "Unsafe Command-key shortcuts were removed to restore standard macOS shortcuts. You can assign custom combinations in Settings > Global Shortcut." = "Небезопасные глобальные сочетания с Command удалены, чтобы восстановить стандартные сочетания macOS. Свои сочетания можно назначить в разделе «Настройки > Глобальные сочетания».";
 "Default proxy-mode shortcuts were removed to prevent accidental background mode changes. You can assign custom combinations in Settings > Global Shortcut." = "Сочетания клавиш режима прокси по умолчанию удалены, чтобы предотвратить случайное переключение в фоне. Назначить свои сочетания можно в разделе «Настройки > Глобальные сочетания».";
-"Could not switch to %@. ClashFX kept the core's current proxy mode." = "Не удалось переключиться на %@. ClashFX сохранил текущий режим прокси ядра.";
+"Could not switch to %@. Clash Workbench kept the core's current proxy mode." = "Не удалось переключиться на %@. Clash Workbench сохранил текущий режим прокси ядра.";
 "Failed to Start Enhanced Mode" = "Не удалось запустить расширенный режим";
 "Failed to Stop Enhanced Mode" = "Не удалось остановить расширенный режим";
 "TUN Route Exclude contains invalid entries:\n%@\n\nSeparate entries with commas or new lines, or reset the list." = "Список исключений маршрутов TUN содержит недопустимые элементы:\n%@\n\nРазделите элементы запятыми или переносами строк либо сбросьте список.";
@@ -891,8 +889,7 @@
 "benchmark_probe_failure_zero_delay" = "Ядро не вернуло положительную задержку.";
 
 /* Runtime ownership and bounded System Proxy recovery */
-"ClashFX is already running. This copy will close to protect the active proxy." = "ClashFX уже запущен. Эта копия закроется, чтобы защитить действующий прокси.";
-"ClashFX could not obtain exclusive runtime control." = "ClashFX не удалось получить исключительное управление средой выполнения.";
+"Clash Workbench could not obtain exclusive runtime control." = "Clash Workbench не удалось получить исключительное управление средой выполнения.";
 "System Proxy recovery paused after repeated conflicts. Click to retry." = "Восстановление системного прокси приостановлено из-за повторяющихся конфликтов. Нажмите, чтобы повторить.";
 
 /* Proxy menu selection display */
@@ -906,3 +903,8 @@
 "Proxy nodes are not responding. Check the network, or switch node or configuration." = "Прокси-узлы не отвечают. Проверьте сеть или переключите узел или конфигурацию.";
 
 "Proxy nodes are failing and the cause could not be determined. The DNS cache was cleared and the configuration reloaded, but the problem remains. Update the subscription or switch configuration." = "Прокси-узлы не работают, причину определить не удалось. Кэш DNS очищен, конфигурация перезагружена, но проблема сохраняется. Обновите подписку или переключите конфигурацию.";
+
+"Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN." = "Для установки или обновления вспомогательной службы системного прокси и TUN требуются права администратора.";
+"Another proxy client is already running. Quit it before starting Clash Workbench." = "Закройте другой прокси-клиент перед запуском Clash Workbench.";
+"Could not prepare the Workbench configuration directory." = "Не удалось подготовить папку настроек Workbench.";
+"Download and unzip the Workbench package for your Mac." = "Скачайте и распакуйте архив Workbench для вашего Mac.";

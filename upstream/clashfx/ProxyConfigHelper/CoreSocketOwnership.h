@@ -36,11 +36,11 @@ static inline NSArray<NSNumber *> *ClashFXListeningPortsFromLsofOutput(NSString 
 static inline NSDictionary<NSString *, NSString *> *ClashFXCoreLaunchEnvironment(
     NSDictionary<NSString *, NSString *> *inherited, uid_t clientUID, gid_t clientGID) {
     NSMutableDictionary<NSString *, NSString *> *environment = [inherited mutableCopy] ?: [NSMutableDictionary dictionary];
-    [environment removeObjectForKey:@"CLASHFX_LISTENER_UID"];
-    [environment removeObjectForKey:@"CLASHFX_LISTENER_GID"];
+    [environment removeObjectForKey:@"WORKBENCH_LISTENER_UID"];
+    [environment removeObjectForKey:@"WORKBENCH_LISTENER_GID"];
     if (clientUID != 0) {
-        environment[@"CLASHFX_LISTENER_UID"] = [NSString stringWithFormat:@"%u", clientUID];
-        environment[@"CLASHFX_LISTENER_GID"] = [NSString stringWithFormat:@"%u", clientGID];
+        environment[@"WORKBENCH_LISTENER_UID"] = [NSString stringWithFormat:@"%u", clientUID];
+        environment[@"WORKBENCH_LISTENER_GID"] = [NSString stringWithFormat:@"%u", clientGID];
     }
     return environment;
 }

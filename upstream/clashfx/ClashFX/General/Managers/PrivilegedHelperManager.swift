@@ -51,10 +51,10 @@ class PrivilegedHelperManager {
     private var pendingDNSJournalError: String?
     private var activeTrustInstallRequestID: UUID?
     private var activeTrustInstallSettlement: ManagedOperationSettlement<String?>?
-    static let machServiceName = "com.clashfx.app.Helper"
+    static let machServiceName = "io.github.raspberrysun.clashworkbench.Helper"
     static let shared = PrivilegedHelperManager()
-    static let approvedCorePath = "/Library/PrivilegedHelperTools/com.clashfx.app.Helper.mihomo_core"
-    static let trustReceiptPath = "/Library/PrivilegedHelperTools/com.clashfx.app.Helper.trust.plist"
+    static let approvedCorePath = "/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.mihomo_core"
+    static let trustReceiptPath = "/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.trust.plist"
     static let trustReceiptSchemaVersion = 1
     // Keep this longer than the helper's initial connection grace period so
     // the app cannot reinstall a helper that is still waiting for launchd to
@@ -77,12 +77,12 @@ class PrivilegedHelperManager {
             switch status {
             case .noFound:
                 if #available(macOS 13, *) {
-                    let url = URL(string: "/Library/LaunchDaemons/\(PrivilegedHelperManager.machServiceName).plist")!
+                    let url = URL(fileURLWithPath: "/Library/LaunchDaemons/\(PrivilegedHelperManager.machServiceName).plist")
                     let status = SMAppService.statusForLegacyPlist(at: url)
                     if status == .requiresApproval {
                         let alert = NSAlert()
-                        let notice = NSLocalizedString("ClashFX use a daemon helper to setup your system proxy. Please enable ClashFX in the Login Items under the Allow in the Background section and relaunch the app", comment: "")
-                        let addition = NSLocalizedString("If you can not find ClashFX in the settings, you can try reset daemon", comment: "")
+                        let notice = NSLocalizedString("Clash Workbench use a daemon helper to setup your system proxy. Please enable Clash Workbench in the Login Items under the Allow in the Background section and relaunch the app", comment: "")
+                        let addition = NSLocalizedString("If you can not find Clash Workbench in the settings, you can try reset daemon", comment: "")
                         alert.messageText = notice + "\n" + addition
                         alert.addButton(withTitle: NSLocalizedString("Open System Login Item Setting", comment: ""))
                         alert.addButton(withTitle: NSLocalizedString("Reset Daemon", comment: ""))
@@ -245,7 +245,7 @@ class PrivilegedHelperManager {
             installedCoreHash = coreHash
             approvedCore = entries.contains { entry in
                 let sourcePath = entry["ApprovedSourcePath"] as? String
-                return entry["BundleIdentifier"] as? String == "com.clashfx.app" &&
+                return entry["BundleIdentifier"] as? String == "io.github.raspberrysun.clashworkbench" &&
                     entry["CoreSHA256"] as? String == coreHash &&
                     Self.isLowercaseHexDigest(entry["CoreSHA256"] as? String, length: 64) &&
                     sourcePath?.hasPrefix("/") == true
@@ -281,7 +281,7 @@ class PrivilegedHelperManager {
     }
 
     private func loadPendingDNSRecoverySnapshot() -> PendingDNSRecoverySnapshot {
-        let snapshot = TunDNSSnapshotStore(defaults: .standard, journalURL: Paths.sharedDNSSnapshotURL).load()
+        let snapshot = TunDNSSnapshotStore(defaults: .standard, journalURL: Paths.dnsSnapshotURL).load()
         guard !snapshot.isEmpty else { return .none }
         if let error = snapshot["error"] as? String {
             return .invalid(error)
@@ -521,7 +521,7 @@ class PrivilegedHelperManager {
     }
 
     private func getHelperStatus(callback: @escaping ((HelperStatus) -> Void)) {
-        let finishQueue = DispatchQueue(label: "com.clashfx.helper-status-finish")
+        let finishQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.helper-status-finish")
         var finished = false
         let finish: ((HelperStatus) -> Void) = { [weak self] status in
             finishQueue.async {
@@ -747,7 +747,8 @@ extension PrivilegedHelperManager {
 
     private func showInstallHelperAlert() -> Bool {
         let alert = NSAlert()
-        alert.messageText = NSLocalizedString("ClashFX needs to install/update a helper tool with administrator privileges, otherwise ClashFX won't be able to configure system proxy.", comment: "")
+        alert.messageText = "Clash Workbench"
+        alert.informativeText = NSLocalizedString("Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN.", comment: "")
         alert.alertStyle = .warning
         if useLegacyInstall {
             alert.addButton(withTitle: NSLocalizedString("Legacy Install", comment: ""))
@@ -772,7 +773,7 @@ extension PrivilegedHelperManager {
 private enum AppAuthorizationRights {
     static let rightName: NSString = "\(PrivilegedHelperManager.machServiceName).config" as NSString
     static let rightDefaultRule: Dictionary = adminRightsRule
-    static let rightDescription: CFString = "ProxyConfigHelper wants to configure your proxy setting'" as CFString
+    static let rightDescription: CFString = "Clash Workbench needs permission to configure the system proxy." as CFString
     static var adminRightsRule: [String: Any] = ["class": "user",
                                                  "group": "admin",
                                                  "timeout": 0,
@@ -799,7 +800,7 @@ private enum DaemonInstallResult {
             case kSMErrorToolNotValid: return "blessError: kSMErrorToolNotValid"
             case kSMErrorJobNotFound: return "blessError: kSMErrorJobNotFound"
             case kSMErrorServiceUnavailable: return "blessError: kSMErrorServiceUnavailable"
-            case kSMErrorJobMustBeEnabled: return "ClashFX Helper is disabled by other process. Please run \"sudo launchctl enable system/\(PrivilegedHelperManager.machServiceName)\" in your terminal. The command has been copied to your pasteboard"
+            case kSMErrorJobMustBeEnabled: return "Clash Workbench Helper is disabled by other process. Please run \"sudo launchctl enable system/\(PrivilegedHelperManager.machServiceName)\" in your terminal. The command has been copied to your pasteboard"
             case kSMErrorInvalidPlist: return "blessError: kSMErrorInvalidPlist"
             default:
                 return "bless unknown error:\(code)"

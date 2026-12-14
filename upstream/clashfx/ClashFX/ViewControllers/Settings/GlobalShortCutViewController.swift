@@ -416,7 +416,7 @@ class GlobalShortCutViewController: NSViewController {
         }
         addGridView(in: otherBoxView, with: otherItems)
         scopeDescriptionTextField.stringValue = NSLocalizedString(
-            "Shortcuts work while the ClashFX menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global.",
+            "Shortcuts work while the Clash Workbench menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global.",
             comment: ""
         )
     }

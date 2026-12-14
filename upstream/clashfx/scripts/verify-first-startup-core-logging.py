@@ -76,7 +76,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='clashfx-startup-core-logging-') as temp, socket.socket() as occupied:
         root = Path(temp)
         home = root / 'home'
-        config_dir = home / '.config/clashfx'
+        config_dir = home / '.config/clashwb'
         config_dir.mkdir(parents=True)
         occupied.bind(('127.0.0.1', 0)); occupied.listen(1)
         blocked = occupied.getsockname()[1]

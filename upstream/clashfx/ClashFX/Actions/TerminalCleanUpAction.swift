@@ -37,19 +37,19 @@ enum TerminalConfirmAction {
         var enhancedCleanupSucceeded = !policy.cleanEnhancedMode
 
         if policy.cleanEnhancedMode {
-            Logger.log("ClashFX quit need clean Enhanced Mode")
+            Logger.log("Clash Workbench quit need clean Enhanced Mode")
             group.enter()
             AppDelegate.shared.cleanupEnhancedModeForTermination { error in
                 enhancedCleanupSucceeded = error == nil
                 if let error {
-                    Logger.log("ClashFX quit could not confirm core cleanup: \(error)", level: .error)
+                    Logger.log("Clash Workbench quit could not confirm core cleanup: \(error)", level: .error)
                 }
                 group.leave()
             }
         }
 
         if policy.cleanSystemProxy {
-            Logger.log("ClashFX quit need clean proxy setting")
+            Logger.log("Clash Workbench quit need clean proxy setting")
             group.enter()
 
             SystemProxyManager.shared.restoreForTermination { success in
@@ -59,7 +59,7 @@ enum TerminalConfirmAction {
         }
 
         if !policy.shouldWait {
-            Logger.log("ClashFX quit without clean waiting")
+            Logger.log("Clash Workbench quit without clean waiting")
             return .terminateNow
         }
 
@@ -98,11 +98,11 @@ enum TerminalConfirmAction {
         // These XPC stages each have their own eight-second deadline.
         terminationSettlement.scheduleTimeout(after: 40, queue: .main, outcome: { false })
         group.notify(queue: .main) {
-            Logger.log("ClashFX quit cleanup completed: proxy success=\(proxyCleanupSucceeded), core success=\(enhancedCleanupSucceeded)")
+            Logger.log("Clash Workbench quit cleanup completed: proxy success=\(proxyCleanupSucceeded), core success=\(enhancedCleanupSucceeded)")
             _ = terminationSettlement.finish(proxyCleanupSucceeded && enhancedCleanupSucceeded)
         }
 
-        Logger.log("ClashFX quit wait for clean up")
+        Logger.log("Clash Workbench quit wait for clean up")
         return .terminateLater
     }
 
@@ -114,14 +114,14 @@ enum TerminalConfirmAction {
         let alert = NSAlert()
         alert.icon = NSApp.applicationIconImage
         alert.alertStyle = .warning
-        alert.messageText = NSLocalizedString("ClashFX could not finish restoring network settings.", comment: "")
+        alert.messageText = NSLocalizedString("Clash Workbench could not finish restoring network settings.", comment: "")
         alert.informativeText = NSLocalizedString(
-            "You can retry, or quit anyway. If you quit anyway, ClashFX will continue restoring on the next launch.",
+            "You can retry, or quit anyway. If you quit anyway, Clash Workbench will continue restoring on the next launch.",
             comment: ""
         )
         alert.addButton(withTitle: NSLocalizedString("Retry", comment: ""))
         alert.addButton(withTitle: NSLocalizedString("Quit Anyway", comment: ""))
-        alert.addButton(withTitle: NSLocalizedString("Keep ClashFX Open", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("Keep Clash Workbench Open", comment: ""))
         switch alert.runModal() {
         case .alertFirstButtonReturn: return .retry
         case .alertSecondButtonReturn: return .quitAnyway
@@ -132,7 +132,7 @@ enum TerminalConfirmAction {
     static func confirmAction() -> Bool {
         if NSApp.activationPolicy() == .regular {
             let alert = NSAlert()
-            alert.messageText = NSLocalizedString("Quit ClashFX?", comment: "")
+            alert.messageText = NSLocalizedString("Quit Clash Workbench?", comment: "")
             alert.informativeText = NSLocalizedString("The active connections will be interrupted.", comment: "")
             alert.alertStyle = .informational
             alert.addButton(withTitle: NSLocalizedString("Quit", comment: ""))

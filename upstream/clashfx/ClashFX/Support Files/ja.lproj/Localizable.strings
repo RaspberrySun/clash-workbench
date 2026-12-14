@@ -47,16 +47,15 @@
 "Cancel" = "キャンセル";
 
 /* No comment provided by engineer. */
-"ClashFX fail to create ~/.config/clashfx folder. Please check privileges or manually create folder and restart ClashFX." = "ClashFXが ~/.config/clashfx フォルダの作成に失敗しました。権限を確認するか、手動でフォルダを作成して ClashFX を再起動してください。";
+"Clash Workbench fail to create ~/.config/clashwb folder. Please check privileges or manually create folder and restart Clash Workbench." = "Clash Workbenchが ~/.config/clashwb フォルダの作成に失敗しました。権限を確認するか、手動でフォルダを作成して Clash Workbench を再起動してください。";
 
 /* No comment provided by engineer. */
-"ClashFX needs to install/update a helper tool with administrator privileges, otherwise ClashFX won't be able to configure system proxy." = "ClashFXには管理者権限でヘルチャーツールのインストールまたは更新が必要です。そうしないと、ClashFXはシステムプロキシを設定できません。";
 
 /* No comment provided by engineer. */
-"ClashFX Start Error!" = "ClashFX 開始エラー！";
+"Clash Workbench Start Error!" = "Clash Workbench 開始エラー！";
 
 /* No comment provided by engineer. */
-"ClashFX use a daemon helper to setup your system proxy. Please enable ClashFX in the Login Items under the Allow in the Background section and relaunch the app" = "ClashFXはシステムプロキシを設定するためにデーモンヘルパーを使用します。「ログイン項目」の「バックグラウンドでの実行を許可」セクションで ClashFX を有効にして、アプリを再起動してください。";
+"Clash Workbench use a daemon helper to setup your system proxy. Please enable Clash Workbench in the Login Items under the Allow in the Background section and relaunch the app" = "Clash Workbenchはシステムプロキシを設定するためにデーモンヘルパーを使用します。「ログイン項目」の「バックグラウンドでの実行を許可」セクションで Clash Workbench を有効にして、アプリを再起動してください。";
 
 /* No comment provided by engineer. */
 "Click OK to quit the app and apply change." = "OKをクリックしてアプリを終了し、変更を適用します。";
@@ -143,7 +142,7 @@
 "iCloud not available" = "iCloud を利用できません";
 
 /* No comment provided by engineer. */
-"If you can not find ClashFX in the settings, you can try reset daemon" = "設定で ClashFX が見つからない場合は、デーモンのリセットを試すことができます。";
+"If you can not find Clash Workbench in the settings, you can try reset daemon" = "設定で Clash Workbench が見つからない場合は、デーモンのリセットを試すことができます。";
 
 /* No comment provided by engineer. */
 "Install" = "インストール";
@@ -161,7 +160,7 @@
 "Local Clients" = "ローカルクライアント";
 
 /* No comment provided by engineer. */
-"Need to Restart the ClashFX to Take effect, Please start clashFX manually" = "効果を反映させるには ClashFX の再起動が必要です。手動で ClashFX を起動してください。";
+"Need to Restart the Clash Workbench to Take effect, Please start Clash Workbench manually" = "効果を反映させるには Clash Workbench の再起動が必要です。手動で Clash Workbench を起動してください。";
 
 /* No comment provided by engineer. */
 "Never" = "なし";
@@ -188,7 +187,7 @@
 "Open System Login Item Setting" = "システムのログイン項目設定を開く";
 
 /* No comment provided by engineer. */
-"Please enable the location service for ClashFX to detect your current WiFi network's SSID name and provide the auto-suspend services." = "ClashFXが現在の WiFi ネットワークの SSID 名を検出し、自動サスペンドサービスを提供できるように、位置情報サービスを有効にしてください。";
+"Please enable the location service for Clash Workbench to detect your current WiFi network's SSID name and provide the auto-suspend services." = "Clash Workbenchが現在の WiFi ネットワークの SSID 名を検出し、自動サスペンドサービスを提供できるように、位置情報サービスを有効にしてください。";
 
 /* Diagnostic shown when mihomo_core returns a config with no usable port */
 "The proxy core is running, but reports no listening port (both mixed-port and port are 0). The active configuration is missing required port fields." = "プロキシコアは起動していますが、リスニングポートが報告されていません（mixed-port と port が両方とも 0）。現在の設定には必要なポート項目が不足しています。";
@@ -203,13 +202,13 @@
 "Proxy Mode" = "プロキシモード";
 
 /* No comment provided by engineer. */
-"Proxy settings are changed by another process. ClashFX is no longer the default system proxy." = "プロキシ設定が別のプロセスによって変更されました。ClashFX はデフォルトのシステムプロキシではなくなりました。";
+"Proxy settings are changed by another process. Clash Workbench is no longer the default system proxy." = "プロキシ設定が別のプロセスによって変更されました。Clash Workbench はデフォルトのシステムプロキシではなくなりました。";
 
 /* No comment provided by engineer. */
 "Quit" = "終了";
 
 /* No comment provided by engineer. */
-"Quit ClashFX?" = "ClashFX を終了しますか？";
+"Quit Clash Workbench?" = "Clash Workbench を終了しますか？";
 
 /* No comment provided by engineer. */
 "Recent Connections" = "最近の接続";
@@ -295,7 +294,7 @@
 "The status icon is coverd or hide by other app." = "ステータスアイコンが他のアプリに隠されています。";
 
 /* No comment provided by engineer. */
-"This version of ClashFX contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "このバージョンの ClashFX は、clash core 1.0 のリリースに伴う破壊的な変更を含んでいます。設定が正しく動作しているか確認してください。";
+"This version of Clash Workbench contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "このバージョンの Clash Workbench は、clash core 1.0 のリリースに伴う破壊的な変更を含んでいます。設定が正しく動作しているか確認してください。";
 
 /* No comment provided by engineer. */
 "total: %d, success: %d" = "合計: %d、成功: %d";
@@ -365,7 +364,7 @@
 "Language" = "言語";
 
 /* No comment provided by engineer. */
-"Language change requires restart" = "言語の変更には再起動が必要です。今すぐ ClashFX を再起動しますか？";
+"Language change requires restart" = "言語の変更には再起動が必要です。今すぐ Clash Workbench を再起動しますか？";
 
 /* No comment provided by engineer. */
 "Restart Now" = "今すぐ再起動";
@@ -455,7 +454,7 @@
 
 /* No comment provided by engineer. */
 "Dashboard" = "ダッシュボード";
-"Dashboard and core updates are managed by ClashFX" = "ダッシュボードとコアの更新は ClashFX が管理します";
+"Dashboard and core updates are managed by Clash Workbench" = "ダッシュボードとコアの更新は Clash Workbench が管理します";
 
 /* No comment provided by engineer. */
 "Connection Details" = "接続の詳細";
@@ -504,10 +503,10 @@
 /* No comment provided by engineer. */
 "Show Net Speed" = "ネット速度を表示";
 
-"Show Proxy Speed" = "ClashFX プロキシ速度を表示";
-"Shows traffic that passes through ClashFX's local proxy or Enhanced Mode, not total system traffic." = "ClashFX のローカルプロキシまたは拡張モードを経由した通信量のみを表示します。システム全体の通信速度ではありません。";
+"Show Proxy Speed" = "Clash Workbench プロキシ速度を表示";
+"Shows traffic that passes through Clash Workbench's local proxy or Enhanced Mode, not total system traffic." = "Clash Workbench のローカルプロキシまたは拡張モードを経由した通信量のみを表示します。システム全体の通信速度ではありません。";
 "Hide Dock Icon" = "Dock アイコンを隠す";
-"When enabled, ClashFX is available only from the menu bar." = "有効にすると、ClashFX にはメニューバーアイコンからのみアクセスできます。";
+"When enabled, Clash Workbench is available only from the menu bar." = "有効にすると、Clash Workbench にはメニューバーアイコンからのみアクセスできます。";
 
 /* No comment provided by engineer. */
 "Allow from LAN" = "LAN からの接続を許可";
@@ -517,8 +516,8 @@
 
 /* App icon picker */
 "Built-in app icons" = "内蔵アプリアイコン";
-"FX Portal" = "FX ポータル";
-"FX Frost" = "FX フロスト";
+"Portal" = "FX ポータル";
+"Frost" = "FX フロスト";
 "Classic Face" = "クラシックフェイス";
 "Classic Sitting" = "クラシック座り猫";
 "Flat Blue" = "フラットブルー";
@@ -555,10 +554,10 @@
 "Lab (Experimental)" = "ラボ版 (実験的)";
 "Lab" = "Lab";
 
-"Join the ClashFX Lab?" = "ClashFX Lab に参加しますか？";
+"Join the Clash Workbench Lab?" = "Clash Workbench Lab に参加しますか？";
 "Lab builds receive bug fixes and experimental features sooner, but update more often and are less stable than Stable. You can switch back any time. Please report any issues on GitHub." = "Lab ビルドは修正や実験的機能をいち早く受け取れますが、更新頻度が高く、安定版より不安定です。いつでも戻せます。問題があれば GitHub で報告してください。";
 "Join Lab" = "Lab に参加";
-"Leave the ClashFX Lab?" = "ClashFX Lab から離脱しますか？";
+"Leave the Clash Workbench Lab?" = "Clash Workbench Lab から離脱しますか？";
 "You will keep running your current Lab version until the next Stable release catches up. To downgrade immediately, use \"Roll back to Stable\" below." = "次の安定版がリリースされるまで、現在の Lab バージョンが継続して動作します。今すぐダウングレードするには、下の「安定版にロールバック」を使用してください。";
 "Leave Lab" = "Lab から離脱";
 
@@ -573,9 +572,8 @@
 
 "Roll back to the latest Stable release" = "最新の安定版にロールバック";
 "This opens the Stable download page in your browser. To complete the rollback:" = "ブラウザで安定版のダウンロードページを開きます。ロールバックの手順:";
-"Download ClashFX.dmg, then mount it." = "ClashFX.dmg をダウンロードしてマウント。";
-"Drag ClashFX into Applications and choose \"Replace\"." = "ClashFX を「アプリケーション」にドラッグし、「置換」を選択。";
-"Reopen ClashFX." = "ClashFX を再起動。";
+"Drag Clash Workbench into Applications and choose \"Replace\"." = "Clash Workbench を「アプリケーション」にドラッグし、「置換」を選択。";
+"Reopen Clash Workbench." = "Clash Workbench を再起動。";
 "Your settings and configuration are preserved." = "設定と構成はすべて保持されます。";
 "Stable will not auto-upgrade back to Lab." = "安定版は Lab に自動アップグレードしません。";
 "If Enhanced Mode is on, please disable it before downgrading." = "Enhanced Mode が有効な場合は、ダウングレード前に無効化してください。";
@@ -596,7 +594,7 @@
 "Claude Proxy Lock…" = "Claude プロキシロック…";
 "Claude Proxy Lock" = "Claude プロキシロック";
 "Pin Claude traffic to one proxy and block fallback" = "Claude 通信を1つのプロキシに固定し、フォールバックを防止";
-"Choose one concrete proxy node. ClashFX will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or ClashFX fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection." = "具体的なプロキシノードを1つ選択します。拡張モードで Claude Desktop、Claude Code、Anthropic のWebドメインをそのノードに固定します。ノードまたは ClashFX が停止した場合、保護対象の通信は他の経路へ切り替わらず遮断されます。有効中はルールモード、拡張モード、システムプロキシを無効にできません。ブラウザ拡張、アプリ内で手動設定したプロキシ、macOS のネットワーク設定を無視するソフトウェアは保護対象外です。";
+"Choose one concrete proxy node. Clash Workbench will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or Clash Workbench fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection." = "具体的なプロキシノードを1つ選択します。拡張モードで Claude Desktop、Claude Code、Anthropic のWebドメインをそのノードに固定します。ノードまたは Clash Workbench が停止した場合、保護対象の通信は他の経路へ切り替わらず遮断されます。有効中はルールモード、拡張モード、システムプロキシを無効にできません。ブラウザ拡張、アプリ内で手動設定したプロキシ、macOS のネットワーク設定を無視するソフトウェアは保護対象外です。";
 "Apply Lock" = "ロックを適用";
 "Enable Lock" = "ロックを有効化";
 "Disable Lock" = "ロックを無効化";
@@ -612,7 +610,7 @@
 "Global Shortcut" = "ショートカット";
 "Shortcut Scope" = "ショートカットの範囲";
 "Enable Global Shortcuts" = "グローバルショートカットを有効にする";
-"Shortcuts work while the ClashFX menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global." = "ショートカットは ClashFX メニューを開いている間だけ動作します。ほかのアプリでも使うには、グローバルショートカットを有効にしてください。「メニューを開く」は常にグローバルです。";
+"Shortcuts work while the Clash Workbench menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global." = "ショートカットは Clash Workbench メニューを開いている間だけ動作します。ほかのアプリでも使うには、グローバルショートカットを有効にしてください。「メニューを開く」は常にグローバルです。";
 "Debug" = "デバッグ";
 "Application Settings" = "アプリ設定";
 "Network Automation" = "ネットワーク自動化";
@@ -623,7 +621,7 @@
 "Copy shortcuts were changed to avoid intercepting Command-C. You can customize them in Settings > Global Shortcut." = "Command-C を横取りしないよう、コピーのショートカットを変更しました。設定 > グローバルショートカットで変更できます。";
 "Unsafe Command-key shortcuts were removed to restore standard macOS shortcuts. You can assign custom combinations in Settings > Global Shortcut." = "macOS の標準ショートカットを復元するため、安全でない Command キーのグローバルショートカットを削除しました。設定 > グローバルショートカットで任意の組み合わせを設定できます。";
 "Default proxy-mode shortcuts were removed to prevent accidental background mode changes. You can assign custom combinations in Settings > Global Shortcut." = "バックグラウンドでの意図しないモード変更を防ぐため、プロキシモードの既定ショートカットを削除しました。設定 > グローバルショートカットで任意の組み合わせを設定できます。";
-"Could not switch to %@. ClashFX kept the core's current proxy mode." = "%@ に切り替えられませんでした。ClashFX はコアの現在のプロキシモードを維持しました。";
+"Could not switch to %@. Clash Workbench kept the core's current proxy mode." = "%@ に切り替えられませんでした。Clash Workbench はコアの現在のプロキシモードを維持しました。";
 "Failed to Start Enhanced Mode" = "拡張モードを開始できませんでした";
 "Failed to Stop Enhanced Mode" = "拡張モードを停止できませんでした";
 "TUN Route Exclude contains invalid entries:\n%@\n\nSeparate entries with commas or new lines, or reset the list." = "TUN ルート除外に無効な項目があります：\n%@\n\n項目をカンマまたは改行で区切るか、リストをリセットしてください。";
@@ -891,8 +889,7 @@
 "benchmark_probe_failure_zero_delay" = "コアが有効な正の遅延値を返しませんでした。";
 
 /* Runtime ownership and bounded System Proxy recovery */
-"ClashFX is already running. This copy will close to protect the active proxy." = "ClashFX はすでに実行中です。現在のプロキシを保護するため、このコピーを終了します。";
-"ClashFX could not obtain exclusive runtime control." = "ClashFX の排他的な実行制御を取得できませんでした。";
+"Clash Workbench could not obtain exclusive runtime control." = "Clash Workbench の排他的な実行制御を取得できませんでした。";
 "System Proxy recovery paused after repeated conflicts. Click to retry." = "競合が続いたためシステムプロキシの復元を停止しました。クリックして再試行できます。";
 
 /* Proxy menu selection display */
@@ -906,3 +903,8 @@
 "Proxy nodes are not responding. Check the network, or switch node or configuration." = "プロキシノードが応答しません。ネットワークを確認するか、ノードまたは設定を切り替えてください。";
 
 "Proxy nodes are failing and the cause could not be determined. The DNS cache was cleared and the configuration reloaded, but the problem remains. Update the subscription or switch configuration." = "プロキシノードが失敗し続けており、原因を特定できません。DNS キャッシュを消去して設定を再読み込みしましたが、問題は解消していません。サブスクリプションを更新するか、設定を切り替えてください。";
+
+"Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN." = "システムプロキシと TUN 用のヘルパーをインストールまたは更新するには、管理者権限が必要です。";
+"Another proxy client is already running. Quit it before starting Clash Workbench." = "ほかのプロキシクライアントを終了してから Clash Workbench を起動してください。";
+"Could not prepare the Workbench configuration directory." = "Workbench の設定フォルダを準備できませんでした。";
+"Download and unzip the Workbench package for your Mac." = "この Mac に対応した Workbench パッケージをダウンロードして展開します。";

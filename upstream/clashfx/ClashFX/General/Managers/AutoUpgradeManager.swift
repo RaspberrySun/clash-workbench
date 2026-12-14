@@ -80,7 +80,7 @@ final class AutoUpgradeManager: NSObject {
 
         let alert = NSAlert()
         if wantsLab {
-            alert.messageText = NSLocalizedString("Join the ClashFX Lab?", comment: "")
+            alert.messageText = NSLocalizedString("Join the Clash Workbench Lab?", comment: "")
             alert.informativeText = NSLocalizedString(
                 "Lab builds receive bug fixes and experimental features sooner, but update more often and are less stable than Stable. You can switch back any time. Please report any issues on GitHub.",
                 comment: ""
@@ -88,7 +88,7 @@ final class AutoUpgradeManager: NSObject {
             alert.addButton(withTitle: NSLocalizedString("Join Lab", comment: ""))
             alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
         } else {
-            alert.messageText = NSLocalizedString("Leave the ClashFX Lab?", comment: "")
+            alert.messageText = NSLocalizedString("Leave the Clash Workbench Lab?", comment: "")
             alert.informativeText = NSLocalizedString(
                 "You will keep running your current Lab version until the next Stable release catches up. To downgrade immediately, use \"Roll back to Stable\" below.",
                 comment: ""

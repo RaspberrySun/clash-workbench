@@ -406,7 +406,7 @@ static void AppendTestCString(NSMutableData *data, NSString *value) {
     NSString *home = @"/tmp/Clash FX Home";
     NSString *config = [home stringByAppendingPathComponent:
         @".enhanced_config.12345678-1234-1234-1234-123456789abc.yaml"];
-    NSString *protectedBinary = @"/Library/PrivilegedHelperTools/com.clashfx.app.Helper.mihomo_core";
+    NSString *protectedBinary = @"/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.mihomo_core";
     NSArray<NSString *> *fullPathArguments = @[protectedBinary, @"-f", config, @"-d", home];
     XCTAssertTrue([helper mihomoArguments:fullPathArguments
                          matchExpectedHome:home
@@ -419,7 +419,7 @@ static void AppendTestCString(NSMutableData *data, NSString *value) {
                          matchExpectedHome:home
                        expectedBinaryPath:protectedBinary]);
 
-    NSString *bundledBinary = @"/Applications/ClashFX.app/Contents/Resources/mihomo_core";
+    NSString *bundledBinary = @"/Applications/Clash Workbench.app/Contents/Resources/mihomo_core";
     NSArray<NSString *> *bundledBasenameArguments = @[@"mihomo_core", @"-f", config, @"-d", home];
     XCTAssertTrue([helper mihomoArguments:bundledBasenameArguments
                          matchExpectedHome:home

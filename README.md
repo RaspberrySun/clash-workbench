@@ -4,7 +4,7 @@
 
 简体中文 · [English](README.en.md)
 
-Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗口和菜单栏共用 ClashFX 的代理、TUN 和配置管理，内置 Mihomo 内核。
+Clash Workbench 是一款独立的原生 macOS 代理客户端，内置 Mihomo。主窗口和菜单栏共用同一套系统代理、TUN 和配置管理功能。
 
 ## 下载
 
@@ -12,16 +12,17 @@ Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗
 
 | Mac | 下载 ZIP |
 | --- | --- |
-| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.3-preview/Clash-Workbench-macOS-arm64.zip) |
-| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.3-preview/Clash-Workbench-macOS-x86_64.zip) |
+| Apple 芯片（M 系列） | [arm64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.4-preview/Clash-Workbench-macOS-arm64.zip) |
+| Intel 芯片 | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.4-preview/Clash-Workbench-macOS-x86_64.zip) |
 
-[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.3-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
+[发布说明与 SHA-256 校验值](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.4-preview) · [所有版本](https://github.com/RaspberrySun/clash-workbench/releases)
 
 1. 解压对应的 ZIP，将 **Clash Workbench.app** 拖到「应用程序」。
-2. 如果原装 ClashFX 正在运行，先从菜单栏退出，让 Workbench 接管本机代理。
-3. 首次打开 Workbench 时，应用会把现有 ClashFX 配置、分流规则、订阅和节点选择复制到独立目录 `~/.config/clashwb`。如果是全新安装，可以在「配置」页导入 Clash YAML，或从订阅管理添加订阅。
+2. 先退出旧版和其他正在接管系统代理或 TUN 的客户端。运行 Workbench 无需安装其他客户端。
+3. 首次启动时，如果还没有 `~/.config/clashwb`，Workbench 会从 `~/.config/clashfx` 复制本机配置和分流规则，并尝试导入已有订阅及节点选择。已有的 Workbench 目录不会被覆盖。仅存于 iCloud 的配置需先下载，再手动导入。YAML 中的绝对路径保持原样。
+4. 使用系统代理或 TUN 时，macOS 可能要求授权安装新的 **Clash Workbench Helper**。新版使用独立的应用标识、后台服务和 DNS 恢复记录，不会移除旧版服务。
 
-之后，Workbench 在新目录保存配置，并沿用原有的系统代理互斥保护。首次迁移会带上本机可读的 iCloud 配置副本，Workbench 后续使用本地配置。YAML 中手写的绝对文件路径按原值保留。
+全新安装时，可在「配置」页导入 Clash YAML，或在订阅管理中添加订阅。
 
 > **预览版**使用临时签名，尚未经过 Apple 公证。macOS 可能阻止首次打开。TUN 和系统代理的授权需在目标 Mac 上验证。
 
@@ -35,7 +36,7 @@ Clash Workbench 是基于 ClashFX 源码的原生 macOS 代理客户端。主窗
 
 ![应用代理页，按图标卡片展示代理路由和活跃连接](docs/screenshots/app-proxies.png)
 
-截图使用示例流量、节点和 IP。
+截图来自上一预览版，使用示例流量、节点和 IP。新版状态栏会显示「代理引擎已连接」。
 
 ## 功能
 

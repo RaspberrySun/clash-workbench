@@ -1,6 +1,6 @@
 //
 //  ProxySettingTool.m
-//  com.clashfx.app.Helper
+//  io.github.raspberrysun.clashworkbench.Helper
 //
 //  Created by yichengchen on 2019/8/17.
 //  Copyright © 2019 west2online. All rights reserved.
@@ -100,7 +100,7 @@ static NSString * const ClashFXDNSExpectedServersKey = @"expectedServers";
 
 + (NSMutableDictionary<NSString *, id> *)currentProxySettings {
     __block NSMutableDictionary<NSString *, id> *info = [NSMutableDictionary dictionary];
-    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("ClashFX"), nil);
+    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("Clash Workbench"), nil);
     if (!ref) {
         info[ClashFXProxyCaptureErrorKey] = @"Unable to create system network preferences for proxy capture";
         return info;
@@ -263,7 +263,7 @@ static NSString * const ClashFXDNSExpectedServersKey = @"expectedServers";
 }
 
 - (nullable NSString *)applySCNetworkSettingSerializedWithRef:(NSString *(^)(SCPreferencesRef))callback {
-    SCPreferencesRef ref = SCPreferencesCreateWithAuthorization(nil, CFSTR("com.clashfx.app.Helper.config"), nil, self.authRef);
+    SCPreferencesRef ref = SCPreferencesCreateWithAuthorization(nil, CFSTR("io.github.raspberrysun.clashworkbench.Helper.config"), nil, self.authRef);
     if (!ref) {
         return @"Unable to create authorized system network preferences";
     }
@@ -403,7 +403,7 @@ static NSString * const ClashFXDNSExpectedServersKey = @"expectedServers";
 }
 
 - (NSDictionary *)captureDNSWithFilterInterface:(BOOL)filterInterface {
-    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("ClashFX DNS capture"), nil);
+    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("Clash Workbench DNS capture"), nil);
     if (!ref) {
         return @{ClashFXDNSCaptureErrorKey: @"Unable to create system network preferences for DNS capture"};
     }
@@ -628,7 +628,7 @@ static NSString * const ClashFXDNSExpectedServersKey = @"expectedServers";
     }
     if (ownershipConflicts.count > 0) {
         return [NSString stringWithFormat:
-            @"DNS settings changed outside ClashFX for service id(s): %@; refusing to restore them",
+            @"DNS settings changed outside Clash Workbench for service id(s): %@; refusing to restore them",
             [ownershipConflicts componentsJoinedByString:@", "]];
     }
     return nil;
@@ -653,7 +653,7 @@ static NSString * const ClashFXDNSExpectedServersKey = @"expectedServers";
 }
 
 - (nullable NSString *)verifyDNSChanges:(NSDictionary<NSString *, id> *)changes {
-    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("ClashFX DNS verification"), nil);
+    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("Clash Workbench DNS verification"), nil);
     if (!ref) {
         return @"Unable to create system network preferences for DNS readback verification";
     }
@@ -678,7 +678,7 @@ static NSString * const ClashFXDNSExpectedServersKey = @"expectedServers";
 
 + (NSMutableDictionary<NSString *, NSDictionary *> *)currentDNSSettings {
     NSMutableDictionary<NSString *, NSDictionary *> *info = [NSMutableDictionary dictionary];
-    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("ClashFX DNS current settings"), nil);
+    SCPreferencesRef ref = SCPreferencesCreate(nil, CFSTR("Clash Workbench DNS current settings"), nil);
     if (!ref) {
         return info;
     }

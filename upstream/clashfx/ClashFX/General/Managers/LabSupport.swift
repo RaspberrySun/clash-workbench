@@ -8,14 +8,14 @@ import Foundation
 import Yams
 
 enum LabSupport {
-    static let issueTrackerURL = "https://github.com/Clash-FX/ClashFX/issues/new"
-    static let stableDownloadURL = "https://github.com/Clash-FX/ClashFX/releases/latest"
+    static let issueTrackerURL = "https://github.com/RaspberrySun/clash-workbench/issues/new"
+    static let stableDownloadURL = "https://github.com/RaspberrySun/clash-workbench/releases"
 
     // MARK: - Diagnostic Report
 
     static func generateDiagnosticReport() -> String {
         var lines: [String] = []
-        lines.append("## ClashFX Diagnostic Report")
+        lines.append("## Clash Workbench Diagnostic Report")
         lines.append("")
         lines.append("- App Version: \(AppVersionUtil.currentVersion) (build \(AppVersionUtil.currentBuild))")
         lines.append("- Channel: \(AutoUpgradeManager.currentChannelDisplayName)\(Settings.isLabChannel ? " (subscribed)" : "")")
@@ -69,7 +69,7 @@ enum LabSupport {
         let (http, https, socks) = NetworkChangeNotifier.currentSystemProxySetting()
         lines.append("- System Proxy Ports: http=\(http), https=\(https), socks=\(socks)")
         lines.append("- Clash Config Ports: http=\(ConfigManager.shared.currentConfig?.usedHttpPort ?? 0), socks=\(ConfigManager.shared.currentConfig?.usedSocksPort ?? 0), api=\(ConfigManager.shared.apiPort)")
-        lines.append("- System Proxy Matches ClashFX: \(NetworkChangeNotifier.isCurrentSystemSetToClash())")
+        lines.append("- System Proxy Matches Clash Workbench: \(NetworkChangeNotifier.isCurrentSystemSetToClash())")
         lines.append("- DNS Servers: \(NetworkChangeNotifier.getCurrentDns().joined(separator: ", "))")
         lines.append("- TUN Interfaces: \(tunInterfaceSummary())")
         lines.append("- Enhanced Runtime Health: \(AppDelegate.shared.enhancedModeRuntimeHealthSummary)")
@@ -283,9 +283,9 @@ enum LabSupport {
         let info = """
         \(NSLocalizedString("This opens the Stable download page in your browser. To complete the rollback:", comment: ""))
 
-        1. \(NSLocalizedString("Download ClashFX.dmg, then mount it.", comment: ""))
-        2. \(NSLocalizedString("Drag ClashFX into Applications and choose \"Replace\".", comment: ""))
-        3. \(NSLocalizedString("Reopen ClashFX.", comment: ""))
+        1. \(NSLocalizedString("Download and unzip the Workbench package for your Mac.", comment: ""))
+        2. \(NSLocalizedString("Drag Clash Workbench into Applications and choose \"Replace\".", comment: ""))
+        3. \(NSLocalizedString("Reopen Clash Workbench.", comment: ""))
 
         ✓ \(NSLocalizedString("Your settings and configuration are preserved.", comment: ""))
         ✓ \(NSLocalizedString("Stable will not auto-upgrade back to Lab.", comment: ""))

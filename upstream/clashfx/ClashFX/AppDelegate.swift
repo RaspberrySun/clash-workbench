@@ -515,7 +515,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private static let coreCPUActiveTrafficFreshness: TimeInterval = 30
     /// Literal-IP endpoints keep the system-direct baseline independent from
     /// Mihomo DNS. Each endpoint is tested through core DIRECT first and, only
-    /// on failure, through ClashFX Networking's generated DIRECT exemption.
+    /// on failure, through Clash Workbench Networking's generated DIRECT exemption.
     private static let enhancedModeDataPlaneProbeURLs = [
         "http://223.5.5.5/",
         "http://1.1.1.1/cdn-cgi/trace"
@@ -557,10 +557,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private lazy var dnsSnapshotStore = TunDNSSnapshotStore(
         defaults: .standard,
-        journalURL: Paths.sharedDNSSnapshotURL
+        journalURL: Paths.dnsSnapshotURL
     )
     private var hasSavedDNSInfo: Bool {
-        FileManager.default.fileExists(atPath: Paths.sharedDNSSnapshotURL.path) ||
+        FileManager.default.fileExists(atPath: Paths.dnsSnapshotURL.path) ||
             !(UserDefaults.standard.dictionary(forKey: "kSavedDNSInfo") ?? [:]).isEmpty
     }
 
@@ -584,14 +584,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private static func competingRuntimePID() -> Int32? {
         let ownPID = ProcessInfo.processInfo.processIdentifier
-        let identifiers = Set(["com.clashfx.app", Bundle.main.bundleIdentifier ?? "com.clashfx.app"])
+        let identifiers = Set(["com.clashfx.app", Bundle.main.bundleIdentifier ?? "io.github.raspberrysun.clashworkbench"])
         return identifiers.flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0) }
             .first { $0.processIdentifier != ownPID && !$0.isTerminated }?.processIdentifier
     }
 
     private func acquireRuntimeControl() -> Bool {
         guard let lockURL = RuntimeControlLease.productionLockURL() else {
-            rejectRuntimeLaunch(message: NSLocalizedString("ClashFX could not obtain exclusive runtime control.", comment: ""))
+            rejectRuntimeLaunch(message: NSLocalizedString("Clash Workbench could not obtain exclusive runtime control.", comment: ""))
             return false
         }
         let lease = RuntimeControlLease(lockURL: lockURL)
@@ -601,19 +601,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             runtimeLaunchBlocked = false
             return true
         case .occupied:
-            let message = isWorkbenchEdition
-                ? NSLocalizedString("Another ClashFX or Clash Workbench instance is already running. This copy will close to protect the active proxy.", comment: "")
-                : NSLocalizedString("ClashFX is already running. This copy will close to protect the active proxy.", comment: "")
-            rejectRuntimeLaunch(message: message)
+            rejectRuntimeLaunch(message: NSLocalizedString("Another proxy client is already running. Quit it before starting Clash Workbench.", comment: ""))
         case .unavailable:
-            rejectRuntimeLaunch(message: NSLocalizedString("ClashFX could not obtain exclusive runtime control.", comment: ""))
+            rejectRuntimeLaunch(message: NSLocalizedString("Clash Workbench could not obtain exclusive runtime control.", comment: ""))
         }
         return false
     }
 
     private func rejectRuntimeLaunch(message: String) {
         let alert = NSAlert()
-        alert.messageText = isWorkbenchEdition ? "Clash Workbench" : NSLocalizedString("ClashFX", comment: "")
+        alert.messageText = "Clash Workbench"
         alert.informativeText = message
         alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
         alert.runModal()
@@ -751,19 +748,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard ownsRuntimeControl else { return }
         if isWorkbenchEdition {
-            let prefersICloud = UserDefaults.standard.bool(forKey: "kUserEnableiCloud")
-            let fm = FileManager.default
-            let cloudDocuments = prefersICloud && !fm.fileExists(atPath: kConfigFolderPath)
-                ? fm.url(forUbiquityContainerIdentifier: nil)?.appendingPathComponent("Documents", isDirectory: true)
-                : nil
             do {
-                try Paths.prepareWorkbenchDirectory(iCloudDocuments: cloudDocuments)
+                try Paths.prepareWorkbenchDirectory()
             } catch {
                 runtimeLaunchBlocked = true
-                rejectRuntimeLaunch(message: NSLocalizedString("Could not copy the ClashFX configuration into the Workbench directory.", comment: "") + "\n\n" + error.localizedDescription)
+                rejectRuntimeLaunch(message: NSLocalizedString("Could not prepare the Workbench configuration directory.", comment: "") + "\n\n" + error.localizedDescription)
                 return
             }
-            ProfilePreferences.migrateFromClashFXIfNeeded(prefersICloud: prefersICloud)
+            ProfilePreferences.migrateLegacyPreferencesIfNeeded()
             failLaunchProtect()
         } else {
             Paths.migrateFromLegacyIfNeeded()
@@ -773,7 +765,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         ProcessInfo.processInfo.disableSuddenTermination()
         // setup menu item first
         statusItem = NSStatusBar.system.statusItem(withLength: statusItemLengthWithSpeed)
-        statusItem.autosaveName = "com.clashfx.app.statusItem"
+        statusItem.autosaveName = "io.github.raspberrysun.clashworkbench.statusItem"
         statusItemView = StatusItemView.create(statusItem: statusItem)
         statusItemView.updateSize(width: statusItemLengthWithSpeed)
         statusMenu.delegate = self
@@ -816,7 +808,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             dashboardMenuItem.isHidden = true
             connectionsMenuItem.isHidden = true
         }
-        AppVersionUtil.showUpgradeAlert()
+        if !isWorkbenchEdition { AppVersionUtil.showUpgradeAlert() }
         ICloudManager.shared.setup()
         NotificationCenter.default.addObserver(
             self,
@@ -917,7 +909,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard ownsRuntimeControl else { return .terminateNow }
         if isRestarting {
-            Logger.log("ClashFX restart: skipping interactive terminate flow")
+            Logger.log("Clash Workbench restart: skipping interactive terminate flow")
             return .terminateNow
         }
         return TerminalConfirmAction.run()
@@ -994,7 +986,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         systemProxyAutoRecovery.cancel()
         claudeRuleModeAutoRecovery.cancel()
         UserDefaults.standard.set(0, forKey: "launch_fail_times")
-        Logger.log("ClashFX will terminate")
+        Logger.log("Clash Workbench will terminate")
         enhancedModeLifecycle.cancelRestore()
         pendingStartupProxyRecoveryWork?.cancel()
         pendingStartupProxyRecoveryWork = nil
@@ -1099,7 +1091,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var trafficToolTip: String {
         NSLocalizedString(
-            "Shows traffic that passes through ClashFX's local proxy or Enhanced Mode, not total system traffic.",
+            "Shows traffic that passes through Clash Workbench's local proxy or Enhanced Mode, not total system traffic.",
             comment: ""
         )
     }
@@ -2202,11 +2194,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     do {
                         let patch = self.writeRuntimePatchedConfigIfNeeded(for: configName, sourcePath: sourcePath,
                                                                            includeRulePatch: !enhanced, outputPath: runtimePath, lockSettings: lockSettings)
-                        if let error = patch.error { throw NSError(domain: "ClashFX.RuntimeConfig", code: 1,
+                        if let error = patch.error { throw NSError(domain: "ClashWorkbench.RuntimeConfig", code: 1,
                                                                    userInfo: [NSLocalizedDescriptionKey: error]) }
                         let text = try String(contentsOfFile: patch.path ?? sourcePath, encoding: .utf8)
                         guard var root = try Yams.load(yaml: text) as? [String: Any] else {
-                            throw NSError(domain: "ClashFX.RuntimeConfig", code: 2)
+                            throw NSError(domain: "ClashWorkbench.RuntimeConfig", code: 2)
                         }
                         root = RuntimeConfigReadbackPolicy.preservingImplicitPorts(in: root,
                                                                                    confirmed: confirmed, fallback: fallbackPort)
@@ -2220,7 +2212,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                             if custom {
                                 guard (root["tun"] as? [String: Any])?["enable"] as? Bool == true,
                                       (root["dns"] as? [String: Any])?["enable"] as? Bool == true else {
-                                    throw NSError(domain: "ClashFX.RuntimeConfig", code: 3,
+                                    throw NSError(domain: "ClashWorkbench.RuntimeConfig", code: 3,
                                                   userInfo: [NSLocalizedDescriptionKey: "Custom enhanced reload must keep TUN and DNS enabled"])
                                 }
                                 try Self.retargetEnhancedDNSConfig(at: runtimePath, port: (plan?["dnsPort"] as? Int) ?? 0)
@@ -2229,7 +2221,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                                                                                   enhancedPath.goStringBuffer(), self.mergedTunRouteExcludeList(patch.routeExcludeEntries).goStringBuffer(),
                                                                                   GoUint32(mtu), device.goStringBuffer(), bypass ? 1 : 0, planJSON.goStringBuffer())?.toString()
                                 guard let generated, !generated.hasPrefix("error:") else {
-                                    throw NSError(domain: "ClashFX.RuntimeConfig", code: 4,
+                                    throw NSError(domain: "ClashWorkbench.RuntimeConfig", code: 4,
                                                   userInfo: [NSLocalizedDescriptionKey: generated ?? "Could not prepare the confirmed listener plan"])
                                 }
                                 candidatePath = enhancedPath
@@ -2411,7 +2403,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard let root = confirmedRuntimeRoot(scope: runtimeConfigurationScope),
               let plan = RuntimeConfigReadbackPolicy.portPlan(config: root,
                                                               apiPort: lastConfirmedEnhancedAPIPort ?? 0, owned: false) else { return }
-        UserDefaults.standard.set(plan, forKey: "ClashFX.ConfirmedEnhancedPorts")
+        UserDefaults.standard.set(plan, forKey: "ClashWorkbench.ConfirmedEnhancedPorts")
     }
 
     private func captureBuiltInRecoveryCheckpoint() {
@@ -2518,14 +2510,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     let result: Result<(Data, [String: Any]), Error> = Result {
                         let text = try String(contentsOfFile: path, encoding: .utf8)
                         guard var root = try Yams.load(yaml: text) as? [String: Any] else {
-                            throw NSError(domain: "ClashFX.RuntimeConfig", code: 1)
+                            throw NSError(domain: "ClashWorkbench.RuntimeConfig", code: 1)
                         }
                         root = RuntimeConfigReadbackPolicy.preservingImplicitPorts(in: root, confirmed: confirmedRoot, fallback: fallback)
                         root["mode"] = mode.rawValue
                         root["external-controller"] = apiAddress
                         root["secret"] = context.secret
                         if let error = RuntimeConfigReadbackPolicy.candidateError(root) {
-                            throw NSError(domain: "ClashFX.RuntimeConfig", code: 5, userInfo: [NSLocalizedDescriptionKey: error])
+                            throw NSError(domain: "ClashWorkbench.RuntimeConfig", code: 5, userInfo: [NSLocalizedDescriptionKey: error])
                         }
                         // The built-in bridge applies the session's IPv6 setting.
                         if context.direct {
@@ -4115,7 +4107,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             do {
                 // No snapshot and no confirmed topology is not an empty policy.
                 guard data != nil || confirmedRoot != nil else {
-                    throw NSError(domain: "ClashFX.AutomaticRecovery", code: 1,
+                    throw NSError(domain: "ClashWorkbench.AutomaticRecovery", code: 1,
                                   userInfo: [NSLocalizedDescriptionKey: "No confirmed proxy selection checkpoint is available."])
                 }
                 let selections = try AutomaticRecoverySelectionPolicy.checkpoint(
@@ -4135,7 +4127,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.enhancedModeMenuItem.isEnabled = true
                 self.enhancedModeRuntimeHealthSummary = "recovery blocked: proxy selections unconfirmed"
                 Logger.log("[Automatic Recovery] id=\(recoveryID) stage=capture outcome=blocked code=checkpoint-unavailable old core retained; no fallback selection: \(error.localizedDescription)", level: .error)
-                NSUserNotificationCenter.default.post(title: "ClashFX recovery paused",
+                NSUserNotificationCenter.default.post(title: "Clash Workbench recovery paused",
                                                       info: "Proxy selections could not be confirmed. No fallback selection was applied; retry recovery after checking the profile.")
             }
         }
@@ -4765,7 +4757,7 @@ extension AppDelegate {
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("Claude Proxy Lock", comment: "")
             alert.informativeText = NSLocalizedString(
-                "Choose one concrete proxy node. ClashFX will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or ClashFX fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection.",
+                "Choose one concrete proxy node. Clash Workbench will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or Clash Workbench fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection.",
                 comment: ""
             )
 
@@ -5183,7 +5175,7 @@ extension AppDelegate {
         )
         customConfigButton.state = Settings.enhancedModeUseCustomConfig ? .on : .off
         customConfigButton.toolTip = NSLocalizedString(
-            "Requires your config to define tun, DNS hijack/fake-ip DNS, external-controller, and LAN binding correctly. ClashFX will still apply and restore macOS DNS while Enhanced Mode is on.",
+            "Requires your config to define tun, DNS hijack/fake-ip DNS, external-controller, and LAN binding correctly. Clash Workbench will still apply and restore macOS DNS while Enhanced Mode is on.",
             comment: ""
         )
 
@@ -5345,7 +5337,7 @@ extension AppDelegate {
         let preferredPlan = preferredRoot.flatMap {
             RuntimeConfigReadbackPolicy.portPlan(config: $0, apiPort: lastConfirmedEnhancedAPIPort ?? 0, owned: false)
         } ?? RuntimeConfigReadbackPolicy.startupPortPreference(
-            UserDefaults.standard.dictionary(forKey: "ClashFX.ConfirmedEnhancedPorts")
+            UserDefaults.standard.dictionary(forKey: "ClashWorkbench.ConfirmedEnhancedPorts")
         )
         let preferredPlanJSON = preferredPlan.flatMap { try? JSONSerialization.data(withJSONObject: $0) }
             .flatMap { String(data: $0, encoding: .utf8) } ?? ""
@@ -5445,14 +5437,14 @@ extension AppDelegate {
                         let sourceData = try Data(contentsOf: URL(fileURLWithPath: selectedConfigPath))
                         guard let sourceYAML = String(data: sourceData, encoding: .utf8) else {
                             throw NSError(
-                                domain: "ClashFX.EnhancedModePreparation",
+                                domain: "ClashWorkbench.EnhancedModePreparation",
                                 code: 1,
                                 userInfo: [NSLocalizedDescriptionKey: "The active configuration is not valid UTF-8 YAML."]
                             )
                         }
                         guard let _ = try Yams.load(yaml: sourceYAML) as? [String: Any] else {
                             throw NSError(
-                                domain: "ClashFX.EnhancedModePreparation",
+                                domain: "ClashWorkbench.EnhancedModePreparation",
                                 code: 2,
                                 userInfo: [NSLocalizedDescriptionKey: "The active configuration is not a valid YAML dictionary."]
                             )
@@ -5480,14 +5472,14 @@ extension AppDelegate {
                         var runtimeData = try Data(contentsOf: URL(fileURLWithPath: patchedPath))
                         guard let runtimeYAML = String(data: runtimeData, encoding: .utf8) else {
                             throw NSError(
-                                domain: "ClashFX.EnhancedModePreparation",
+                                domain: "ClashWorkbench.EnhancedModePreparation",
                                 code: 3,
                                 userInfo: [NSLocalizedDescriptionKey: "The prepared runtime configuration is not valid UTF-8 YAML."]
                             )
                         }
                         guard var runtimeRoot = try Yams.load(yaml: runtimeYAML) as? [String: Any] else {
                             throw NSError(
-                                domain: "ClashFX.EnhancedModePreparation",
+                                domain: "ClashWorkbench.EnhancedModePreparation",
                                 code: 4,
                                 userInfo: [NSLocalizedDescriptionKey: "The prepared runtime configuration is not a valid YAML dictionary."]
                             )
@@ -5517,7 +5509,7 @@ extension AppDelegate {
                         if useCustomConfig {
                             guard (runtimeRoot["tun"] as? [String: Any])?["enable"] as? Bool == true,
                                   (runtimeRoot["dns"] as? [String: Any])?["enable"] as? Bool == true else {
-                                throw NSError(domain: "ClashFX.EnhancedModePreparation", code: 7,
+                                throw NSError(domain: "ClashWorkbench.EnhancedModePreparation", code: 7,
                                               userInfo: [NSLocalizedDescriptionKey: "Custom enhanced configuration must enable TUN and DNS"])
                             }
                             try runtimeData.write(to: URL(fileURLWithPath: tempConfigPath), options: .atomic)
@@ -5528,7 +5520,7 @@ extension AppDelegate {
                                                                               GoUint32(tunMTU), tunDevice.goStringBuffer(), bypassChinese ? 1 : 0,
                                                                               preferredPlanJSON.goStringBuffer())?.toString()
                             guard let generated, !generated.hasPrefix("error:") else {
-                                throw NSError(domain: "ClashFX.EnhancedModePreparation", code: 6,
+                                throw NSError(domain: "ClashWorkbench.EnhancedModePreparation", code: 6,
                                               userInfo: [NSLocalizedDescriptionKey: generated ?? "Could not prepare enhanced listener plan"])
                             }
                         }
@@ -5538,12 +5530,12 @@ extension AppDelegate {
                         let launchData = try Data(contentsOf: URL(fileURLWithPath: tempConfigPath))
                         guard let launchYAML = String(data: launchData, encoding: .utf8),
                               var launchRoot = try Yams.load(yaml: launchYAML) as? [String: Any] else {
-                            throw NSError(domain: "ClashFX.AutomaticRecovery", code: 2,
+                            throw NSError(domain: "ClashWorkbench.AutomaticRecovery", code: 2,
                                           userInfo: [NSLocalizedDescriptionKey: "Cannot freeze the enhanced launch configuration."])
                         }
-                        launchRoot.removeValue(forKey: "x-clashfx-recovery-selections")
+                        launchRoot.removeValue(forKey: "x-clashwb-recovery-selections")
                         if let recoverySelections {
-                            launchRoot["x-clashfx-recovery-selections"] = recoverySelections
+                            launchRoot["x-clashwb-recovery-selections"] = recoverySelections
                         }
                         try Yams.dump(object: launchRoot).write(toFile: tempConfigPath, atomically: true, encoding: .utf8)
                         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: tempConfigPath)
@@ -5586,7 +5578,7 @@ extension AppDelegate {
     private static func validateEnhancedListenerConfig(at path: String) throws {
         let result = clashValidateEnhancedListenerConfig(path.goStringBuffer())?.toString()
         guard result == "" else {
-            throw NSError(domain: "ClashFX.EnhancedModePreparation", code: 5,
+            throw NSError(domain: "ClashWorkbench.EnhancedModePreparation", code: 5,
                           userInfo: [NSLocalizedDescriptionKey:
                               result ?? "Unable to validate Enhanced Mode listener endpoints"])
         }
@@ -5595,12 +5587,12 @@ extension AppDelegate {
     /// Reload pins the active port using the same scoped DNS reference rules as startup.
     private static func retargetEnhancedDNSConfig(at path: String, port: Int) throws {
         guard (1 ... 65535).contains(port) else {
-            throw NSError(domain: "ClashFX.EnhancedModeReload", code: 2,
+            throw NSError(domain: "ClashWorkbench.EnhancedModeReload", code: 2,
                           userInfo: [NSLocalizedDescriptionKey: "Invalid active Enhanced Mode DNS port"])
         }
         let result = clashRetargetEnhancedDNSConfig(path.goStringBuffer(), Int32(port))?.toString()
         guard result == "" else {
-            throw NSError(domain: "ClashFX.EnhancedModeReload", code: 3,
+            throw NSError(domain: "ClashWorkbench.EnhancedModeReload", code: 3,
                           userInfo: [NSLocalizedDescriptionKey:
                               result ?? "Unable to retarget Enhanced Mode DNS references"])
         }
@@ -5820,7 +5812,7 @@ extension AppDelegate {
                 enhancedModeMenuItem.isEnabled = true
                 enhancedModeMenuItem.state = .mixed
                 Logger.log("[Automatic Recovery] id=\(id) stage=request outcome=blocked code=mode-queue-timeout", level: .error)
-                NSUserNotificationCenter.default.post(title: "ClashFX recovery paused",
+                NSUserNotificationCenter.default.post(title: "Clash Workbench recovery paused",
                                                       info: "An outbound mode change did not finish. Automatic recovery was paused; retry Enhanced Mode after checking the core.")
                 return
             }
@@ -7566,7 +7558,7 @@ extension AppDelegate {
 
         restoreDNSAfterTun { [weak self] dnsError in
             guard let self else {
-                completion("ClashFX cleanup was cancelled")
+                completion("Clash Workbench cleanup was cancelled")
                 return
             }
             if let dnsError { completion(dnsError); return }
@@ -7709,7 +7701,7 @@ extension AppDelegate {
             }
         }
         cleanupSettlement = activeCleanupSettlement
-        let homes = isWorkbenchEdition ? [kConfigFolderPath, kClashFXConfigFolderPath] : [kConfigFolderPath]
+        let homes = [kConfigFolderPath]
         activeCleanupSettlement.scheduleTimeout(
             after: Self.staleEnhancedCoreCleanupTimeout * Double(homes.count),
             outcome: { .unknown }
@@ -8088,7 +8080,7 @@ extension AppDelegate {
             enhancedModeMenuItem.state = .mixed
             enhancedModeRuntimeHealthSummary = "recovery failed; proxy selection checkpoint retained"
             Logger.log("[Automatic Recovery] id=\(automaticRecoveryID?.uuidString ?? "unknown") stage=failed outcome=blocked code=runtime-restore-failed checkpoint retained; no bypass/built-in fallback: \(error)", level: .error)
-            NSUserNotificationCenter.default.post(title: "ClashFX recovery failed",
+            NSUserNotificationCenter.default.post(title: "Clash Workbench recovery failed",
                                                   info: "The selected proxy could not be restored. Automatic fallback was blocked. Use Enhanced Mode to retry; check diagnostic logs for details.")
             refreshStatusItemViewStatus()
             return
@@ -8286,7 +8278,7 @@ extension AppDelegate {
 
     private func notifyOutboundModeChangeFailure(mode: ClashProxyMode) {
         let format = NSLocalizedString(
-            "Could not switch to %@. ClashFX kept the core's current proxy mode.",
+            "Could not switch to %@. Clash Workbench kept the core's current proxy mode.",
             comment: ""
         )
         NSUserNotificationCenter.default.post(
@@ -8642,19 +8634,19 @@ extension AppDelegate {
             task.arguments = [
                 "-c",
                 "while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open \"$2\"",
-                "clashfx-relaunch",
+                "clashwb-relaunch",
                 String(processIdentifier),
                 path
             ]
             do {
                 try task.run()
                 Logger.log(
-                    "ClashFX restart: listeners released; replacement waits for PID \(processIdentifier) to exit"
+                    "Clash Workbench restart: listeners released; replacement waits for PID \(processIdentifier) to exit"
                 )
                 NSApp.terminate(nil)
             } catch {
                 Logger.log(
-                    "ClashFX restart: failed to start relaunch helper: \(error.localizedDescription)",
+                    "Clash Workbench restart: failed to start relaunch helper: \(error.localizedDescription)",
                     level: .error
                 )
                 self.isRestarting = false
@@ -8664,7 +8656,7 @@ extension AppDelegate {
                     ConfigManager.shared.isEnhancedModeActive = false
                     self.refreshStatusItemViewStatus()
                     Logger.log(
-                        "ClashFX restart recovery could not start the built-in core: \(resumeError)",
+                        "Clash Workbench restart recovery could not start the built-in core: \(resumeError)",
                         level: .error
                     )
                     NSAlert.alert(with: "\(error.localizedDescription); built-in core recovery failed: \(resumeError)")
@@ -8680,7 +8672,7 @@ extension AppDelegate {
         }
 
         if ConfigManager.shared.isEnhancedModeActive {
-            Logger.log("ClashFX restart: cleaning Enhanced Mode before relaunch")
+            Logger.log("Clash Workbench restart: cleaning Enhanced Mode before relaunch")
             cleanupEnhancedModeForTermination { error in
                 guard let error else {
                     launchAfterOldProcessExits()
@@ -8689,7 +8681,7 @@ extension AppDelegate {
                 self.isRestarting = false
                 self.statusItem.menu = self.statusMenu
                 Logger.log(
-                    "ClashFX restart aborted because external core exit was not confirmed: \(error)",
+                    "Clash Workbench restart aborted because external core exit was not confirmed: \(error)",
                     level: .error
                 )
                 NSAlert.alert(with: "Restart aborted because the external core is still unconfirmed: \(error)")
@@ -9081,7 +9073,7 @@ extension AppDelegate {
 
         guard let components = URLComponents(string: url),
               let scheme = components.scheme,
-              scheme.hasPrefix("clash"),
+              ["clashworkbench", "clash"].contains(scheme.lowercased()),
               let host = components.host
         else { return }
 

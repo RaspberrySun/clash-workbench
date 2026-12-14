@@ -116,7 +116,7 @@ final class RuntimeConfigTransactionController {
 
     private let directory: URL
     private let timeout: TimeInterval
-    private let fileQueue = DispatchQueue(label: "com.clashfx.runtime-config-snapshots")
+    private let fileQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.runtime-config-snapshots")
     private var activeOperation: Operation?
     private var confirmedReceipt: Receipt?
     private var uncertain = false

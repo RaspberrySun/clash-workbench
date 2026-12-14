@@ -118,7 +118,7 @@ for mode in ["normal", "custom"] {
     }
 }
 let files = try FileManager.default.contentsOfDirectory(atPath: directory.path)
-check(!files.contains { $0.hasPrefix(".clashfx-dns-retarget-") })
+check(!files.contains { $0.hasPrefix(".clashwb-dns-retarget-") })
 print("Swift/cgo startup validation + normal/custom reload contracts passed: \(checked) cases")
 '''
 

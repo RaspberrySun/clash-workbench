@@ -1,6 +1,6 @@
 //
 //  ProxyConfigHelper.m
-//  com.clashfx.app.Helper
+//  io.github.raspberrysun.clashworkbench.Helper
 //
 //  Created by yichengchen on 2019/8/17.
 //  Copyright © 2019 west2online. All rights reserved.
@@ -230,7 +230,7 @@ static NSURL *CreateRootOwnedStagedAppBundle(NSURL *sourceBundleURL, NSString **
     }
 
     NSString *stagingRoot = [[ClashFXHelperApprovedCorePath stringByDeletingLastPathComponent]
-        stringByAppendingPathComponent:[NSString stringWithFormat:@".clashfx-trust-stage-%@",
+        stringByAppendingPathComponent:[NSString stringWithFormat:@".clashwb-trust-stage-%@",
                                         NSUUID.UUID.UUIDString.lowercaseString]];
     if (mkdir(stagingRoot.fileSystemRepresentation, S_IRUSR | S_IWUSR | S_IXUSR) != 0 ||
         chown(stagingRoot.fileSystemRepresentation, 0, 0) != 0 ||
@@ -364,7 +364,7 @@ static void RemoveRootOwnedStagedAppBundle(NSURL *stagedBundleURL) {
 
 static NSString *TemporaryTrustPathForDestination(NSString *destination) {
     NSString *directory = [destination stringByDeletingLastPathComponent];
-    NSString *name = [NSString stringWithFormat:@".clashfx-trust-%@",
+    NSString *name = [NSString stringWithFormat:@".clashwb-trust-%@",
                       NSUUID.UUID.UUIDString.lowercaseString];
     return [directory stringByAppendingPathComponent:name];
 }
@@ -590,7 +590,7 @@ static dispatch_queue_t ClashFXDNSOperationQueue(void) {
             QOS_CLASS_UTILITY,
             0
         );
-        queue = dispatch_queue_create("com.clashfx.helper.dns-operations", attributes);
+        queue = dispatch_queue_create("io.github.raspberrysun.clashworkbench.helper.dns-operations", attributes);
     });
     return queue;
 }
@@ -604,7 +604,7 @@ static dispatch_queue_t ClashFXTrustInstallQueue(void) {
             QOS_CLASS_UTILITY,
             0
         );
-        queue = dispatch_queue_create("com.clashfx.helper.trust-install", attributes);
+        queue = dispatch_queue_create("io.github.raspberrysun.clashworkbench.helper.trust-install", attributes);
     });
     return queue;
 }
@@ -833,7 +833,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
         self.mihomoLifecycleOperations = [NSMutableArray array];
         self.shouldQuit = NO;
         if (listenerEnabled) {
-            self.listener = [[NSXPCListener alloc] initWithMachServiceName:@"com.clashfx.app.Helper"];
+            self.listener = [[NSXPCListener alloc] initWithMachServiceName:@"io.github.raspberrysun.clashworkbench.Helper"];
             self.listener.delegate = self;
         }
     }
@@ -1474,7 +1474,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
                         }
                     }
                     if (!failure) {
-                        NSLog(@"Cleaned up %lu ClashFX mihomo_core process(es)", (unsigned long)pids.count);
+                        NSLog(@"Cleaned up %lu Clash Workbench mihomo_core process(es)", (unsigned long)pids.count);
                     }
                 }
 
@@ -1701,7 +1701,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
     }
     if (!connection || ![self connectionIsValid:connection]) {
         if (failure) {
-            *failure = @"Mihomo request did not come from an authenticated ClashFX client";
+            *failure = @"Mihomo request did not come from an authenticated Clash Workbench client";
         }
         return nil;
     }
@@ -1796,7 +1796,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
     NSBundle *clientBundle = [NSBundle bundleWithURL:bundleURL];
     BOOL hasExpectedBundleLayout =
         [bundleURL.pathExtension caseInsensitiveCompare:@"app"] == NSOrderedSame &&
-        [executableURL.lastPathComponent isEqualToString:@"ClashFX"] &&
+        [executableURL.lastPathComponent isEqualToString:@"ClashWorkbench"] &&
         [executableURL.path hasPrefix:
             [bundleURL.path stringByAppendingPathComponent:@"Contents/MacOS/"]];
     if (authorizedBundleIdentifier.length == 0 ||
@@ -1971,7 +1971,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
 - (void)installApprovedMihomoCoreWithReply:(stringReplyBlock)reply {
     NSXPCConnection *connection = NSXPCConnection.currentConnection;
     if (!connection || ![self connectionIsValid:connection]) {
-        reply(@"Mihomo trust installation requires an authenticated ClashFX client");
+        reply(@"Mihomo trust installation requires an authenticated Clash Workbench client");
         return;
     }
 
@@ -2302,7 +2302,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
                 6.0
             );
             NSString *context = [NSString stringWithFormat:
-                @"ClashFX core diagnostic: reason=%@ pid=%d launch=%@ sampled=%@",
+                @"Clash Workbench core diagnostic: reason=%@ pid=%d launch=%@ sampled=%@",
                 diagnosticReason,
                 pid,
                 launchID,
@@ -2311,7 +2311,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
             AppendLineToFile(
                 coreLogPath,
                 [NSString stringWithFormat:
-                    @"[ClashFX Helper] captured core diagnostic reason=%@ sample=%@ result=%@",
+                    @"[Clash Workbench Helper] captured core diagnostic reason=%@ sample=%@ result=%@",
                     diagnosticReason,
                     samplePath,
                     sampled ? @"success" : @"failed"]
@@ -2561,7 +2561,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
             logPath];
         AppendLineToFile(
             logPath,
-            [NSString stringWithFormat:@"[ClashFX Helper] terminated %@", summary]
+            [NSString stringWithFormat:@"[Clash Workbench Helper] terminated %@", summary]
         );
         NSLog(@"[mihomo_core] Process terminated %@", summary);
 
@@ -2589,7 +2589,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
             launchID,
             error.localizedDescription];
         self.mihomoLastTerminationSummary = summary;
-        AppendLineToFile(logPath, [NSString stringWithFormat:@"[ClashFX Helper] %@", summary]);
+        AppendLineToFile(logPath, [NSString stringWithFormat:@"[Clash Workbench Helper] %@", summary]);
         reply([NSString stringWithFormat:@"Launch failed: %@", error.localizedDescription]);
         return;
     }
@@ -2599,7 +2599,7 @@ static BOOL RunTaskWithTimeout(NSString *executablePath,
     AppendLineToFile(
         logPath,
         [NSString stringWithFormat:
-            @"[ClashFX Helper] launched id=%@ pid=%d binary=%@ config=%@ home=%@",
+            @"[Clash Workbench Helper] launched id=%@ pid=%d binary=%@ config=%@ home=%@",
             launchID,
             task.processIdentifier,
             binaryPath,

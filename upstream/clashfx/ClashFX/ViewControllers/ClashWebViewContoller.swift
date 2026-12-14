@@ -42,7 +42,7 @@ class ClashWebViewContoller: NSViewController {
         // Safari/WebKit version diagnostics needed for legacy compatibility.
         // This configuration property appends an app identifier while retaining
         // the system-provided, version-bearing User-Agent string.
-        configuration.applicationNameForUserAgent = "ClashFX Runtime"
+        configuration.applicationNameForUserAgent = "Clash Workbench Runtime"
         return CustomWKWebView(frame: .zero, configuration: configuration)
     }()
 
@@ -54,7 +54,7 @@ class ClashWebViewContoller: NSViewController {
 
     private static func bundledDashboardCompatibilityJS() -> String? {
         guard let scriptURL = Bundle.main.url(
-            forResource: "clashfx-compat",
+            forResource: "workbench-compat",
             withExtension: "js",
             subdirectory: "DashboardCompatibility"
         ) else {
@@ -80,7 +80,7 @@ class ClashWebViewContoller: NSViewController {
             var method = ((init && init.method) || 'GET').toUpperCase();
             if (method === 'POST' || method === 'PUT' || method === 'PATCH') {
               return Promise.resolve(new Response(
-                JSON.stringify({message: 'Managed by ClashFX'}),
+                JSON.stringify({message: 'Managed by Clash Workbench'}),
                 {status: 403, headers: {'Content-Type': 'application/json'}}
               ));
             }
@@ -101,7 +101,7 @@ class ClashWebViewContoller: NSViewController {
       XMLHttpRequest.prototype.send = function() {
         if (this._blocked) {
           Object.defineProperty(this, 'status', {get: function(){return 403}});
-          Object.defineProperty(this, 'responseText', {get: function(){return '{"message":"Managed by ClashFX"}'}});
+          Object.defineProperty(this, 'responseText', {get: function(){return '{"message":"Managed by Clash Workbench"}'}});
           if (typeof this.onload === 'function') this.onload();
           return;
         }
@@ -112,7 +112,7 @@ class ClashWebViewContoller: NSViewController {
 
     private static let dashboardCompatibilityDiagnosticsJS: String = """
     (function() {
-      var compatibility = window.__CLASHFX_DASHBOARD_COMPAT__;
+      var compatibility = window.__WORKBENCH_DASHBOARD_COMPAT__;
       if (!compatibility || typeof compatibility !== 'object') return null;
       function number(value) {
         return typeof value === 'number' && isFinite(value) ? Math.max(-9000000000000000, Math.min(9000000000000000, value)) : null;
@@ -197,7 +197,7 @@ class ClashWebViewContoller: NSViewController {
               var isCollapsedVersions = /^UI\\s+v?\\d+\\.\\d+\\.\\d+.*Core\\s+v?\\d+\\.\\d+\\.\\d+/.test(collapsedTitle);
               if (!isExpandedVersion && !isCollapsedVersions) continue;
               removeUpdateIndicator(button);
-              button.dataset.clashfxManagedVersion = 'true';
+              button.dataset.workbenchManagedVersion = 'true';
               button.style.cursor = 'default';
               button.style.pointerEvents = 'none';
               var versionText = isCollapsedVersions ? collapsedTitle.split(' — ')[0] : text;
@@ -210,13 +210,13 @@ class ClashWebViewContoller: NSViewController {
             }
             for (var j = 0; j < containers.length; j++) {
               var container = containers[j];
-              var versionButtons = container.querySelectorAll('button[data-clashfx-managed-version="true"]');
+              var versionButtons = container.querySelectorAll('button[data-workbench-managed-version="true"]');
               if (versionButtons.length < 2 ||
-                  container.querySelector('[data-clashfx-managed-note="true"]')) {
+                  container.querySelector('[data-workbench-managed-note="true"]')) {
                 continue;
               }
               var note = document.createElement('div');
-              note.dataset.clashfxManagedNote = 'true';
+              note.dataset.workbenchManagedNote = 'true';
               note.textContent = MANAGED_MESSAGE;
               note.style.fontSize = '11px';
               note.style.lineHeight = '1.25';
@@ -263,7 +263,7 @@ class ClashWebViewContoller: NSViewController {
         (function() {
           var BACKEND_ORIGIN = '\(escapedBackendURL)';
           var STALE_MESSAGE = '\(escapedStaleMessage)';
-          var BANNER_ID = 'clashfx-stale-rules-banner';
+          var BANNER_ID = 'workbench-stale-rules-banner';
           var rulesSnapshot = null;
           var originalFetch = window.fetch;
 
@@ -360,12 +360,12 @@ class ClashWebViewContoller: NSViewController {
 
           function staleRulesResponse() {
             showStaleBanner();
-            console.warn('[ClashFX] Core unavailable; serving the last valid rules snapshot');
+            console.warn('[Clash Workbench] Core unavailable; serving the last valid rules snapshot');
             return new Response(rulesSnapshot, {
               status: 200,
               headers: {
                 'Content-Type': 'application/json',
-                'X-ClashFX-Stale-Snapshot': 'rules'
+                'X-Clash Workbench-Stale-Snapshot': 'rules'
               }
             });
           }
@@ -432,7 +432,7 @@ class ClashWebViewContoller: NSViewController {
             forMainFrameOnly: true
         )
         let managedMessage = NSLocalizedString(
-            "Dashboard and core updates are managed by ClashFX",
+            "Dashboard and core updates are managed by Clash Workbench",
             comment: ""
         )
         let hideScript = WKUserScript(
@@ -501,7 +501,7 @@ class ClashWebViewContoller: NSViewController {
     }
 
     func loadWebRecourses() {
-        // defaults write com.clashfx.app webviewUrl "your url"
+        // defaults write io.github.raspberrysun.clashworkbench webviewUrl "your url"
         if let userDefineUrl = UserDefaults.standard.string(forKey: "webviewUrl"), let url = URL(string: userDefineUrl) {
             Logger.log("get user define url: \(url)")
             webview.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 0))

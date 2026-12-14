@@ -23,15 +23,15 @@ import urllib.error
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVICE_LABEL = "com.clashfx.app.Helper"
-CLIENT_BUNDLE_ID = "com.clashfx.app"
-HELPER_BUNDLE_ID = "com.clashfx.app.Helper"
-APPROVED_CORE_PATH = Path("/Library/PrivilegedHelperTools/com.clashfx.app.Helper.mihomo_core")
-TRUST_RECEIPT_PATH = Path("/Library/PrivilegedHelperTools/com.clashfx.app.Helper.trust.plist")
+SERVICE_LABEL = "io.github.raspberrysun.clashworkbench.Helper"
+CLIENT_BUNDLE_ID = "io.github.raspberrysun.clashworkbench"
+HELPER_BUNDLE_ID = "io.github.raspberrysun.clashworkbench.Helper"
+APPROVED_CORE_PATH = Path("/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.mihomo_core")
+TRUST_RECEIPT_PATH = Path("/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.trust.plist")
 INSTALLED_HELPER_PATH = Path("/Library/PrivilegedHelperTools") / SERVICE_LABEL
 LAUNCH_DAEMON_PATH = Path("/Library/LaunchDaemons") / f"{SERVICE_LABEL}.plist"
 TRUST_RECEIPT_SCHEMA_VERSION = 1
-UNRELATED_TEST_XATTR = "com.clashfx.acceptance"
+UNRELATED_TEST_XATTR = "io.github.raspberrysun.clashworkbench.acceptance"
 UNRELATED_TEST_XATTR_VALUE = b"clashfx-unrelated-xattr-v1"
 FINDER_INFO_VALUE = bytes(range(32))
 RESOURCE_FORK_VALUE = b"clashfx-resource-fork-acceptance-v1"
@@ -224,7 +224,7 @@ def validate_build_inputs(raw_helper, raw_core, runner_temp):
         raise ValueError("production Helper-Info.plist bundle identifier changed")
     authorized = helper_info.get("SMAuthorizedClients")
     if not isinstance(authorized, list) or not authorized or CLIENT_BUNDLE_ID not in authorized[0]:
-        raise ValueError("production SMAuthorizedClients does not authorize com.clashfx.app")
+        raise ValueError("production SMAuthorizedClients does not authorize io.github.raspberrysun.clashworkbench")
     if launchd_info.get("Label") != SERVICE_LABEL:
         raise ValueError("production Helper-Launchd.plist label changed")
     if launchd_info.get("MachServices") != {SERVICE_LABEL: True}:
@@ -238,7 +238,7 @@ def validate_build_inputs(raw_helper, raw_core, runner_temp):
     detail_text = details.stdout + details.stderr
     identifier = re.search(r"^Identifier=(.+)$", detail_text, re.MULTILINE)
     if details.returncode != 0 or not identifier or identifier.group(1).strip() != HELPER_BUNDLE_ID:
-        raise ValueError("embedded Helper code signature identifier must be com.clashfx.app.Helper")
+        raise ValueError("embedded Helper code signature identifier must be io.github.raspberrysun.clashworkbench.Helper")
 
     # Xcode embeds Helper-Info.plist and Helper-Launchd.plist in the production
     # Mach-O. Check those payload markers so this cannot quietly exercise a
@@ -277,7 +277,7 @@ def verify_clean_guest_before_mutation():
     trust_directory = APPROVED_CORE_PATH.parent
     if trust_directory.is_dir() and not trust_directory.is_symlink():
         partial_installs = list(trust_directory.glob(TRUST_RECEIPT_PATH.name + ".tmp.*"))
-        partial_installs.extend(trust_directory.glob(".clashfx-install.*"))
+        partial_installs.extend(trust_directory.glob(".clashwb-install.*"))
         present.extend(str(path) for path in partial_installs if os.path.lexists(path))
     if present:
         raise RuntimeError("refusing to replace an existing Helper or approved-core installation: " +
@@ -401,13 +401,13 @@ class AcceptanceHarness:
         self.lifecycle = lifecycle
         self.client_root = temp_root / "clients"
         self.probe_app = self.client_root / "ProtoProbe.app"
-        self.probe_executable = self.probe_app / "Contents" / "MacOS" / "ClashFX"
+        self.probe_executable = self.probe_app / "Contents" / "MacOS" / "ClashWorkbench"
         self.probe_core = self.probe_app / "Contents" / "Resources" / "mihomo_core"
         self.transaction_app = self.client_root / "TxDriver.app"
-        self.transaction_executable = self.transaction_app / "Contents" / "MacOS" / "ClashFX"
+        self.transaction_executable = self.transaction_app / "Contents" / "MacOS" / "ClashWorkbench"
         self.test_core = self.transaction_app / "Contents" / "Resources" / "mihomo_core"
         self.unapproved_app = self.client_root / "UnapprovedClone.app"
-        self.unapproved_executable = self.unapproved_app / "Contents" / "MacOS" / "ClashFX"
+        self.unapproved_executable = self.unapproved_app / "Contents" / "MacOS" / "ClashWorkbench"
         self.transaction_manifest = temp_root / "production-transaction-manifest.json"
         self.transaction_report_path = artifact_dir / "production-transaction.json"
         self.transaction_client_available = False
@@ -576,7 +576,7 @@ class AcceptanceHarness:
             client_core.chmod(0o755)
         info = {
             "CFBundleDevelopmentRegion": "en",
-            "CFBundleExecutable": "ClashFX",
+            "CFBundleExecutable": "ClashWorkbench",
             "CFBundleIdentifier": CLIENT_BUNDLE_ID,
             "CFBundleInfoDictionaryVersion": "6.0",
             "CFBundleName": "ClashFX",
@@ -615,7 +615,7 @@ class AcceptanceHarness:
         self.report["build"]["embeddedHelperSHA256"] = embedded_sha256
 
     def _sign_and_verify_client(self, app):
-        executable = app / "Contents" / "MacOS" / "ClashFX"
+        executable = app / "Contents" / "MacOS" / "ClashWorkbench"
         require_command_success([
             "/usr/bin/codesign", "--force", "--sign", "-", "--identifier", CLIENT_BUNDLE_ID,
             "--timestamp=none", str(app),
@@ -1000,7 +1000,7 @@ printf '%s\\n' '{{"forbiddenDisplayMetadataRemoved":true,"unrelatedXattrRetained
                         })
                 except (OSError, ValueError, RuntimeError, plistlib.InvalidFileException) as error:
                     self.unexpected_install_leftovers.append({"path": str(path), "reason": str(error)})
-            for path in APPROVED_CORE_PATH.parent.glob(".clashfx-install.*"):
+            for path in APPROVED_CORE_PATH.parent.glob(".clashwb-install.*"):
                 self.unexpected_install_leftovers.append({
                     "path": str(path),
                     "reason": "production staging directory remained after installer exit; refusing unverified recursive removal",
@@ -1121,7 +1121,7 @@ printf '%s\\n' '{{"forbiddenDisplayMetadataRemoved":true,"unrelatedXattrRetained
                     if os.path.lexists(path)]
         if os.path.lexists(APPROVED_CORE_PATH.parent):
             existing.extend(APPROVED_CORE_PATH.parent.glob(TRUST_RECEIPT_PATH.name + ".tmp.*"))
-            existing.extend(APPROVED_CORE_PATH.parent.glob(".clashfx-install.*"))
+            existing.extend(APPROVED_CORE_PATH.parent.glob(".clashwb-install.*"))
         if existing:
             raise RuntimeError("refusing to replace paths that appeared after the clean-guest gate: " +
                                ", ".join(map(str, existing)))
@@ -2892,7 +2892,7 @@ def load_lifecycle_module():
 def main():
     parser = JsonArgumentParser(description=__doc__)
     parser.add_argument("--helper", required=True,
-                        help="Xcode-built com.clashfx.app.Helper production executable")
+                        help="Xcode-built io.github.raspberrysun.clashworkbench.Helper production executable")
     parser.add_argument("--core", required=True,
                         help="guest-built mihomo_core executable with the shipping overlay")
     parser.add_argument("--artifact-dir", required=True,

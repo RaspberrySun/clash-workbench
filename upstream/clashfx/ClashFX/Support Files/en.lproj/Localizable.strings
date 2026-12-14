@@ -47,16 +47,15 @@
 "Cancel" = "Cancel";
 
 /* No comment provided by engineer. */
-"ClashFX fail to create ~/.config/clashfx folder. Please check privileges or manually create folder and restart ClashFX." = "ClashFX fail to create ~/.config/clashfx folder. Please check privileges or manually create folder and restart ClashFX.";
+"Clash Workbench fail to create ~/.config/clashwb folder. Please check privileges or manually create folder and restart Clash Workbench." = "Clash Workbench fail to create ~/.config/clashwb folder. Please check privileges or manually create folder and restart Clash Workbench.";
 
 /* No comment provided by engineer. */
-"ClashFX needs to install/update a helper tool with administrator privileges, otherwise ClashFX won't be able to configure system proxy." = "ClashFX needs to install/update a helper tool with administrator privileges, otherwise ClashFX won't be able to configure system proxy.";
 
 /* No comment provided by engineer. */
-"ClashFX Start Error!" = "ClashFX Start Error!";
+"Clash Workbench Start Error!" = "Clash Workbench Start Error!";
 
 /* No comment provided by engineer. */
-"ClashFX use a daemon helper to setup your system proxy. Please enable ClashFX in the Login Items under the Allow in the Background section and relaunch the app" = "ClashFX use a daemon helper to setup your system proxy. Please enable ClashFX in the Login Items under the Allow in the Background section and relaunch the app";
+"Clash Workbench use a daemon helper to setup your system proxy. Please enable Clash Workbench in the Login Items under the Allow in the Background section and relaunch the app" = "Clash Workbench use a daemon helper to setup your system proxy. Please enable Clash Workbench in the Login Items under the Allow in the Background section and relaunch the app";
 
 /* No comment provided by engineer. */
 "Click OK to quit the app and apply change." = "Click OK to quit the app and apply change.";
@@ -143,7 +142,7 @@
 "iCloud not available" = "iCloud not available";
 
 /* No comment provided by engineer. */
-"If you can not find ClashFX in the settings, you can try reset daemon" = "If you can not find ClashFX in the settings, you can try reset daemon";
+"If you can not find Clash Workbench in the settings, you can try reset daemon" = "If you can not find Clash Workbench in the settings, you can try reset daemon";
 
 /* No comment provided by engineer. */
 "Install" = "Install";
@@ -161,7 +160,7 @@
 "Local Clients" = "Local Clients";
 
 /* No comment provided by engineer. */
-"Need to Restart the ClashFX to Take effect, Please start clashFX manually" = "Need to Restart the ClashFX to Take effect, Please start clashFX manually";
+"Need to Restart the Clash Workbench to Take effect, Please start Clash Workbench manually" = "Need to Restart the Clash Workbench to Take effect, Please start Clash Workbench manually";
 
 /* No comment provided by engineer. */
 "Never" = "Never";
@@ -188,7 +187,7 @@
 "Open System Login Item Setting" = "Open System Login Item Setting";
 
 /* No comment provided by engineer. */
-"Please enable the location service for ClashFX to detect your current WiFi network's SSID name and provide the auto-suspend services." = "Please enable the location service for ClashFX to detect your current WiFi network's SSID name and provide the auto-suspend services.";
+"Please enable the location service for Clash Workbench to detect your current WiFi network's SSID name and provide the auto-suspend services." = "Please enable the location service for Clash Workbench to detect your current WiFi network's SSID name and provide the auto-suspend services.";
 
 /* Diagnostic shown when mihomo_core returns a config with no usable port */
 "The proxy core is running, but reports no listening port (both mixed-port and port are 0). The active configuration is missing required port fields." = "The proxy core is running, but reports no listening port (both mixed-port and port are 0). The active configuration is missing required port fields.";
@@ -203,13 +202,13 @@
 "Proxy Mode" = "Proxy Mode";
 
 /* No comment provided by engineer. */
-"Proxy settings are changed by another process. ClashFX is no longer the default system proxy." = "Proxy settings are changed by another process. ClashFX is no longer the default system proxy.";
+"Proxy settings are changed by another process. Clash Workbench is no longer the default system proxy." = "Proxy settings are changed by another process. Clash Workbench is no longer the default system proxy.";
 
 /* No comment provided by engineer. */
 "Quit" = "Quit";
 
 /* No comment provided by engineer. */
-"Quit ClashFX?" = "Quit ClashFX?";
+"Quit Clash Workbench?" = "Quit Clash Workbench?";
 
 /* No comment provided by engineer. */
 "Recent Connections" = "Recent Connections";
@@ -295,7 +294,7 @@
 "The status icon is coverd or hide by other app." = "The status icon is coverd or hide by other app.";
 
 /* No comment provided by engineer. */
-"This version of ClashFX contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "This version of ClashFX contains a break change due to clash core 1.0 released. Check if your config is not working properly.";
+"This version of Clash Workbench contains a break change due to clash core 1.0 released. Check if your config is not working properly." = "This version of Clash Workbench contains a break change due to clash core 1.0 released. Check if your config is not working properly.";
 
 /* No comment provided by engineer. */
 "total: %d, success: %d" = "total: %d, success: %d";
@@ -365,7 +364,7 @@
 "Language" = "Language";
 
 /* No comment provided by engineer. */
-"Language change requires restart" = "Language change requires restart. Restart ClashFX now?";
+"Language change requires restart" = "Language change requires restart. Restart Clash Workbench now?";
 
 /* No comment provided by engineer. */
 "Restart Now" = "Restart Now";
@@ -455,7 +454,7 @@
 
 /* No comment provided by engineer. */
 "Dashboard" = "Dashboard";
-"Dashboard and core updates are managed by ClashFX" = "Dashboard and core updates are managed by ClashFX";
+"Dashboard and core updates are managed by Clash Workbench" = "Dashboard and core updates are managed by Clash Workbench";
 
 /* No comment provided by engineer. */
 "Connection Details" = "Connection Details";
@@ -501,10 +500,10 @@
 /* No comment provided by engineer. */
 "Show Net Speed" = "Show Net Speed";
 
-"Show Proxy Speed" = "Show ClashFX Proxy Speed";
-"Shows traffic that passes through ClashFX's local proxy or Enhanced Mode, not total system traffic." = "Shows traffic that passes through ClashFX's local proxy or Enhanced Mode, not total system traffic.";
+"Show Proxy Speed" = "Show Clash Workbench Proxy Speed";
+"Shows traffic that passes through Clash Workbench's local proxy or Enhanced Mode, not total system traffic." = "Shows traffic that passes through Clash Workbench's local proxy or Enhanced Mode, not total system traffic.";
 "Hide Dock Icon" = "Hide Dock Icon";
-"When enabled, ClashFX is available only from the menu bar." = "When enabled, ClashFX is available only from the menu bar.";
+"When enabled, Clash Workbench is available only from the menu bar." = "When enabled, Clash Workbench is available only from the menu bar.";
 
 /* No comment provided by engineer. */
 "Allow from LAN" = "Allow from LAN";
@@ -517,8 +516,8 @@
 
 /* App icon picker */
 "Built-in app icons" = "Built-in app icons";
-"FX Portal" = "FX Portal";
-"FX Frost" = "FX Frost";
+"Portal" = "Portal";
+"Frost" = "Frost";
 "Classic Face" = "Classic Face";
 "Classic Sitting" = "Classic Sitting";
 "Flat Blue" = "Flat Blue";
@@ -546,7 +545,7 @@
 "MTU 1500 matches the real internet path; 4064 is the macOS utun ceiling. Pinning Interface avoids the macOS sleep/wake auto-detect bug. Toggle Enhanced Mode off then on to apply." = "MTU 1500 matches the real internet path; 4064 is the macOS utun ceiling. Pinning Interface avoids the macOS sleep/wake auto-detect bug. Toggle Enhanced Mode off then on to apply.";
 "MTU 1500 matches the real internet path; 4064 is the macOS utun ceiling. Pinning Interface avoids the macOS sleep/wake auto-detect bug. Use Custom Config keeps your config file as-is; Enhanced Mode still verifies TUN and applies macOS DNS override. Toggle Enhanced Mode off then on to apply." = "MTU 1500 matches the real internet path; 4064 is the macOS utun ceiling. Pinning Interface avoids the macOS sleep/wake auto-detect bug. Use Custom Config keeps your config file as-is; Enhanced Mode still verifies TUN and applies macOS DNS override. Toggle Enhanced Mode off then on to apply.";
 "Use Custom Config as-is" = "Use Custom Config as-is";
-"Requires your config to define tun, DNS hijack/fake-ip DNS, external-controller, and LAN binding correctly. ClashFX will still apply and restore macOS DNS while Enhanced Mode is on." = "Requires your config to define tun, DNS hijack/fake-ip DNS, external-controller, and LAN binding correctly. ClashFX will still apply and restore macOS DNS while Enhanced Mode is on.";
+"Requires your config to define tun, DNS hijack/fake-ip DNS, external-controller, and LAN binding correctly. Clash Workbench will still apply and restore macOS DNS while Enhanced Mode is on." = "Requires your config to define tun, DNS hijack/fake-ip DNS, external-controller, and LAN binding correctly. Clash Workbench will still apply and restore macOS DNS while Enhanced Mode is on.";
 "Apply" = "Apply";
 "TUN MTU (%d–%d):" = "TUN MTU (%d–%d):";
 "Interface (empty = auto-detect):" = "Interface (empty = auto-detect):";
@@ -559,10 +558,10 @@
 "Lab" = "Lab";
 
 /* Lab channel - join/leave dialogs */
-"Join the ClashFX Lab?" = "Join the ClashFX Lab?";
+"Join the Clash Workbench Lab?" = "Join the Clash Workbench Lab?";
 "Lab builds receive bug fixes and experimental features sooner, but update more often and are less stable than Stable. You can switch back any time. Please report any issues on GitHub." = "Lab builds receive bug fixes and experimental features sooner, but update more often and are less stable than Stable. You can switch back any time. Please report any issues on GitHub.";
 "Join Lab" = "Join Lab";
-"Leave the ClashFX Lab?" = "Leave the ClashFX Lab?";
+"Leave the Clash Workbench Lab?" = "Leave the Clash Workbench Lab?";
 "You will keep running your current Lab version until the next Stable release catches up. To downgrade immediately, use \"Roll back to Stable\" below." = "You will keep running your current Lab version until the next Stable release catches up. To downgrade immediately, use \"Roll back to Stable\" below.";
 "Leave Lab" = "Leave Lab";
 
@@ -580,9 +579,8 @@
 /* Lab channel - rollback dialog */
 "Roll back to the latest Stable release" = "Roll back to the latest Stable release";
 "This opens the Stable download page in your browser. To complete the rollback:" = "This opens the Stable download page in your browser. To complete the rollback:";
-"Download ClashFX.dmg, then mount it." = "Download ClashFX.dmg, then mount it.";
-"Drag ClashFX into Applications and choose \"Replace\"." = "Drag ClashFX into Applications and choose \"Replace\".";
-"Reopen ClashFX." = "Reopen ClashFX.";
+"Drag Clash Workbench into Applications and choose \"Replace\"." = "Drag Clash Workbench into Applications and choose \"Replace\".";
+"Reopen Clash Workbench." = "Reopen Clash Workbench.";
 "Your settings and configuration are preserved." = "Your settings and configuration are preserved.";
 "Stable will not auto-upgrade back to Lab." = "Stable will not auto-upgrade back to Lab.";
 "If Enhanced Mode is on, please disable it before downgrading." = "If Enhanced Mode is on, please disable it before downgrading.";
@@ -603,7 +601,7 @@
 "Claude Proxy Lock…" = "Claude Proxy Lock…";
 "Claude Proxy Lock" = "Claude Proxy Lock";
 "Pin Claude traffic to one proxy and block fallback" = "Pin Claude traffic to one proxy and block fallback";
-"Choose one concrete proxy node. ClashFX will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or ClashFX fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection." = "Choose one concrete proxy node. ClashFX will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or ClashFX fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection.";
+"Choose one concrete proxy node. Clash Workbench will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or Clash Workbench fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection." = "Choose one concrete proxy node. Clash Workbench will force Claude Desktop, Claude Code, and Anthropic web domains through it in Enhanced Mode. If that node or Clash Workbench fails, protected traffic is blocked instead of falling back. While enabled, Rule mode, Enhanced Mode, and System Proxy cannot be turned off. Browser extensions, manually configured app proxies, and software that ignores macOS networking settings remain outside this protection.";
 "Apply Lock" = "Apply Lock";
 "Enable Lock" = "Enable Lock";
 "Disable Lock" = "Disable Lock";
@@ -619,7 +617,7 @@
 "Global Shortcut" = "Shortcuts";
 "Shortcut Scope" = "Shortcut Scope";
 "Enable Global Shortcuts" = "Enable Global Shortcuts";
-"Shortcuts work while the ClashFX menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global." = "Shortcuts work while the ClashFX menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global.";
+"Shortcuts work while the Clash Workbench menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global." = "Shortcuts work while the Clash Workbench menu is open. Enable global shortcuts to use them in other apps. Open Menu is always global.";
 "Debug" = "Debug";
 "Application Settings" = "Application Settings";
 "Network Automation" = "Network Automation";
@@ -630,7 +628,7 @@
 "Copy shortcuts were changed to avoid intercepting Command-C. You can customize them in Settings > Global Shortcut." = "Copy shortcuts were changed to avoid intercepting Command-C. You can customize them in Settings > Global Shortcut.";
 "Unsafe Command-key shortcuts were removed to restore standard macOS shortcuts. You can assign custom combinations in Settings > Global Shortcut." = "Unsafe Command-key shortcuts were removed to restore standard macOS shortcuts. You can assign custom combinations in Settings > Global Shortcut.";
 "Default proxy-mode shortcuts were removed to prevent accidental background mode changes. You can assign custom combinations in Settings > Global Shortcut." = "Default proxy-mode shortcuts were removed to prevent accidental background mode changes. You can assign custom combinations in Settings > Global Shortcut.";
-"Could not switch to %@. ClashFX kept the core's current proxy mode." = "Could not switch to %@. ClashFX kept the core's current proxy mode.";
+"Could not switch to %@. Clash Workbench kept the core's current proxy mode." = "Could not switch to %@. Clash Workbench kept the core's current proxy mode.";
 "Failed to Start Enhanced Mode" = "Failed to Start Enhanced Mode";
 "Failed to Stop Enhanced Mode" = "Failed to Stop Enhanced Mode";
 "TUN Route Exclude contains invalid entries:\n%@\n\nSeparate entries with commas or new lines, or reset the list." = "TUN Route Exclude contains invalid entries:\n%@\n\nSeparate entries with commas or new lines, or reset the list.";
@@ -898,8 +896,7 @@
 "benchmark_probe_failure_zero_delay" = "The core did not produce a positive delay.";
 
 /* Runtime ownership and bounded System Proxy recovery */
-"ClashFX is already running. This copy will close to protect the active proxy." = "ClashFX is already running. This copy will close to protect the active proxy.";
-"ClashFX could not obtain exclusive runtime control." = "ClashFX could not obtain exclusive runtime control.";
+"Clash Workbench could not obtain exclusive runtime control." = "Clash Workbench could not obtain exclusive runtime control.";
 "System Proxy recovery paused after repeated conflicts. Click to retry." = "System Proxy recovery paused after repeated conflicts. Click to retry.";
 
 /* Proxy menu selection display */
@@ -919,8 +916,13 @@
 "Proxy nodes are not responding. Check the network, or switch node or configuration." = "Proxy nodes are not responding. Check the network, or switch node or configuration.";
 
 "Proxy nodes are failing and the cause could not be determined. The DNS cache was cleared and the configuration reloaded, but the problem remains. Update the subscription or switch configuration." = "Proxy nodes are failing and the cause could not be determined. The DNS cache was cleared and the configuration reloaded, but the problem remains. Update the subscription or switch configuration.";
-"ClashFX could not finish restoring network settings." = "ClashFX could not finish restoring network settings.";
-"You can retry, or quit anyway. If you quit anyway, ClashFX will continue restoring on the next launch." = "You can retry, or quit anyway. If you quit anyway, ClashFX will continue restoring on the next launch.";
+"Clash Workbench could not finish restoring network settings." = "Clash Workbench could not finish restoring network settings.";
+"You can retry, or quit anyway. If you quit anyway, Clash Workbench will continue restoring on the next launch." = "You can retry, or quit anyway. If you quit anyway, Clash Workbench will continue restoring on the next launch.";
 "Retry" = "Retry";
 "Quit Anyway" = "Quit Anyway";
-"Keep ClashFX Open" = "Keep ClashFX Open";
+"Keep Clash Workbench Open" = "Keep Clash Workbench Open";
+
+"Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN." = "Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN.";
+"Another proxy client is already running. Quit it before starting Clash Workbench." = "Another proxy client is already running. Quit it before starting Clash Workbench.";
+"Could not prepare the Workbench configuration directory." = "Could not prepare the Workbench configuration directory.";
+"Download and unzip the Workbench package for your Mac." = "Download and unzip the Workbench package for your Mac.";

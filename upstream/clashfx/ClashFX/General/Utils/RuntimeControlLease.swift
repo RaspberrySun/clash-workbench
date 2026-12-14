@@ -20,7 +20,7 @@ final class RuntimeControlLease {
         self.lockURL = lockURL
     }
 
-    /// The common per-user location used by all builds of ClashFX.
+    /// The common per-user location used by all builds of Clash Workbench.
     /// This only constructs a URL; it does not create or inspect anything.
     static func productionLockURL() -> URL? {
         guard let applicationSupport = FileManager.default.urls(
@@ -31,7 +31,7 @@ final class RuntimeControlLease {
         }
 
         return applicationSupport
-            .appendingPathComponent("ClashFX", isDirectory: true)
+            .appendingPathComponent("Clash Workbench", isDirectory: true)
             .appendingPathComponent("runtime-control.lock", isDirectory: false)
     }
 

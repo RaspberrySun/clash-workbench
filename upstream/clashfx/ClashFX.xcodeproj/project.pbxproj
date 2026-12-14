@@ -252,7 +252,7 @@
 		F92D0B2A236C759100575E15 /* NSTextField+Vibrancy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92D0B29236C759100575E15 /* NSTextField+Vibrancy.swift */; };
 		F92D0B2C236C7C3600575E15 /* MenuItemBaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92D0B2B236C7C3600575E15 /* MenuItemBaseView.swift */; };
 		F92D0B2E236D35C000575E15 /* ProxyItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92D0B2D236D35C000575E15 /* ProxyItemView.swift */; };
-		F935B2F02307C52E009E4D33 /* com.clashfx.app.Helper in Copy Files */ = {isa = PBXBuildFile; fileRef = F9A7C0692306E874007163C7 /* com.clashfx.app.Helper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		F935B2F02307C52E009E4D33 /* io.github.raspberrysun.clashworkbench.Helper in Copy Files */ = {isa = PBXBuildFile; fileRef = F9A7C0692306E874007163C7 /* io.github.raspberrysun.clashworkbench.Helper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		F935B2F42307CD32009E4D33 /* ProxyConfigHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = F935B2F32307CD32009E4D33 /* ProxyConfigHelper.m */; };
 		F935B2FA23083EE6009E4D33 /* ProxySettingTool.m in Sources */ = {isa = PBXBuildFile; fileRef = F935B2F923083EE6009E4D33 /* ProxySettingTool.m */; };
 		F935B2FC23085515009E4D33 /* SystemProxyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F935B2FB23085515009E4D33 /* SystemProxyManager.swift */; };
@@ -300,7 +300,7 @@
 			dstPath = Contents/Library/LaunchServices;
 			dstSubfolderSpec = 1;
 			files = (
-				F935B2F02307C52E009E4D33 /* com.clashfx.app.Helper in Copy Files */,
+				F935B2F02307C52E009E4D33 /* io.github.raspberrysun.clashworkbench.Helper in Copy Files */,
 			);
 			name = "Copy Files";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -438,7 +438,7 @@
 		49862F9F218418C600A1D5EC /* ClashRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClashRule.swift; sourceTree = "<group>"; };
 		49870ADA2AA75DC7002B106B /* TerminalCleanUpAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalCleanUpAction.swift; sourceTree = "<group>"; };
 		49870ADC2AA76602002B106B /* UpdateConfigAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateConfigAction.swift; sourceTree = "<group>"; };
-		498960722340F21C00AFB7EC /* com.clashfx.app.Helper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = com.clashfx.app.Helper.entitlements; sourceTree = "<group>"; };
+		498960722340F21C00AFB7EC /* io.github.raspberrysun.clashworkbench.Helper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = io.github.raspberrysun.clashworkbench.Helper.entitlements; sourceTree = "<group>"; };
 		4989F98D20D0AE990001E564 /* sampleConfig.yaml */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.yaml; path = sampleConfig.yaml; sourceTree = "<group>"; };
 		498BC2522929CC2A00CA8084 /* SettingTabViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingTabViewController.swift; sourceTree = "<group>"; };
 		498BC2542929CCAE00CA8084 /* GeneralSettingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingViewController.swift; sourceTree = "<group>"; };
@@ -479,7 +479,7 @@
 		49CCDA2F2A54FC3300FF1E13 /* ConnectionLeftPannelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionLeftPannelView.swift; sourceTree = "<group>"; };
 		49CCDA312A5506D100FF1E13 /* ConnectionTopListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionTopListView.swift; sourceTree = "<group>"; };
 		49CCDA352A55126A00FF1E13 /* ConnectionDetailInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionDetailInfoView.swift; sourceTree = "<group>"; };
-		49CF3B1D20CD7463001EBF94 /* ClashFX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClashFX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		49CF3B1D20CD7463001EBF94 /* ClashWorkbench.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClashWorkbench.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		49CF3B2020CD7463001EBF94 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		49CF3B2720CD7465001EBF94 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		49CF3B2920CD7465001EBF94 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -549,7 +549,7 @@
 		F976275B23634DF8000EDEFE /* LoginServiceKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginServiceKit.swift; sourceTree = "<group>"; };
 		F977FAAB2366790500C17F1F /* AutoUpgradeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoUpgradeManager.swift; sourceTree = "<group>"; };
 		F977FAAD23669D6400C17F1F /* ConnectionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionManager.swift; sourceTree = "<group>"; };
-		F9A7C0692306E874007163C7 /* com.clashfx.app.Helper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = com.clashfx.app.Helper; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A7C0692306E874007163C7 /* io.github.raspberrysun.clashworkbench.Helper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = io.github.raspberrysun.clashworkbench.Helper; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9A7C06B2306E874007163C7 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		F9C180A1243C6590005EE8C4 /* goClash.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = goClash.a; path = ClashFX/goClash/goClash.a; sourceTree = SOURCE_ROOT; };
 		F9C180A2243C6590005EE8C4 /* goClash.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = goClash.h; path = ClashFX/goClash/goClash.h; sourceTree = SOURCE_ROOT; };
@@ -971,9 +971,9 @@
 		49CF3B1E20CD7463001EBF94 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				49CF3B1D20CD7463001EBF94 /* ClashFX.app */,
+				49CF3B1D20CD7463001EBF94 /* ClashWorkbench.app */,
 				C30100000000000000000002 /* ClashFXTests.xctest */,
-				F9A7C0692306E874007163C7 /* com.clashfx.app.Helper */,
+				F9A7C0692306E874007163C7 /* io.github.raspberrysun.clashworkbench.Helper */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1066,7 +1066,7 @@
 				D40200000000000000000006 /* HelperTaskRunner.h */,
 				491E61FC258A424500313AEF /* CommonUtils.h */,
 				491E61FD258A424500313AEF /* CommonUtils.m */,
-				498960722340F21C00AFB7EC /* com.clashfx.app.Helper.entitlements */,
+				498960722340F21C00AFB7EC /* io.github.raspberrysun.clashworkbench.Helper.entitlements */,
 				F9A7C06B2306E874007163C7 /* main.m */,
 				F935B2F12307C802009E4D33 /* Helper-Launchd.plist */,
 				F935B2EA2307B6BA009E4D33 /* Helper-Info.plist */,
@@ -1126,12 +1126,12 @@
 				C10F20A00000000000000005 /* WorkbenchUI */,
 			);
 			productName = ClashFX;
-			productReference = 49CF3B1D20CD7463001EBF94 /* ClashFX.app */;
+			productReference = 49CF3B1D20CD7463001EBF94 /* ClashWorkbench.app */;
 			productType = "com.apple.product-type.application";
 		};
-		F9A7C0682306E874007163C7 /* com.clashfx.app.Helper */ = {
+		F9A7C0682306E874007163C7 /* io.github.raspberrysun.clashworkbench.Helper */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F9A7C06D2306E874007163C7 /* Build configuration list for PBXNativeTarget "com.clashfx.app.Helper" */;
+			buildConfigurationList = F9A7C06D2306E874007163C7 /* Build configuration list for PBXNativeTarget "io.github.raspberrysun.clashworkbench.Helper" */;
 			buildPhases = (
 				F9A7C0652306E874007163C7 /* Sources */,
 				F9A7C0662306E874007163C7 /* Frameworks */,
@@ -1141,9 +1141,9 @@
 			);
 			dependencies = (
 			);
-			name = com.clashfx.app.Helper;
+			name = io.github.raspberrysun.clashworkbench.Helper;
 			productName = ProxyConfigHelper;
-			productReference = F9A7C0692306E874007163C7 /* com.clashfx.app.Helper */;
+			productReference = F9A7C0692306E874007163C7 /* io.github.raspberrysun.clashworkbench.Helper */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
@@ -1197,7 +1197,7 @@
 			targets = (
 				49CF3B1C20CD7463001EBF94 /* ClashFX */,
 				C30100000000000000000006 /* ClashFXTests */,
-				F9A7C0682306E874007163C7 /* com.clashfx.app.Helper */,
+				F9A7C0682306E874007163C7 /* io.github.raspberrysun.clashworkbench.Helper */,
 			);
 		};
 /* End PBXProject section */
@@ -1613,7 +1613,7 @@
 /* Begin PBXTargetDependency section */
 		F935B2EC2307B7CD009E4D33 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = F9A7C0682306E874007163C7 /* com.clashfx.app.Helper */;
+			target = F9A7C0682306E874007163C7 /* io.github.raspberrysun.clashworkbench.Helper */;
 			targetProxy = F935B2EB2307B7CD009E4D33 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -1785,8 +1785,9 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COMPRESS_PNG_FILES = YES;
-				CURRENT_PROJECT_VERSION = 1.1.2.2;
-				DEVELOPMENT_TEAM = WP562Z93Y4;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = "";
+				WORKBENCH_TEAM_ID = "UNSIGNED-WORKBENCH";
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1808,9 +1809,10 @@
 					"$(PROJECT_DIR)/ClashFX/goClash",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.1.2.2;
-				PRODUCT_BUNDLE_IDENTIFIER = com.clashfx.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 0.1.4;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.raspberrysun.clashworkbench;
+				PRODUCT_MODULE_NAME = ClashWorkbench;
+				PRODUCT_NAME = ClashWorkbench;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRIP_INSTALLED_PRODUCT = NO;
 				STRIP_PNG_TEXT = YES;
@@ -1833,9 +1835,10 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				COMPRESS_PNG_FILES = YES;
 				COPY_PHASE_STRIP = YES;
-				CURRENT_PROJECT_VERSION = 1.1.2.2;
+				CURRENT_PROJECT_VERSION = 4;
 				DEPLOYMENT_POSTPROCESSING = YES;
-				DEVELOPMENT_TEAM = WP562Z93Y4;
+				DEVELOPMENT_TEAM = "";
+				WORKBENCH_TEAM_ID = "UNSIGNED-WORKBENCH";
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1857,10 +1860,11 @@
 					"$(PROJECT_DIR)/ClashFX/goClash",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.1.2.2;
+				MARKETING_VERSION = 0.1.4;
 				OTHER_CODE_SIGN_FLAGS = "--timestamp";
-				PRODUCT_BUNDLE_IDENTIFIER = com.clashfx.app;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.raspberrysun.clashworkbench;
+				PRODUCT_MODULE_NAME = ClashWorkbench;
+				PRODUCT_NAME = ClashWorkbench;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRIP_INSTALLED_PRODUCT = YES;
 				STRIP_PNG_TEXT = YES;
@@ -1877,7 +1881,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited) $(BUILT_PRODUCTS_DIR)/SwiftyJSON $(BUILT_PRODUCTS_DIR)/Yams";
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
-				PRODUCT_BUNDLE_IDENTIFIER = com.clashfx.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.raspberrysun.clashworkbench.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				OTHER_LDFLAGS = "$(inherited) -lSwiftyJSON -lYams";
 				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -fmodule-map-file=$(BUILT_PRODUCTS_DIR)/SwiftyJSON/SwiftyJSON.modulemap -Xcc -fmodule-map-file=$(BUILT_PRODUCTS_DIR)/Yams/Yams.modulemap";
@@ -1909,7 +1913,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(inherited) $(BUILT_PRODUCTS_DIR)/SwiftyJSON $(BUILT_PRODUCTS_DIR)/Yams";
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
-				PRODUCT_BUNDLE_IDENTIFIER = com.clashfx.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.raspberrysun.clashworkbench.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				OTHER_LDFLAGS = "$(inherited) -lSwiftyJSON -lYams";
 				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -fmodule-map-file=$(BUILT_PRODUCTS_DIR)/SwiftyJSON/SwiftyJSON.modulemap -Xcc -fmodule-map-file=$(BUILT_PRODUCTS_DIR)/Yams/Yams.modulemap";
@@ -1937,11 +1941,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ARCHS = "$(ARCHS_STANDARD)";
-				CODE_SIGN_ENTITLEMENTS = ProxyConfigHelper/com.clashfx.app.Helper.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ProxyConfigHelper/io.github.raspberrysun.clashworkbench.Helper.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = WP562Z93Y4;
+				DEVELOPMENT_TEAM = "";
+				WORKBENCH_TEAM_ID = "UNSIGNED-WORKBENCH";
 				ENABLE_HARDENED_RUNTIME = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
 				INFOPLIST_FILE = "$(SRCROOT)/ProxyConfigHelper/Helper-Info.plist";
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
 				MARKETING_VERSION = 1.6;
@@ -1950,14 +1956,10 @@
 				OTHER_LDFLAGS = (
 					"-sectcreate",
 					__TEXT,
-					__info_plist,
-					"\"$(SRCROOT)/ProxyConfigHelper/Helper-Info.plist\"",
-					"-sectcreate",
-					__TEXT,
 					__launchd_plist,
 					"\"$(SRCROOT)/ProxyConfigHelper/Helper-Launchd.plist\"",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.clashfx.app.Helper;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.raspberrysun.clashworkbench.Helper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
@@ -1968,13 +1970,15 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ARCHS = "$(ARCHS_STANDARD)";
-				CODE_SIGN_ENTITLEMENTS = ProxyConfigHelper/com.clashfx.app.Helper.entitlements;
+				CODE_SIGN_ENTITLEMENTS = ProxyConfigHelper/io.github.raspberrysun.clashworkbench.Helper.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = "";
+				WORKBENCH_TEAM_ID = "UNSIGNED-WORKBENCH";
 				ENABLE_HARDENED_RUNTIME = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
 				INFOPLIST_FILE = "$(SRCROOT)/ProxyConfigHelper/Helper-Info.plist";
 				MACOSX_DEPLOYMENT_TARGET = 10.15;
 				MARKETING_VERSION = 1.6;
@@ -1982,14 +1986,10 @@
 				OTHER_LDFLAGS = (
 					"-sectcreate",
 					__TEXT,
-					__info_plist,
-					"\"$(SRCROOT)/ProxyConfigHelper/Helper-Info.plist\"",
-					"-sectcreate",
-					__TEXT,
 					__launchd_plist,
 					"\"$(SRCROOT)/ProxyConfigHelper/Helper-Launchd.plist\"",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.clashfx.app.Helper;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.raspberrysun.clashworkbench.Helper;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
@@ -2026,7 +2026,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		F9A7C06D2306E874007163C7 /* Build configuration list for PBXNativeTarget "com.clashfx.app.Helper" */ = {
+		F9A7C06D2306E874007163C7 /* Build configuration list for PBXNativeTarget "io.github.raspberrysun.clashworkbench.Helper" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				F9A7C06E2306E874007163C7 /* Debug */,

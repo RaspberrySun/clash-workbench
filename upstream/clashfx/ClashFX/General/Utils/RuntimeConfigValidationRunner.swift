@@ -111,7 +111,7 @@ private final class ValidationSession {
         }
 
         let stage = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ClashFX-Config-Check-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("Clash Workbench-Config-Check-\(UUID().uuidString)", isDirectory: true)
         do {
             try FileManager.default.createDirectory(
                 at: stage,

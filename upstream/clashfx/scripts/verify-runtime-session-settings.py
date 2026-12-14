@@ -95,7 +95,7 @@ def main() -> None:
                         "-o", str(executable)], stdout=log, stderr=subprocess.STDOUT, check=True)
     for ipv6 in (True, False):
         home = stage / str(ipv6).lower()
-        config_dir = home / ".config/clashfx"
+        config_dir = home / ".config/clashwb"
         config_dir.mkdir(parents=True)
         proxy, api = free_port(), free_port()
         while api == proxy:

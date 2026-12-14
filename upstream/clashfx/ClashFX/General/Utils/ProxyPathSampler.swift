@@ -13,7 +13,7 @@ final class ProxyPathSampler {
     static let leafLimit = 3
 
     private let session: URLSession
-    private let queue = DispatchQueue(label: "com.clashfx.proxy-path-sampler", qos: .utility)
+    private let queue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.proxy-path-sampler", qos: .utility)
 
     init() {
         let configuration = URLSessionConfiguration.ephemeral

@@ -788,7 +788,7 @@ final class AdaptiveAsyncTaskRunner {
 
     init(tasks: [Task],
          policy: SelectorBenchmarkConcurrencyPolicy,
-         stateQueue: DispatchQueue = DispatchQueue(label: "com.clashfx.adaptiveProxyDelayTaskRunner"),
+         stateQueue: DispatchQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.adaptiveProxyDelayTaskRunner"),
          limitChanged: ((Int, Int) -> Void)? = nil) {
         self.tasks = tasks
         self.policy = policy
@@ -831,7 +831,7 @@ final class AdaptiveAsyncTaskRunner {
 }
 
 private final class SelectorBenchmarkProgressReporter {
-    private let queue = DispatchQueue(label: "com.clashfx.selectorBenchmarkProgress")
+    private let queue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.selectorBenchmarkProgress")
     private let callback: ((BenchmarkProgressSnapshot) -> Void)?
     private var progress: BenchmarkProgressSnapshot
 
@@ -887,7 +887,7 @@ enum SelectorBenchmarkExecutor {
         plan: SelectorBenchmarkPlan,
         reusing measurements: [SelectorBenchmarkMeasurementKey: Int] = [:],
         isCancelled: @escaping () -> Bool,
-        schedulingQueue: DispatchQueue = DispatchQueue(label: "com.clashfx.selectorBenchmarkExecutor"),
+        schedulingQueue: DispatchQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.selectorBenchmarkExecutor"),
         request: @escaping (SelectorBenchmarkPlan.Target, @escaping (Int) -> Void) -> Void,
         result: @escaping (SelectorBenchmarkPlan.Target, Int) -> Void,
         limitChanged: ((Int, Int) -> Void)? = nil,
@@ -907,7 +907,7 @@ enum SelectorBenchmarkExecutor {
         executionPolicy: SelectorBenchmarkConcurrencyPolicy? = nil,
         progress progressCallback: ((BenchmarkProgressSnapshot) -> Void)? = nil,
         isCancelled: @escaping () -> Bool,
-        schedulingQueue: DispatchQueue = DispatchQueue(label: "com.clashfx.selectorBenchmarkExecutor"),
+        schedulingQueue: DispatchQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.selectorBenchmarkExecutor"),
         request: @escaping (SelectorBenchmarkPlan.Target, @escaping (ProxyDelayOutcome) -> Void) -> Void,
         result: @escaping (SelectorBenchmarkPlan.Target, ProxyDelayOutcome) -> Void,
         limitChanged: ((Int, Int) -> Void)? = nil,

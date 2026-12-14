@@ -182,7 +182,7 @@
 "h1H-7k-9HS.title" = "Установить интервал обновления";
 
 /* Class = "NSTabViewController"; title = "Settings"; ObjectID = "LAj-p8-9gd"; */
-"LAj-p8-9gd.title" = "Настройки ClashFX";
+"LAj-p8-9gd.title" = "Настройки Clash Workbench";
 
 /* Class = "NSTabViewItem"; label = "General"; ObjectID = "Ltt-Vq-Hh1"; */
 "Ltt-Vq-Hh1.label" = "Общие";
@@ -316,8 +316,8 @@
 /* Class = "NSButtonCell"; title = "Enable IPv6"; ObjectID = "KRm-2U-T4s"; */
 "KRm-2U-T4s.title" = "Включить IPv6";
 
-/* Class = "NSMenuItem"; title = "Quit ClashFX"; ObjectID = "TsN-g8-OjG"; */
-"TsN-g8-OjG.title" = "Выйти из ClashFX";
+/* Class = "NSMenuItem"; title = "Quit Clash Workbench"; ObjectID = "TsN-g8-OjG"; */
+"TsN-g8-OjG.title" = "Выйти из Clash Workbench";
 
 /* Class = "NSTextFieldCell"; title = "Crash Log Folder"; ObjectID = "LFb-xY-CNV"; */
 "LFb-xY-CNV.title" = "Папка логов падений";

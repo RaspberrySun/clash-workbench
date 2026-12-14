@@ -67,7 +67,12 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Publish this migration build only from its verified main commit. Other releases require a tag.
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+       github.event.before == '1a9d5d263125539829ac594dd0c2644d5d2844ad' &&
+       github.event.head_commit.message == 'Release standalone Clash Workbench v0.1.4-preview')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -89,15 +94,16 @@ jobs:
           test -s "$arm"
           test -s "$intel"
           sha256sum "$arm" "$intel" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
           cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
           ## macOS 13 或更新版本 / macOS 13 or later
 
           - Apple 芯片 / Apple silicon (M-series): `Clash-Workbench-macOS-arm64.zip`
           - Intel 芯片 / Intel: `Clash-Workbench-macOS-x86_64.zip`
 
-          解压后将 **Clash Workbench.app** 移到「应用程序」。使用前请退出官方 ClashFX。首次启动会把现有配置复制到 `~/.config/clashwb`。
+          解压后将 **Clash Workbench.app** 移到「应用程序」。使用前请退出旧版及其他代理客户端。现有 `~/.config/clashwb` 目录不会被覆盖，首次使用系统代理或 TUN 时可能需要重新授权 Workbench 辅助程序。
 
-          Unzip the archive and move **Clash Workbench.app** to Applications. Quit the official ClashFX app before launching Workbench. The first launch copies existing configuration to `~/.config/clashwb`.
+          Unzip the archive and move **Clash Workbench.app** to Applications. Quit previous versions and other proxy clients first. Existing `~/.config/clashwb` directories are preserved. You may be asked to authorize the new Workbench helper.
 
           应用会主动检查 GitHub 更新。也可以从概览页或菜单栏的帮助菜单手动检查。
 
@@ -107,6 +113,17 @@ jobs:
 
           This preview is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. TUN and system proxy authorization need to be verified on the target Mac.
           EOF
-          gh release create "$GITHUB_REF_NAME" "$arm" "$intel" SHA256SUMS.txt \
-            --verify-tag --prerelease --title "Clash Workbench $GITHUB_REF_NAME" \
+          version="$GITHUB_REF_NAME"
+          tag_options=(--verify-tag)
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            version=v0.1.4-preview
+            tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$version" --jq '.[].ref')
+            if grep -Fxq "refs/tags/$version" <<< "$tags"; then
+              echo "Refusing to reuse an existing tag." >&2
+              exit 1
+            fi
+            tag_options=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$version" "$arm" "$intel" SHA256SUMS.txt \
+            "${tag_options[@]}" --prerelease --title "Clash Workbench $version" \
             --notes-file "$RUNNER_TEMP/release-notes.md"

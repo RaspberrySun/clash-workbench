@@ -6,10 +6,10 @@
 #define ProxyConfigHelperTrustPolicy_h
 
 static NSString * const ClashFXHelperApprovedCorePath =
-    @"/Library/PrivilegedHelperTools/com.clashfx.app.Helper.mihomo_core";
+    @"/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.mihomo_core";
 static NSString * const ClashFXHelperTrustReceiptPath =
-    @"/Library/PrivilegedHelperTools/com.clashfx.app.Helper.trust.plist";
-static NSString * const ClashFXHelperClientBundleIdentifier = @"com.clashfx.app";
+    @"/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.trust.plist";
+static NSString * const ClashFXHelperClientBundleIdentifier = @"io.github.raspberrysun.clashworkbench";
 static NSInteger const ClashFXHelperTrustReceiptSchemaVersion = 1;
 
 static inline BOOL ClashFXTrustPolicyIsLowercaseHexDigest(NSString *value, NSUInteger length) {

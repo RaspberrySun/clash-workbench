@@ -197,7 +197,7 @@ enum Settings {
         return MenuBarSpeedAlignment.persisted(rawValue: menuBarSpeedAlignmentRawValue)
     }
 
-    static let menuBarSpeedAlignmentDidChange = Notification.Name("ClashFX.menuBarSpeedAlignmentDidChange")
+    static let menuBarSpeedAlignmentDidChange = Notification.Name("ClashWorkbench.menuBarSpeedAlignmentDidChange")
 
     static func setMenuBarSpeedAlignment(_ alignment: MenuBarSpeedAlignment) {
         guard alignment != menuBarSpeedAlignment else { return }
@@ -212,7 +212,7 @@ enum Settings {
         }
     }
 
-    static let proxyMenuSelectionDisplayDidChange = Notification.Name("ClashFX.proxyMenuSelectionDisplayDidChange")
+    static let proxyMenuSelectionDisplayDidChange = Notification.Name("ClashWorkbench.proxyMenuSelectionDisplayDidChange")
 
     @UserDefault("proxyPort", defaultValue: 0)
     static var proxyPort: Int
@@ -358,7 +358,7 @@ enum Settings {
     static var isLabChannel: Bool
 
     /// Posted on isLabChannel change. Observed by menu bar badge, settings pane, and about window.
-    static let labChannelDidChangeNotification = Notification.Name("ClashFX.labChannelDidChange")
+    static let labChannelDidChangeNotification = Notification.Name("ClashWorkbench.labChannelDidChange")
 
     static func setLabChannel(_ enabled: Bool) {
         let old = isLabChannel

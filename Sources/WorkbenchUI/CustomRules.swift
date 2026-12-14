@@ -167,7 +167,7 @@ struct CustomRulesPage: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("ClashFX 自定义分流").font(.title2.bold())
+                    Text("自定义分流规则").font(.title2.bold())
                     Text(runtime.map { "当前运行 · " + $0.modeLabel } ?? "暂时无法核对运行中的规则")
                         .foregroundStyle(.secondary)
                 }

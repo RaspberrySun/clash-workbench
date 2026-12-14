@@ -299,7 +299,7 @@ public struct BenchmarkProbeDiagnostic: Equatable {
         guard (statusCode == 503 && outcome == .failed) || (statusCode == 504 && outcome == .timedOut),
               let data,
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let details = root["clashfx_probe_error"] as? [String: Any],
+              let details = root["clashwb_probe_error"] as? [String: Any],
               let code = details["code"] as? String else {
             return nil
         }

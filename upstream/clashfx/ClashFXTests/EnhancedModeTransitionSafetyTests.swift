@@ -2,8 +2,8 @@ import XCTest
 
 final class EnhancedModeTransitionSafetyTests: XCTestCase {
     func testProtectedAndLegacyCoreExecutablesBothPassOwnershipPathCheck() {
-        let bundle = "/Applications/ClashFX.app/Contents/Resources/mihomo_core"
-        let approved = "/Library/PrivilegedHelperTools/com.clashfx.app.Helper.mihomo_core"
+        let bundle = "/Applications/Clash Workbench.app/Contents/Resources/mihomo_core"
+        let approved = "/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper.mihomo_core"
         for actual in [bundle, approved] {
             XCTAssertTrue(EnhancedModeDNSReadinessPolicy.matchesExpectedCoreBinary(
                 actual, bundlePath: bundle, approvedPath: approved

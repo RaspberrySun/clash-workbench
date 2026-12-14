@@ -9,7 +9,7 @@
         <!--Settings-->
         <scene sceneID="7zJ-aQ-tNg">
             <objects>
-                <tabViewController title="Settings" storyboardIdentifier="SettingTabViewController" showSeguePresentationStyle="single" selectedTabViewItemIndex="0" id="LAj-p8-9gd" customClass="SettingTabViewController" customModule="ClashFX" customModuleProvider="target" sceneMemberID="viewController">
+                <tabViewController title="Settings" storyboardIdentifier="SettingTabViewController" showSeguePresentationStyle="single" selectedTabViewItemIndex="0" id="LAj-p8-9gd" customClass="SettingTabViewController" customModule="ClashWorkbench" customModuleProvider="target" sceneMemberID="viewController">
                     <tabViewItems>
                         <tabViewItem label="General" identifier="general" image="gearshape" catalog="system" id="Ltt-Vq-Hh1"/>
                         <tabViewItem image="keyboard" catalog="system" id="gnz-rO-Jv7"/>
@@ -37,7 +37,7 @@
         <!--General-->
         <scene sceneID="XxM-Ti-kkw">
             <objects>
-                <viewController title="General" storyboardIdentifier="GeneralSettingViewController" showSeguePresentationStyle="single" id="kma-mp-ncL" customClass="GeneralSettingViewController" customModule="ClashFX" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController title="General" storyboardIdentifier="GeneralSettingViewController" showSeguePresentationStyle="single" id="kma-mp-ncL" customClass="GeneralSettingViewController" customModule="ClashWorkbench" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" misplaced="YES" id="dpe-v8-fF7">
                         <rect key="frame" x="0.0" y="0.0" width="400" height="674"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -45,7 +45,7 @@
                             <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="30" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="VYa-DX-JOe">
                                 <rect key="frame" x="20" y="20" width="432" height="634"/>
                                 <subviews>
-                                    <box borderType="line" title="Application Settings" translatesAutoresizingMaskIntoConstraints="NO" id="Gnh-m8-PAz" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box borderType="line" title="Application Settings" translatesAutoresizingMaskIntoConstraints="NO" id="Gnh-m8-PAz" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="540" width="438" height="96"/>
                                         <view key="contentView" id="Lai-8r-q7z">
                                             <rect key="frame" x="4" y="5" width="430" height="88"/>
@@ -96,7 +96,7 @@
                                             </constraints>
                                         </view>
                                     </box>
-                                    <box title="Clash Settings (restart app to take effect)" translatesAutoresizingMaskIntoConstraints="NO" id="bcR-rG-52F" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box title="Clash Settings (restart app to take effect)" translatesAutoresizingMaskIntoConstraints="NO" id="bcR-rG-52F" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="374" width="438" height="160"/>
                                         <view key="contentView" id="baR-Ra-RV2">
                                             <rect key="frame" x="4" y="5" width="430" height="140"/>
@@ -262,7 +262,7 @@
                                             </constraints>
                                         </view>
                                     </box>
-                                    <box borderType="line" title="Network Automation" translatesAutoresizingMaskIntoConstraints="NO" id="F94-On-Zm0" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box borderType="line" title="Network Automation" translatesAutoresizingMaskIntoConstraints="NO" id="F94-On-Zm0" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="281" width="438" height="89"/>
                                         <view key="contentView" id="icq-Gs-lyb">
                                             <rect key="frame" x="4" y="5" width="430" height="81"/>
@@ -328,7 +328,7 @@
                                             </constraints>
                                         </view>
                                     </box>
-                                    <box borderType="line" title="Connectivity Test" translatesAutoresizingMaskIntoConstraints="NO" id="BeT-cl-vgr" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box borderType="line" title="Connectivity Test" translatesAutoresizingMaskIntoConstraints="NO" id="BeT-cl-vgr" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="209" width="438" height="180"/>
                                         <view key="contentView" id="kkS-1K-s09">
                                             <rect key="frame" x="4" y="5" width="430" height="172"/>
@@ -529,7 +529,7 @@
                                             </constraints>
                                         </view>
                                     </box>
-                                    <box borderType="line" title="Bypass Rules" translatesAutoresizingMaskIntoConstraints="NO" id="hnq-VC-kO5" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box borderType="line" title="Bypass Rules" translatesAutoresizingMaskIntoConstraints="NO" id="hnq-VC-kO5" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="-4" width="438" height="374"/>
                                         <view key="contentView" id="Xgo-Uz-aYp">
                                             <rect key="frame" x="4" y="5" width="430" height="366"/>
@@ -741,11 +741,11 @@
                 <application id="hnw-xV-0zn" sceneMemberID="viewController">
                     <menu key="mainMenu" title="Main Menu" systemMenu="main" id="AYu-sK-qS6">
                         <items>
-                            <menuItem title="ClashFX" id="1Xt-HY-uBw" userLabel="ClashFX">
+                            <menuItem title="Clash Workbench" id="1Xt-HY-uBw" userLabel="Clash Workbench">
                                 <modifierMask key="keyEquivalentModifierMask"/>
-                                <menu key="submenu" title="ClashFX" systemMenu="apple" id="uQy-DD-JDr">
+                                <menu key="submenu" title="Clash Workbench" systemMenu="apple" id="uQy-DD-JDr">
                                     <items>
-                                        <menuItem title="Quit ClashFX" keyEquivalent="q" id="TsN-g8-OjG">
+                                        <menuItem title="Quit Clash Workbench" keyEquivalent="q" id="TsN-g8-OjG">
                                             <connections>
                                                 <action selector="terminate:" target="Ady-hI-5gd" id="u3Z-Ml-nGa"/>
                                             </connections>
@@ -907,7 +907,7 @@
                         <outlet property="delegate" destination="Voe-Tx-rLC" id="PrD-fu-P6m"/>
                     </connections>
                 </application>
-                <customObject id="Voe-Tx-rLC" customClass="AppDelegate" customModule="ClashFX" customModuleProvider="target">
+                <customObject id="Voe-Tx-rLC" customClass="AppDelegate" customModule="ClashWorkbench" customModuleProvider="target">
                     <connections>
                         <outlet property="allowFromLanMenuItem" destination="Vz8-7n-vx6" id="Fzz-EG-huC"/>
                         <outlet property="apiPortMenuItem" destination="hwG-qf-DeZ" id="d6K-i7-yCo"/>
@@ -1227,7 +1227,7 @@
         <!--About View Controller-->
         <scene sceneID="bW6-wi-r8Q">
             <objects>
-                <viewController showSeguePresentationStyle="single" id="UWQ-O3-RVk" customClass="AboutViewController" customModule="ClashFX" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController showSeguePresentationStyle="single" id="UWQ-O3-RVk" customClass="AboutViewController" customModule="ClashWorkbench" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="JCR-G0-H6V">
                         <rect key="frame" x="0.0" y="0.0" width="451" height="300"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -1242,7 +1242,7 @@
                             </imageView>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="prU-ck-7Na">
                                 <rect key="frame" x="199" y="165" width="53" height="17"/>
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="ClashFX" id="MzG-sW-3g7">
+                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Clash Workbench" id="MzG-sW-3g7">
                                     <font key="font" metaFont="systemBold" size="14"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -1281,7 +1281,7 @@
                                             </textField>
                                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="kch-A0-ga2">
                                                 <rect key="frame" x="-2" y="0.0" width="117" height="16"/>
-                                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="GitHub for ClashFX:" id="89f-5u-Eo0">
+                                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="GitHub:" id="89f-5u-Eo0">
                                                     <font key="font" metaFont="system"/>
                                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -1303,7 +1303,7 @@
                                     <stackView distribution="fill" orientation="vertical" alignment="leading" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BaZ-rB-g4s">
                                         <rect key="frame" x="118" y="0.0" width="237" height="40"/>
                                         <subviews>
-                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="q4m-SB-uHV" customClass="HyperlinkTextField" customModule="ClashFX" customModuleProvider="target">
+                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="q4m-SB-uHV" customClass="HyperlinkTextField" customModule="ClashWorkbench" customModuleProvider="target">
                                                 <rect key="frame" x="-2" y="24" width="221" height="16"/>
                                                 <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="https://github.com/MetaCubeX/mihomo" id="Bej-j7-KKV">
                                                     <font key="font" metaFont="system"/>
@@ -1317,9 +1317,9 @@
                                                     <userDefinedRuntimeAttribute type="string" keyPath="href" value="https://github.com/MetaCubeX/mihomo"/>
                                                 </userDefinedRuntimeAttributes>
                                             </textField>
-                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="bSi-kz-Dkf" customClass="HyperlinkTextField" customModule="ClashFX" customModuleProvider="target">
+                                            <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="bSi-kz-Dkf" customClass="HyperlinkTextField" customModule="ClashWorkbench" customModuleProvider="target">
                                                 <rect key="frame" x="-2" y="0.0" width="241" height="16"/>
-                                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="https://github.com/Clash-FX/ClashFX" id="9ox-Fc-Wk3">
+                                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="RaspberrySun/clash-workbench" id="9ox-Fc-Wk3">
                                                     <font key="font" metaFont="system"/>
                                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                                     <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -1328,7 +1328,7 @@
                                                     <fragment content="#bc-ignore!"/>
                                                 </attributedString>
                                                 <userDefinedRuntimeAttributes>
-                                                    <userDefinedRuntimeAttribute type="string" keyPath="href" value="https://github.com/Clash-FX/ClashFX"/>
+                                                    <userDefinedRuntimeAttribute type="string" keyPath="href" value="https://github.com/RaspberrySun/clash-workbench"/>
                                                 </userDefinedRuntimeAttributes>
                                             </textField>
                                         </subviews>
@@ -1401,7 +1401,7 @@
         <!--Remote Configs-->
         <scene sceneID="lXv-k7-YEi">
             <objects>
-                <viewController title="Remote Configs" identifier="RemoteConfigViewController" storyboardIdentifier="RemoteConfigViewController" showSeguePresentationStyle="single" id="6WI-Hi-v9j" customClass="RemoteConfigViewController" customModule="ClashFX" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController title="Remote Configs" identifier="RemoteConfigViewController" storyboardIdentifier="RemoteConfigViewController" showSeguePresentationStyle="single" id="6WI-Hi-v9j" customClass="RemoteConfigViewController" customModule="ClashWorkbench" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="BIo-GY-n0C">
                         <rect key="frame" x="0.0" y="0.0" width="403" height="256"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -1633,7 +1633,7 @@
         <!--External Control-->
         <scene sceneID="TO5-jN-VsZ">
             <objects>
-                <viewController title="External Manager" identifier="ExternalControlViewController" storyboardIdentifier="ExternalControlViewController" showSeguePresentationStyle="single" id="s6y-wL-pnr" userLabel="External Control" customClass="ExternalControlViewController" customModule="ClashFX" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController title="External Manager" identifier="ExternalControlViewController" storyboardIdentifier="ExternalControlViewController" showSeguePresentationStyle="single" id="s6y-wL-pnr" userLabel="External Control" customClass="ExternalControlViewController" customModule="ClashWorkbench" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="Gao-fa-Dwr">
                         <rect key="frame" x="0.0" y="0.0" width="515" height="268"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -1877,12 +1877,12 @@
         <!--Debug-->
         <scene sceneID="uyL-8z-i0d">
             <objects>
-                <viewController title="Debug" storyboardIdentifier="DebugSettingViewController" showSeguePresentationStyle="single" id="kdV-Em-qBi" customClass="DebugSettingViewController" customModule="ClashFX" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController title="Debug" storyboardIdentifier="DebugSettingViewController" showSeguePresentationStyle="single" id="kdV-Em-qBi" customClass="DebugSettingViewController" customModule="ClashWorkbench" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" misplaced="YES" id="mud-rj-Isy">
                         <rect key="frame" x="0.0" y="0.0" width="416" height="412"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
-                            <box title="Debug Setting" translatesAutoresizingMaskIntoConstraints="NO" id="NLT-FZ-48V" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                            <box title="Debug Setting" translatesAutoresizingMaskIntoConstraints="NO" id="NLT-FZ-48V" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                 <rect key="frame" x="17" y="21" width="382" height="392"/>
                                 <view key="contentView" id="JPj-NU-Cwp">
                                     <rect key="frame" x="4" y="5" width="374" height="372"/>
@@ -2213,7 +2213,7 @@
         <!--Global ShortCut-->
         <scene sceneID="723-vr-5MK">
             <objects>
-                <viewController title="Global ShortCut" storyboardIdentifier="GlobalShortCutViewController" showSeguePresentationStyle="single" id="wKZ-TE-sf8" customClass="GlobalShortCutViewController" customModule="ClashFX" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController title="Global ShortCut" storyboardIdentifier="GlobalShortCutViewController" showSeguePresentationStyle="single" id="wKZ-TE-sf8" customClass="GlobalShortCutViewController" customModule="ClashWorkbench" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="6Ss-22-m8j">
                         <rect key="frame" x="0.0" y="0.0" width="507" height="414"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -2221,21 +2221,21 @@
                             <stackView distribution="fill" orientation="vertical" alignment="leading" spacing="30" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Y2e-mg-7Hh">
                                 <rect key="frame" x="20" y="20" width="467" height="374"/>
                                 <subviews>
-                                    <box ambiguous="YES" title="Proxy" translatesAutoresizingMaskIntoConstraints="NO" id="BFE-Qq-B2H" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box ambiguous="YES" title="Proxy" translatesAutoresizingMaskIntoConstraints="NO" id="BFE-Qq-B2H" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="118" width="473" height="256"/>
                                         <view key="contentView" ambiguous="YES" id="zD3-a4-GtN">
                                             <rect key="frame" x="4" y="5" width="465" height="236"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                         </view>
                                     </box>
-                                    <box ambiguous="YES" title="Mode" translatesAutoresizingMaskIntoConstraints="NO" id="1d5-NL-UsJ" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box ambiguous="YES" title="Mode" translatesAutoresizingMaskIntoConstraints="NO" id="1d5-NL-UsJ" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="82" width="473" height="20"/>
                                         <view key="contentView" ambiguous="YES" id="kTK-fR-GhL">
                                             <rect key="frame" x="4" y="5" width="465" height="0.0"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                         </view>
                                     </box>
-                                    <box ambiguous="YES" title="Other" translatesAutoresizingMaskIntoConstraints="NO" id="AMT-oc-r8A" userLabel="Other" customClass="SettingsGroupBox" customModule="ClashFX" customModuleProvider="target">
+                                    <box ambiguous="YES" title="Other" translatesAutoresizingMaskIntoConstraints="NO" id="AMT-oc-r8A" userLabel="Other" customClass="SettingsGroupBox" customModule="ClashWorkbench" customModuleProvider="target">
                                         <rect key="frame" x="-3" y="46" width="473" height="20"/>
                                         <view key="contentView" ambiguous="YES" id="lP6-io-wrz">
                                             <rect key="frame" x="4" y="5" width="465" height="0.0"/>

@@ -19,7 +19,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const recoverySelectionsConfigKey = "x-clashfx-recovery-selections"
+const recoverySelectionsConfigKey = "x-clashwb-recovery-selections"
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == listenerChildFlag {

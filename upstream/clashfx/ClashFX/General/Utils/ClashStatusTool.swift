@@ -57,7 +57,7 @@ class ClashStatusTool {
             }
 
             let alert = NSAlert()
-            alert.messageText = NSLocalizedString("ClashFX Start Error!", comment: "")
+            alert.messageText = NSLocalizedString("Clash Workbench Start Error!", comment: "")
             alert.informativeText = detail
             alert.addButton(withTitle: NSLocalizedString("Quit", comment: ""))
             alert.addButton(withTitle: NSLocalizedString("Edit Config", comment: ""))

@@ -30,8 +30,8 @@ enum AppLogoTool {
     }
 
     static let builtInLogos = [
-        BuiltInLogo(id: "fx-portal", title: NSLocalizedString("FX Portal", comment: ""), resourceName: "fx-portal"),
-        BuiltInLogo(id: "fx-frost", title: NSLocalizedString("FX Frost", comment: ""), resourceName: "fx-frost"),
+        BuiltInLogo(id: "fx-portal", title: NSLocalizedString("Portal", comment: ""), resourceName: "fx-portal"),
+        BuiltInLogo(id: "fx-frost", title: NSLocalizedString("Frost", comment: ""), resourceName: "fx-frost"),
         BuiltInLogo(id: "classic-face", title: NSLocalizedString("Classic Face", comment: ""), resourceName: "classic-face"),
         BuiltInLogo(id: "classic-sitting", title: NSLocalizedString("Classic Sitting", comment: ""), resourceName: "classic-sitting"),
         BuiltInLogo(id: "flat-blue", title: NSLocalizedString("Flat Blue", comment: ""), resourceName: "flat-blue")

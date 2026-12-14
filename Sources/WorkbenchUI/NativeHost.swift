@@ -10,7 +10,7 @@ enum WorkbenchResources {
     }()
 }
 
-/// Bridge to the existing ClashFX lifecycle. Reads of traffic and connections
+/// Bridge to the existing Workbench lifecycle. Reads of traffic and connections
 /// use the currently owned, authenticated loopback controller.
 @MainActor public struct WorkbenchHost {
     public struct Endpoint: Equatable, Sendable {
@@ -95,7 +95,7 @@ struct NativeControls: View {
                               systemImage: status.enhancedMode ? "shield.checkered" : "shield")
                     }
                     .disabled(!status.canToggleEnhancedMode)
-                    .help("切换 ClashFX 增强模式")
+                    .help("切换 Workbench 增强模式")
                     Button { host.perform(.toggleSystemProxy) } label: {
                         Label(status.systemProxy ? "系统代理已开启" : "系统代理已关闭", systemImage: "network")
                     }
@@ -107,7 +107,7 @@ struct NativeControls: View {
                     .help(NSLocalizedString("Check for Workbench Updates…", comment: ""))
                     .accessibilityLabel(NSLocalizedString("Check for Workbench Updates…", comment: ""))
                 Button { host.perform(.settings) } label: { Image(systemName: "gearshape") }
-                    .help("打开 ClashFX 设置").accessibilityLabel("打开 ClashFX 设置")
+                    .help("打开 Workbench 设置").accessibilityLabel("打开 Workbench 设置")
             }
             if let version = status?.updateVersion {
                 Button { host.perform(.checkForUpdates) } label: {

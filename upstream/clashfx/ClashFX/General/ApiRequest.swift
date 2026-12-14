@@ -24,7 +24,7 @@ private final class LimitedAsyncTaskRunner {
 
     private let tasks: [Task]
     private let maxConcurrent: Int
-    private let stateQueue = DispatchQueue(label: "com.clashfx.proxyDelayTaskRunner")
+    private let stateQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.proxyDelayTaskRunner")
     private var nextTaskIndex = 0
     private var activeTaskCount = 0
     private var completion: (() -> Void)?
@@ -185,9 +185,9 @@ class ApiRequest {
     private var rulesCache: [ClashRule] = []
     private var lastProxyCacheFallbackLogDate = Date.distantPast
 
-    static let clashRequestQueue = DispatchQueue(label: "com.clashfx.clashRequestQueue")
+    static let clashRequestQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.clashRequestQueue")
     private static let proxySnapshotDecodeQueue = DispatchQueue(
-        label: "com.clashfx.proxySnapshotDecodeQueue",
+        label: "io.github.raspberrysun.clashworkbench.proxySnapshotDecodeQueue",
         qos: .userInitiated
     )
 
@@ -359,7 +359,7 @@ class ApiRequest {
             let data = clashGetConfigs()?.toString().data(using: .utf8) ?? Data()
             DispatchQueue.main.async {
                 guard let config = ClashConfig.fromData(data) else {
-                    NSUserNotificationCenter.default.post(title: "Error", info: "Get clash config failed. Try fixing your config file, then reload the config or restart ClashFX.")
+                    NSUserNotificationCenter.default.post(title: "Error", info: "Get clash config failed. Try fixing your config file, then reload the config or restart Clash Workbench.")
                     (NSApplication.shared.delegate as? AppDelegate)?.startProxy()
                     return
                 }
@@ -375,7 +375,7 @@ class ApiRequest {
     }
 
     static func requestConfigUpdate(configPath: String, callback: @escaping ((ErrorString?) -> Void)) {
-        let placeHolderErrorDesp = "Error occurred. Please try to fix it by restarting ClashFX. "
+        let placeHolderErrorDesp = "Error occurred. Please try to fix it by restarting Clash Workbench. "
 
         // DEV MODE: Use API
         if !useDirectApi() {
@@ -437,7 +437,7 @@ class ApiRequest {
         completion: @escaping (Data?, Int?, Error?) -> Void
     ) {
         guard let url = URL(string: context.apiURL + path) else {
-            completion(nil, nil, NSError(domain: "ClashFX.RuntimeConfig", code: 1)); return
+            completion(nil, nil, NSError(domain: "ClashWorkbench.RuntimeConfig", code: 1)); return
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.httpMethod = method
@@ -849,7 +849,7 @@ class ApiRequest {
         completion: @escaping (Data?, Int?, Error?) -> Void
     ) {
         guard context == runtimeConfigContext() else {
-            DispatchQueue.main.async { completion(nil, nil, NSError(domain: "ClashFX.RuntimeConfig", code: 2)) }
+            DispatchQueue.main.async { completion(nil, nil, NSError(domain: "ClashWorkbench.RuntimeConfig", code: 2)) }
             return
         }
         let configuration = URLSessionConfiguration.ephemeral
@@ -1530,7 +1530,7 @@ class ApiRequest {
             return
         }
 
-        let resultQueue = DispatchQueue(label: "com.clashfx.selectorBenchmarkResults")
+        let resultQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.selectorBenchmarkResults")
         let benchmarkStartedAt = Date()
         var didLogFirstResult = false
 
@@ -1881,7 +1881,7 @@ extension ApiRequest {
 
     // The embedded core closes connections one by one, and a stalled peer can
     // hold each close. Keep that off the main thread (issue #271).
-    private static let closeConnectionsQueue = DispatchQueue(label: "com.clashfx.close-connections",
+    private static let closeConnectionsQueue = DispatchQueue(label: "io.github.raspberrysun.clashworkbench.close-connections",
                                                              qos: .userInitiated)
 
     static func closeAllConnection() {

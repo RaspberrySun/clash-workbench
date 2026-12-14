@@ -114,7 +114,7 @@ profile:
         f"  {json.dumps(group)}: {json.dumps(target)}\n"
         for group, target in recovery.items()
     )
-    return config.replace("rules:\n", "x-clashfx-recovery-selections:\n" + mapping + "rules:\n", 1)
+    return config.replace("rules:\n", "x-clashwb-recovery-selections:\n" + mapping + "rules:\n", 1)
 
 
 def write_config(home: pathlib.Path, content: str) -> pathlib.Path:

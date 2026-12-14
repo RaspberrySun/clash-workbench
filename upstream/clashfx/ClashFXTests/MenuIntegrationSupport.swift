@@ -11,7 +11,7 @@ enum Settings {
     static var benchmarkMeasurementMethod: BenchmarkMeasurementMethod = .followConfiguration
     static var menuBarSpeedAlignment: MenuBarSpeedAlignment = .right
     static var selectedMenuIconID = "default"
-    static let proxyMenuSelectionDisplayDidChange = Notification.Name("ClashFX.proxyMenuSelectionDisplayDidChange")
+    static let proxyMenuSelectionDisplayDidChange = Notification.Name("ClashWorkbench.proxyMenuSelectionDisplayDidChange")
     static var showFinalProxyNodeInMenu = false {
         didSet {
             NotificationCenter.default.post(name: proxyMenuSelectionDisplayDidChange, object: nil)

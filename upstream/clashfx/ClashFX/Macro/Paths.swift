@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 let kClashFXConfigFolderPath = "\(NSHomeDirectory())/.config/clashfx/"
-let kConfigFolderPath = Paths.isWorkbenchEdition ? "\(NSHomeDirectory())/.config/clashwb/" : kClashFXConfigFolderPath
+let kConfigFolderPath = "\(NSHomeDirectory())/.config/clashwb/"
 let kLegacyConfigFolderPath = "\(NSHomeDirectory())/.config/clash/"
 
 let kDefaultConfigFilePath = "\(kConfigFolderPath)config.yaml"
@@ -15,9 +15,9 @@ enum Paths {
         Bundle.main.object(forInfoDictionaryKey: "ClashWorkbenchEdition") as? Bool == true
     }
 
-    // Both editions can recover the same system DNS state after a restart.
-    static var sharedDNSSnapshotURL: URL {
-        URL(fileURLWithPath: kClashFXConfigFolderPath, isDirectory: true).appendingPathComponent(".tun_dns_snapshot.json")
+    // Only restore DNS state recorded by this installation.
+    static var dnsSnapshotURL: URL {
+        URL(fileURLWithPath: kConfigFolderPath, isDirectory: true).appendingPathComponent(".tun_dns_snapshot.json")
     }
 
     static func localConfigPath(for name: String) -> String {
@@ -60,19 +60,18 @@ enum Paths {
 
         do {
             try fm.copyItem(atPath: kLegacyConfigFolderPath, toPath: kConfigFolderPath)
-            NSLog("[ClashFX] Migrated config from %@ to %@", kLegacyConfigFolderPath, kConfigFolderPath)
+            NSLog("[Clash Workbench] Migrated config from %@ to %@", kLegacyConfigFolderPath, kConfigFolderPath)
         } catch {
-            NSLog("[ClashFX] Config migration failed: %@", error.localizedDescription)
+            NSLog("[Clash Workbench] Config migration failed: %@", error.localizedDescription)
         }
     }
 
-    static func prepareWorkbenchDirectory(iCloudDocuments: URL? = nil) throws {
+    static func prepareWorkbenchDirectory() throws {
         guard isWorkbenchEdition else { return }
         let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
         try prepareWorkbenchDirectory(
             clashFXDirectory: URL(fileURLWithPath: kClashFXConfigFolderPath, isDirectory: true),
             workbenchDirectory: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true),
-            iCloudDocuments: iCloudDocuments,
             oldSubscriptions: applicationSupport?.appendingPathComponent("Clash Monitor/Subscriptions", isDirectory: true)
         )
     }

@@ -18,7 +18,7 @@ REMOVE_ATTRIBUTES = (
     "com.apple.FinderInfo",
     "com.apple.ResourceFork",
 )
-CUSTOM_ATTRIBUTE = "com.clashfx.verify-helper-bundle-metadata"
+CUSTOM_ATTRIBUTE = "io.github.raspberrysun.clashworkbench.verify-helper-bundle-metadata"
 FINDER_INFO = bytes(8) + b"\x04\x00" + bytes(22)
 RESOURCE_FORK = b"fixture resource fork"
 
@@ -67,7 +67,7 @@ def make_fixture(bundle):
 
     info = {
         "CFBundleExecutable": "Fixture",
-        "CFBundleIdentifier": "com.clashfx.verify-helper-bundle-metadata",
+        "CFBundleIdentifier": "io.github.raspberrysun.clashworkbench.verify-helper-bundle-metadata",
         "CFBundleName": "Fixture",
         "CFBundlePackageType": "APPL",
         "CFBundleShortVersionString": "1.0",

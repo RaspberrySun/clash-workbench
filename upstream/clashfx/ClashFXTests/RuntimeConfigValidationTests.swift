@@ -517,7 +517,7 @@ final class RuntimeConfigValidationTests: XCTestCase {
 
     private func makeTemporaryDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ClashFX-RuntimeValidationTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("Clash Workbench-RuntimeValidationTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(
             at: directory,
             withIntermediateDirectories: false,

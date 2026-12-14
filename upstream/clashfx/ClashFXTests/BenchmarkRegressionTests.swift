@@ -140,7 +140,7 @@ final class DiagnosticFormattingTests: XCTestCase {
         let input = """
         - Primary IP: 192.168.3.22
         - DNS Servers: 198.18.0.2
-        - Config: /Users/example/.config/clashfx/config.yaml
+        - Config: /Users/example/.config/clashwb/config.yaml
         - Interface: aa:bb:cc:dd:ee:ff
         [Info] ApiRequest.swift request --> api.example.com:443
         - URL: https://cp.cloudflare.com/generate_204?token=private-token
@@ -174,11 +174,11 @@ final class DiagnosticFormattingTests: XCTestCase {
         )
         XCTAssertEqual(
             LogTimestampFormatting.fileName(
-                appName: "com.clashfx.app",
+                appName: "io.github.raspberrysun.clashworkbench",
                 date: date,
                 timeZone: timeZone
             ),
-            "com.clashfx.app 1970-01-01--08-00-00-000-+0800.log"
+            "io.github.raspberrysun.clashworkbench 1970-01-01--08-00-00-000-+0800.log"
         )
     }
 }
@@ -1271,7 +1271,7 @@ final class BenchmarkRegressionTests: XCTestCase {
         let scriptURL = testFileURL
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-            .appendingPathComponent("ClashFX/Resources/DashboardCompatibility/clashfx-compat.js")
+            .appendingPathComponent("Clash Workbench/Resources/DashboardCompatibility/workbench-compat.js")
         let source = try String(contentsOf: scriptURL, encoding: .utf8)
         let context = try XCTUnwrap(JSContext())
         var exception: String?
@@ -1280,7 +1280,7 @@ final class BenchmarkRegressionTests: XCTestCase {
         }
         context.evaluateScript("""
         var window = {
-          __CLASHFX_DASHBOARD_COMPAT_TESTING__: true,
+          __WORKBENCH_DASHBOARD_COMPAT_TESTING__: true,
           CSS: { supports: function () { return false; } },
           getComputedStyle: function () { return {}; }
         };
@@ -1295,7 +1295,7 @@ final class BenchmarkRegressionTests: XCTestCase {
         func converted(_ cssColor: String) throws -> (Double, Double, Double) {
             let argumentData = try JSONSerialization.data(withJSONObject: [cssColor])
             let argumentJSON = try XCTUnwrap(String(data: argumentData, encoding: .utf8))
-            let expression = "window.__CLASHFX_DASHBOARD_COMPAT__.testing.parseRenderedColor(\(argumentJSON)[0])"
+            let expression = "window.__WORKBENCH_DASHBOARD_COMPAT__.testing.parseRenderedColor(\(argumentJSON)[0])"
             let value = try XCTUnwrap(context.evaluateScript(expression))
             XCTAssertFalse(value.isNull)
             return (
@@ -1331,11 +1331,11 @@ final class BenchmarkRegressionTests: XCTestCase {
         XCTAssertLessThan(polarLabBackground.2, 60)
 
         let probeExpression = context.evaluateScript(
-            "window.__CLASHFX_DASHBOARD_COMPAT__.testing.renderedProbeExpression"
+            "window.__WORKBENCH_DASHBOARD_COMPAT__.testing.renderedProbeExpression"
         )?.toString()
         XCTAssertEqual(
             probeExpression,
-            "color-mix(in oklab, var(--clashfx-probe-color) 50%, transparent)"
+            "color-mix(in oklab, var(--workbench-probe-color) 50%, transparent)"
         )
     }
 

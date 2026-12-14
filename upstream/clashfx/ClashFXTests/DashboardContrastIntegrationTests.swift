@@ -33,7 +33,7 @@ final class DashboardContrastIntegrationTests: XCTestCase, WKNavigationDelegate 
             (function () {
               var original = window.getComputedStyle;
               window.getComputedStyle = function (element, pseudo) {
-                if (element.style && element.style.getPropertyValue('--clashfx-probe-color')) {
+                if (element.style && element.style.getPropertyValue('--workbench-probe-color')) {
                   return { backgroundColor: 'rgba(0, 0, 0, 0)' };
                 }
                 return original.call(window, element, pseudo);
@@ -42,7 +42,7 @@ final class DashboardContrastIntegrationTests: XCTestCase, WKNavigationDelegate 
             """
         }
         config.userContentController.addUserScript(WKUserScript(source: harness, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        let source = try String(contentsOf: root.appendingPathComponent("ClashFX/Resources/DashboardCompatibility/clashfx-compat.js"), encoding: .utf8)
+        let source = try String(contentsOf: root.appendingPathComponent("ClashFX/Resources/DashboardCompatibility/workbench-compat.js"), encoding: .utf8)
         config.userContentController.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let cssDir = root.appendingPathComponent("ClashFX/Resources/dashboard/_nuxt")
         let entries = try FileManager.default.contentsOfDirectory(at: cssDir, includingPropertiesForKeys: nil)
@@ -125,12 +125,12 @@ final class DashboardContrastIntegrationTests: XCTestCase, WKNavigationDelegate 
 
     func testNavigationAndMutedTextAcrossDarkAndLightThemes() throws {
         let view = try load()
-        XCTAssertEqual(try js(view, "window.__CLASHFX_DASHBOARD_COMPAT__.fallbackInstalled") as? Bool, true)
+        XCTAssertEqual(try js(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.fallbackInstalled") as? Bool, true)
         for theme in ["black", "dark", "night", "coffee", "dracula", "dim", "light", "nord"] {
             var ratios = [Double]()
-            let before = try XCTUnwrap(js(view, "window.__CLASHFX_DASHBOARD_COMPAT__.styleRebuilds") as? Int)
+            let before = try XCTUnwrap(js(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.styleRebuilds") as? Int)
             try js(view, "document.documentElement.setAttribute('data-theme', '\(theme)'); 0")
-            eventually(view, "window.__CLASHFX_DASHBOARD_COMPAT__.styleRebuilds > \(before)")
+            eventually(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.styleRebuilds > \(before)")
             let nav = try sample(view, "nav-surface")
             let background = try XCTUnwrap(nav["background"] as? String)
             XCTAssertEqual(channels(background).last, 1, theme)
@@ -152,7 +152,7 @@ final class DashboardContrastIntegrationTests: XCTestCase, WKNavigationDelegate 
 
     func testClassMutationAndInsertedContentAreBatchedWithoutObserverLoop() throws {
         let view = try load()
-        let before = try XCTUnwrap(js(view, "window.__CLASHFX_DASHBOARD_COMPAT__.styleRebuilds") as? Int)
+        let before = try XCTUnwrap(js(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.styleRebuilds") as? Int)
         let mutations = """
         document.getElementById('tag').className = 'text-base-content/43';
         for (var i=0;i<100;i++) {
@@ -162,14 +162,14 @@ final class DashboardContrastIntegrationTests: XCTestCase, WKNavigationDelegate 
         0
         """
         try js(view, mutations)
-        eventually(view, "window.__CLASHFX_DASHBOARD_COMPAT__.styleRebuilds > \(before)")
-        XCTAssertEqual(try js(view, "document.getElementById('clashfx-legacy-color-fallbacks').textContent.indexOf('text-base-content/43') >= 0") as? Bool, true)
-        let after = try XCTUnwrap(js(view, "window.__CLASHFX_DASHBOARD_COMPAT__.styleRebuilds") as? Int)
+        eventually(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.styleRebuilds > \(before)")
+        XCTAssertEqual(try js(view, "document.getElementById('workbench-legacy-color-fallbacks').textContent.indexOf('text-base-content/43') >= 0") as? Bool, true)
+        let after = try XCTUnwrap(js(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.styleRebuilds") as? Int)
         XCTAssertLessThanOrEqual(after - before, 2)
         let done = expectation(description: "observers settle")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { done.fulfill() }
         wait(for: [done], timeout: 2)
-        XCTAssertEqual(try js(view, "window.__CLASHFX_DASHBOARD_COMPAT__.styleRebuilds") as? Int, after)
+        XCTAssertEqual(try js(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.styleRebuilds") as? Int, after)
     }
 
     func testSelectedStateMoreButtonAndDecorativeOpacityRemainCorrect() throws {
@@ -191,9 +191,9 @@ final class DashboardContrastIntegrationTests: XCTestCase, WKNavigationDelegate 
 
     func testModernWebKitKeepsUpstreamStylesUntouched() throws {
         let view = try load(legacy: false)
-        XCTAssertEqual(try js(view, "window.__CLASHFX_DASHBOARD_COMPAT__.renderedProbe") as? Bool, true)
-        XCTAssertEqual(try js(view, "window.__CLASHFX_DASHBOARD_COMPAT__.fallbackInstalled") as? Bool, false)
-        XCTAssertEqual(try js(view, "document.getElementById('clashfx-legacy-color-fallbacks') === null") as? Bool, true)
+        XCTAssertEqual(try js(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.renderedProbe") as? Bool, true)
+        XCTAssertEqual(try js(view, "window.__WORKBENCH_DASHBOARD_COMPAT__.fallbackInstalled") as? Bool, false)
+        XCTAssertEqual(try js(view, "document.getElementById('workbench-legacy-color-fallbacks') === null") as? Bool, true)
         XCTAssertEqual(try sample(view, "inactive-label")["opacity"] as? Double, 0.8)
     }
 }

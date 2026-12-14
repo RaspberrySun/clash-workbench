@@ -3,8 +3,8 @@
 
   var COMPATIBILITY_REVISION = '2026.09.19.1';
   var COLOR_MIX_SYNTAX_PROBE = 'color-mix(in oklab, rgb(64, 128, 192) 50%, transparent)';
-  var COLOR_MIX_RENDERED_PROBE = 'color-mix(in oklab, var(--clashfx-probe-color) 50%, transparent)';
-  var existingDiagnostics = window.__CLASHFX_DASHBOARD_COMPAT__;
+  var COLOR_MIX_RENDERED_PROBE = 'color-mix(in oklab, var(--workbench-probe-color) 50%, transparent)';
+  var existingDiagnostics = window.__WORKBENCH_DASHBOARD_COMPAT__;
   if (existingDiagnostics && existingDiagnostics.revision) return;
 
   var diagnostics = {
@@ -24,7 +24,7 @@
       batches: 0
     }
   };
-  window.__CLASHFX_DASHBOARD_COMPAT__ = diagnostics;
+  window.__WORKBENCH_DASHBOARD_COMPAT__ = diagnostics;
 
   var themePalette = {
     light: { base: '#fff', primary: '#422ad5', content: '#18181b' },
@@ -326,7 +326,7 @@
     container.style.left = '-9999px';
     container.style.visibility = 'hidden';
     container.style.pointerEvents = 'none';
-    probe.style.setProperty('--clashfx-probe-color', 'rgb(64, 128, 192)');
+    probe.style.setProperty('--workbench-probe-color', 'rgb(64, 128, 192)');
     container.appendChild(probe);
     root.appendChild(container);
 
@@ -355,7 +355,7 @@
 
     diagnostics.fallbackInstalled = true;
 
-    var styleID = 'clashfx-legacy-color-fallbacks';
+    var styleID = 'workbench-legacy-color-fallbacks';
     var utilityClasses = {};
     var rebuildScheduled = false;
     var resolvedColors = {};
@@ -640,7 +640,7 @@
     if (!diagnostics.renderedProbe) installLegacyColorFallbacks();
   }
 
-  if (window.__CLASHFX_DASHBOARD_COMPAT_TESTING__) {
+  if (window.__WORKBENCH_DASHBOARD_COMPAT_TESTING__) {
     diagnostics.testing = {
       parseRenderedColor: parseRenderedColor,
       renderedProbeExpression: COLOR_MIX_RENDERED_PROBE

@@ -46,7 +46,7 @@ class SettingsSidebarViewController: NSViewController {
     private var pages: [SettingsPage] = []
     private let contentContainer = NSView()
     private let brandIconView = NSImageView()
-    private let brandTitleField = NSTextField(labelWithString: "ClashFX")
+    private let brandTitleField = NSTextField(labelWithString: "Clash Workbench")
     private var currentViewController: NSViewController?
 
     override func loadView() {

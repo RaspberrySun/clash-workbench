@@ -81,7 +81,7 @@ def main():
         subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
     for name, ipv6 in [('normal', True), ('fallback', False)]:
         home = stage / name
-        folder = home / '.config/clashfx'
+        folder = home / '.config/clashwb'
         folder.mkdir(parents=True)
         proxy, api = free_port(), free_port()
         with socket.socket() as blocker:

@@ -50,7 +50,7 @@ extension PrivilegedHelperManager {
         <array>
         <dict>
         <key>BundleIdentifier</key>
-        <string>com.clashfx.app</string>
+        <string>io.github.raspberrysun.clashworkbench</string>
         <key>ClientCDHash</key>
         <string>\(trust.clientCDHash)</string>
         <key>ApprovedSourcePath</key>
@@ -111,7 +111,7 @@ extension PrivilegedHelperManager {
         fi
         assertRootDirectory "/Library/PrivilegedHelperTools" || exit 1
 
-        stagingDirectory=$(/usr/bin/mktemp -d "/Library/PrivilegedHelperTools/.clashfx-install.XXXXXX")
+        stagingDirectory=$(/usr/bin/mktemp -d "/Library/PrivilegedHelperTools/.clashwb-install.XXXXXX")
         /usr/sbin/chown root:wheel "$stagingDirectory"
         /bin/chmod 0700 "$stagingDirectory"
         stagedApp="$stagingDirectory/$(/usr/bin/basename "$appPath")"
@@ -204,6 +204,8 @@ extension PrivilegedHelperManager {
         </dict>
         <key>Program</key>
         <string>\(xmlEscaped(helperDestination))</string>
+        <key>AssociatedBundleIdentifiers</key>
+        <array><string>io.github.raspberrysun.clashworkbench</string></array>
         <key>ProgramArguments</key>
         <array>
         <string>\(xmlEscaped(helperDestination))</string>

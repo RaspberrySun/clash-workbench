@@ -203,7 +203,7 @@ struct Controller: Sendable {
     }
 
     static func candidates() -> [Controller] {
-        let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/clashfx")
+        let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/clashwb")
         let files = (try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: [.contentModificationDateKey]
         )) ?? []
@@ -516,7 +516,7 @@ struct Dashboard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(["网络概览", "应用代理", "活跃连接", "配置"][page]).font(.system(size: 32, weight: .bold))
-                    Label(monitor.connected ? "ClashFX 已连接" : "等待 ClashFX 控制器",
+                    Label(monitor.connected ? "代理引擎已连接" : "正在连接代理引擎",
                           systemImage: monitor.connected ? "circle.fill" : "circle.dashed")
                         .font(.subheadline)
                         .foregroundStyle(monitor.connected ? Color.green : Color.secondary)
@@ -549,7 +549,7 @@ struct Dashboard: View {
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("暂无运行数据").font(.title2)
-                    Text("请启动 ClashFX。面板会自动尝试连接本机控制器。").foregroundStyle(.secondary)
+                    Text("正在尝试连接本机控制器，请检查代理引擎状态。").foregroundStyle(.secondary)
                 }.frame(maxHeight: .infinity, alignment: .center)
             }
         }
@@ -617,7 +617,7 @@ struct Dashboard: View {
             }
             cardGrid(Array(sortedGroups.prefix(6)))
             } else {
-                Text("启动 ClashFX 后可查看流量和代理组。").foregroundStyle(.secondary)
+                Text("代理引擎连接后可查看流量和代理组。").foregroundStyle(.secondary)
             }
         }.padding(.bottom, 4)
         }
@@ -957,7 +957,7 @@ private struct GroupEditor: View {
                 }
                 .disabled(saving)
             } else {
-                Text(proxy == nil ? "ClashFX 当前未提供该代理组。" : "此代理组由 ClashFX 自动选择节点。")
+                Text(proxy == nil ? "当前配置未提供该代理组。" : "此代理组会自动选择节点。")
                     .foregroundStyle(.secondary)
             }
             if let options = proxy?.all, !options.isEmpty {

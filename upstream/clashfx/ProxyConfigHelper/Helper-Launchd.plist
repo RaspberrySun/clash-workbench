@@ -3,12 +3,14 @@
 <plist version="1.0">
 <dict>
 	<key>AssociatedBundleIdentifiers</key>
-	<string>com.clashfx.app</string>
+	<array>
+		<string>io.github.raspberrysun.clashworkbench</string>
+	</array>
 	<key>Label</key>
-	<string>com.clashfx.app.Helper</string>
+	<string>io.github.raspberrysun.clashworkbench.Helper</string>
 	<key>MachServices</key>
 	<dict>
-		<key>com.clashfx.app.Helper</key>
+		<key>io.github.raspberrysun.clashworkbench.Helper</key>
 		<true/>
 	</dict>
 </dict>

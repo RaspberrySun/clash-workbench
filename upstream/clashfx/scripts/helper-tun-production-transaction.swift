@@ -2,8 +2,8 @@ import Darwin
 import Foundation
 import SystemConfiguration
 
-private let helperMachService = "com.clashfx.app.Helper"
-private let expectedClientBundleIdentifier = "com.clashfx.app"
+private let helperMachService = "io.github.raspberrysun.clashworkbench.Helper"
+private let expectedClientBundleIdentifier = "io.github.raspberrysun.clashworkbench"
 private let expectedHelperProtocolVersion = Int(CLASHFX_HELPER_PROTOCOL_VERSION)
 private let helperReplyTimeout: TimeInterval = 30
 private let controllerReadinessTimeout: TimeInterval = 45
@@ -644,7 +644,7 @@ private struct ApplicationPreferenceMetadata: Equatable {
 private final class AcceptanceRun {
     private let manifest: ValidatedManifest
     private let evidence: Evidence
-    private let suiteName = "com.clashfx.helper-tun-acceptance.\(UUID().uuidString)"
+    private let suiteName = "io.github.raspberrysun.clashworkbench.helper-tun-acceptance.\(UUID().uuidString)"
     private let snapshotCache = ProxySnapshotCache()
     private let preferencesLocker = SystemProxyPreferencesLocker()
     private let helper: ProductionHelperClient
