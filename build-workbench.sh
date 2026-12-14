@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-upstream="$PWD/upstream/clashfx"
+native="$PWD/Platforms/macOS"
 output="$PWD/build-output"
 arch=${WORKBENCH_ARCH:-}
 release_version=${WORKBENCH_RELEASE_VERSION:-v0.1.4-preview}
@@ -28,13 +28,13 @@ if ! xcodebuild -version >/dev/null 2>&1; then
 fi
 
 if [ "${1:-}" = --prepare ]; then
-    CLASHFX_NATIVE_CORE="$arch" bash "$upstream/install_dependency.sh"
+    CLASHFX_NATIVE_CORE="$arch" bash "$native/install_dependency.sh"
 elif [ "$#" -ne 0 ]; then
     echo "Usage: $0 [--prepare]" >&2
     exit 2
 fi
 
-if [ ! -f "$upstream/Podfile.lock" ] || [ ! -x "$upstream/ClashFX/goClash/mihomo_core" ]; then
+if [ ! -f "$native/Podfile.lock" ] || [ ! -x "$native/ClashFX/goClash/mihomo_core" ]; then
     echo "请先运行 ./build-workbench.sh --prepare 准备 Workbench 构建依赖。" >&2
     exit 1
 fi
@@ -42,8 +42,8 @@ fi
 mkdir -p "$output"
 checks=$(mktemp -d "$output/.state.XXXXXX")
 trap 'rm -rf "$checks"' EXIT
-swiftc "$upstream/ClashFX/Macro/Paths.swift" \
-    "$upstream/ClashFX/General/Utils/RuntimeControlLease.swift" \
+swiftc "$native/ClashFX/Macro/Paths.swift" \
+    "$native/ClashFX/General/Utils/RuntimeControlLease.swift" \
     Sources/WorkbenchUI/WorkbenchUpdateChecker.swift Tests/WorkbenchState/main.swift \
     -o "$checks/verify-state"
 "$checks/verify-state"
@@ -53,7 +53,7 @@ set --
 if [ -n "$arch" ]; then
     set -- "ARCHS=$arch" ONLY_ACTIVE_ARCH=NO
 fi
-xcodebuild -workspace "$upstream/ClashFX.xcworkspace" -scheme ClashFX \
+xcodebuild -workspace "$native/ClashFX.xcworkspace" -scheme ClashFX \
     -configuration Release -derivedDataPath "$output/DerivedData" \
     "CODE_SIGN_IDENTITY=${WORKBENCH_SIGN_IDENTITY:--}" ENABLE_HARDENED_RUNTIME="${WORKBENCH_HARDENED_RUNTIME:-NO}" \
     "WORKBENCH_TEAM_ID=$team_id" "WORKBENCH_RELEASE_VERSION=$release_version" "$@" build

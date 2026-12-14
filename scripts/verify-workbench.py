@@ -10,7 +10,7 @@ import tempfile
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "upstream/clashfx"
+BASE = ROOT / "Platforms/macOS"
 APP = BASE / "ClashFX"
 HELPER = BASE / "ProxyConfigHelper"
 CLIENT = "io.github.raspberrysun.clashworkbench"

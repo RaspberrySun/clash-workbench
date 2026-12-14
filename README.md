@@ -1,6 +1,6 @@
 # Clash Workbench
 
-<img src="upstream/clashfx/ClashFX/Images.xcassets/AppIcon.appiconset/icon_128x128.png" alt="Clash Workbench 猫咪应用图标" width="96">
+<img src="Platforms/macOS/ClashFX/Images.xcassets/AppIcon.appiconset/icon_128x128.png" alt="Clash Workbench 猫咪应用图标" width="96">
 
 简体中文 · [English](README.en.md)
 
@@ -59,6 +59,6 @@ Clash Workbench 是一款独立的原生 macOS 代理客户端，内置 Mihomo�
 
 ## 许可与来源
 
-项目采用 [AGPL-3.0](LICENSE)。基于 [ClashFX 1.1.12](https://github.com/Clash-FX/ClashFX/tree/ff967e52e88421dfa24035b7328f96cf1de30b27)，源码与修改说明见 [upstream](upstream/README.md)。
+项目采用 [AGPL-3.0](LICENSE)。基于 [ClashFX 1.1.12](https://github.com/Clash-FX/ClashFX/tree/ff967e52e88421dfa24035b7328f96cf1de30b27)，源码与修改说明见 [upstream](Platforms/README.md)。
 
 公网出口由 ipwho.is 查询，地图底图来自 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)。应用卡片中的商标归各自权利人所有。

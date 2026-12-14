@@ -2,7 +2,7 @@ name: Build macOS application
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/workbench-native-runtime']
     tags: ['v*']
   workflow_dispatch:
 
@@ -29,11 +29,11 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
-          working-directory: upstream/clashfx
+          working-directory: Platforms/macOS
       - uses: actions/setup-go@v6
         with:
           go-version: '1.25'
-          cache-dependency-path: upstream/clashfx/ClashFX/goClash/go.sum
+          cache-dependency-path: Platforms/macOS/ClashFX/goClash/go.sum
       - name: Select Xcode SDK for Intel
         if: matrix.arch == 'x86_64'
         run: |
@@ -46,13 +46,13 @@ jobs:
           GIT_TERMINAL_PROMPT: '0'
           PYTHONUNBUFFERED: '1'
           CLASHFX_NATIVE_CORE: ${{ matrix.arch }}
-        run: bash upstream/clashfx/install_dependency.sh
+        run: bash Platforms/macOS/install_dependency.sh
       - name: Build integrated app
         timeout-minutes: 20
         env:
           GIT_TERMINAL_PROMPT: '0'
           WORKBENCH_ARCH: ${{ matrix.arch }}
-          WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.5-dev.1' }}
         run: ./build-workbench.sh
       - name: Package verified build
         env:
@@ -67,12 +67,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    # Publish this migration build only from its verified main commit. Other releases require a tag.
-    if: >-
-      startsWith(github.ref, 'refs/tags/v') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-       github.event.before == '27e717ccddc66f3a784e3b2f26914d7d824c158a' &&
-       github.event.head_commit.message == 'Fix the migration test fixture for v0.1.4-preview')
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -113,17 +108,6 @@ jobs:
 
           This preview is ad hoc signed and has not been notarized by Apple. macOS may block the first launch. TUN and system proxy authorization need to be verified on the target Mac.
           EOF
-          version="$GITHUB_REF_NAME"
-          tag_options=(--verify-tag)
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            version=v0.1.4-preview
-            tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$version" --jq '.[].ref')
-            if grep -Fxq "refs/tags/$version" <<< "$tags"; then
-              echo "Refusing to reuse an existing tag." >&2
-              exit 1
-            fi
-            tag_options=(--target "$GITHUB_SHA")
-          fi
-          gh release create "$version" "$arm" "$intel" SHA256SUMS.txt \
-            "${tag_options[@]}" --prerelease --title "Clash Workbench $version" \
+          gh release create "$GITHUB_REF_NAME" "$arm" "$intel" SHA256SUMS.txt \
+            --verify-tag --prerelease --title "Clash Workbench $GITHUB_REF_NAME" \
             --notes-file "$RUNNER_TEMP/release-notes.md"

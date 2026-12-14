@@ -1,6 +1,6 @@
 # Clash Workbench
 
-<img src="upstream/clashfx/ClashFX/Images.xcassets/AppIcon.appiconset/icon_128x128.png" alt="Clash Workbench cat app icon" width="96">
+<img src="Platforms/macOS/ClashFX/Images.xcassets/AppIcon.appiconset/icon_128x128.png" alt="Clash Workbench cat app icon" width="96">
 
 [简体中文](README.md) · English
 
@@ -61,6 +61,6 @@ The app is built at `build-output/Clash Workbench.app`. Run `./build-workbench.s
 
 ## License and credits
 
-Clash Workbench uses [AGPL-3.0](LICENSE) and builds on [ClashFX 1.1.12](https://github.com/Clash-FX/ClashFX/tree/ff967e52e88421dfa24035b7328f96cf1de30b27). See [upstream](upstream/README.md) for the source and integration changes.
+Clash Workbench uses [AGPL-3.0](LICENSE) and builds on [ClashFX 1.1.12](https://github.com/Clash-FX/ClashFX/tree/ff967e52e88421dfa24035b7328f96cf1de30b27). See [upstream](Platforms/README.md) for the source and integration changes.
 
 Public egress lookups use ipwho.is. The map uses data from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/). App card trademarks belong to their respective owners.
