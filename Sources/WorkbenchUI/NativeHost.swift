@@ -30,9 +30,12 @@ enum WorkbenchResources {
         public let running: Bool
         public let configuration: String
         public let updateVersion: String?
+        public let runtimeNotice: String?
+        public let canRetry: Bool
 
         public init(enhancedMode: Bool, systemProxy: Bool, canToggleEnhancedMode: Bool,
-                    canToggleSystemProxy: Bool, running: Bool, configuration: String, updateVersion: String? = nil) {
+                    canToggleSystemProxy: Bool, running: Bool, configuration: String, updateVersion: String? = nil,
+                    runtimeNotice: String? = nil, canRetry: Bool = false) {
             self.enhancedMode = enhancedMode
             self.systemProxy = systemProxy
             self.canToggleEnhancedMode = canToggleEnhancedMode
@@ -40,11 +43,13 @@ enum WorkbenchResources {
             self.running = running
             self.configuration = configuration
             self.updateVersion = updateVersion
+            self.runtimeNotice = runtimeNotice
+            self.canRetry = canRetry
         }
     }
 
     public enum Action {
-        case toggleEnhancedMode, toggleSystemProxy, reloadConfiguration
+        case toggleEnhancedMode, toggleSystemProxy, reloadConfiguration, retryRuntime
         case editConfiguration, editCustomRules, manageSubscriptions, settings, checkForUpdates
     }
 
@@ -69,7 +74,7 @@ enum WorkbenchResources {
 
 @MainActor public struct WorkbenchDashboard: View {
     private let host: WorkbenchHost?
-    public init(host: WorkbenchHost? = nil) { self.host = host }
+    public init(host: WorkbenchHost) { self.host = host }
     public var body: some View { AppearanceHost(host: host) }
 }
 
@@ -108,6 +113,15 @@ struct NativeControls: View {
                     .accessibilityLabel(NSLocalizedString("Check for Workbench Updates…", comment: ""))
                 Button { host.perform(.settings) } label: { Image(systemName: "gearshape") }
                     .help("打开 Workbench 设置").accessibilityLabel("打开 Workbench 设置")
+            }
+            if let status, let notice = status.runtimeNotice {
+                HStack {
+                    Label(notice, systemImage: "info.circle").font(.callout).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    if status.canRetry {
+                        Button("重试") { host.perform(.retryRuntime) }
+                    }
+                }
             }
             if let version = status?.updateVersion {
                 Button { host.perform(.checkForUpdates) } label: {

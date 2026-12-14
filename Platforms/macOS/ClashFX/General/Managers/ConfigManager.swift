@@ -26,17 +26,10 @@ enum ProfilePreferences {
         return workbench
     }()
 
-    static func migrateLegacyPreferencesIfNeeded() {
+    static func upgradeWorkbenchPreferencesIfNeeded() {
         guard Paths.isWorkbenchEdition, !defaults.bool(forKey: migrationKey) else { return }
-        let standard = UserDefaults.standard
-        let legacy = standard.persistentDomain(forName: "com.clashfx.app") ?? [:]
-        let priorWorkbench = standard.persistentDomain(forName: "com.clashfx.workbench.profiles") ?? [:]
-        // A deliberate reset in an earlier Workbench release must stay empty.
-        let source = priorWorkbench["didMigrateClashFXProfilePreferences"] as? Bool == true
-            ? priorWorkbench : legacy.merging(priorWorkbench) { _, workbench in workbench }
-        if standard.object(forKey: "monitorAppearance") == nil, let appearance = legacy["monitorAppearance"] as? String {
-            standard.set(appearance, forKey: "monitorAppearance")
-        }
+        // Only the Workbench 0.1.3 profile suite is eligible for a one-time upgrade.
+        let source = UserDefaults.standard.persistentDomain(forName: "com.clashfx.workbench.profiles") ?? [:]
         let subscriptionKeys = [
             "kRemoteConfigs",
             "kRemoteConfigUrl",
@@ -52,12 +45,10 @@ enum ProfilePreferences {
             }
         }
 
-        let legacySelectionKeys = legacy["kUserEnableiCloud"] as? Bool == true
-            ? [selectedConfigNameKey, selectedICloudConfigNameKey, selectedLocalConfigNameKey]
-            : [selectedLocalConfigNameKey, selectedConfigNameKey]
+        let selectionKeys = [selectedLocalConfigNameKey, selectedConfigNameKey]
         let availableProfiles = Set(ConfigManager.getConfigFilesList())
         let candidates = [defaults.string(forKey: selectedConfigNameKey), defaults.string(forKey: selectedLocalConfigNameKey)]
-            + legacySelectionKeys.map { source[$0] as? String }
+            + selectionKeys.map { source[$0] as? String }
         if let selected = candidates.compactMap({ $0 }).first(where: availableProfiles.contains) {
             for key in [selectedConfigNameKey, selectedLocalConfigNameKey] where defaults.object(forKey: key) == nil {
                 defaults.set(selected, forKey: key)

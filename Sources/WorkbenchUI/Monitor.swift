@@ -202,37 +202,6 @@ struct Controller: Sendable {
         return URLSession(configuration: config, delegate: LocalOnly(), delegateQueue: nil)
     }
 
-    static func candidates() -> [Controller] {
-        let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/clashwb")
-        let files = (try? FileManager.default.contentsOfDirectory(
-            at: folder, includingPropertiesForKeys: [.contentModificationDateKey]
-        )) ?? []
-        func modified(_ url: URL) -> Date {
-            (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-        }
-        return files.filter {
-            $0.lastPathComponent.hasPrefix(".enhanced_config.") ||
-            $0.lastPathComponent.hasPrefix(".runtime_config.") ||
-            $0.lastPathComponent == "config.yaml"
-        }.sorted { modified($0) > modified($1) }.compactMap { file in
-            guard let yaml = try? String(contentsOf: file, encoding: .utf8) else { return nil }
-            func scalar(_ key: String) -> String {
-                let prefix = key + ":"
-                guard let line = yaml.split(separator: "\n").first(where: { $0.hasPrefix(prefix) }) else { return "" }
-                let value = line.dropFirst(prefix.count).trimmingCharacters(in: .whitespacesAndNewlines)
-                if value.hasPrefix("\""), let decoded = try? JSONDecoder().decode(String.self, from: Data(value.utf8)) {
-                    return decoded
-                }
-                return value.trimmingCharacters(in: CharacterSet(charactersIn: "'"))
-            }
-            guard let url = URL(string: "http://" + scalar("external-controller")),
-                  let host = url.host, ["127.0.0.1", "[::1]", "::1", "localhost"].contains(host),
-                  url.port != nil, url.user == nil, url.password == nil, url.path.isEmpty,
-                  url.query == nil, url.fragment == nil else { return nil }
-            return Controller(base: url, secret: scalar("secret"))
-        }
-    }
-
     private func request(_ path: String) -> URLRequest {
         var request = URLRequest(url: base.appendingPathComponent(path))
         if !secret.isEmpty { request.setValue("Bearer " + secret, forHTTPHeaderField: "Authorization") }
@@ -313,12 +282,6 @@ struct Controller: Sendable {
         return Controller(base: address, secret: secret)
     }
 
-    static func connect() async -> Controller? {
-        for controller in candidates() {
-            if let _: Snapshot = try? await controller.get("connections") { return controller }
-        }
-        return nil
-    }
 }
 
 @MainActor final class Monitor: ObservableObject {
@@ -342,7 +305,7 @@ struct Controller: Sendable {
     init(host: WorkbenchHost? = nil) { self.host = host }
 
     private func connection() async -> Controller? {
-        guard let host else { return await Controller.connect() }
+        guard let host else { return nil }
         guard let endpoint = host.endpoint(), let candidate = Controller.direct(address: endpoint.address, secret: endpoint.secret),
               let _: Snapshot = try? await candidate.get("connections") else { return nil }
         return candidate
@@ -516,7 +479,7 @@ struct Dashboard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(["网络概览", "应用代理", "活跃连接", "配置"][page]).font(.system(size: 32, weight: .bold))
-                    Label(monitor.connected ? "代理引擎已连接" : "正在连接代理引擎",
+                    Label(monitor.connected ? "代理引擎已连接" : "代理引擎未连接",
                           systemImage: monitor.connected ? "circle.fill" : "circle.dashed")
                         .font(.subheadline)
                         .foregroundStyle(monitor.connected ? Color.green : Color.secondary)
@@ -1076,32 +1039,3 @@ private struct GroupEditor: View {
         }
     }
 }
-
-#if CHECK
-@main struct Check {
-    static func main() async throws {
-        guard let controller = await Controller.connect() else { throw URLError(.cannotConnectToHost) }
-        let connections: Snapshot = try await controller.get("connections")
-        let proxies: ProxyCatalog = try await controller.get("proxies")
-        print("连接接口正常，\(connections.connections?.count ?? 0) 条活跃连接。代理接口正常，\(proxies.proxies.count) 项。")
-        let (sample, continuation) = AsyncStream<Speed>.makeStream()
-        let reader = Task {
-            defer { continuation.finish() }
-            try await controller.stream { continuation.yield($0) }
-        }
-        defer { reader.cancel() }
-        for await value in sample {
-            print("实时流量接口正常，上传 \(value.up) B/s，下载 \(value.down) B/s。")
-            return
-        }
-        throw URLError(.cannotDecodeContentData)
-    }
-}
-#elseif WORKBENCH_STANDALONE
-@main struct ClashMonitor: App {
-    var body: some Scene {
-        Window("Clash Workbench", id: "dashboard") { WorkbenchDashboard() }
-            .defaultSize(width: 850, height: 690)
-    }
-}
-#endif

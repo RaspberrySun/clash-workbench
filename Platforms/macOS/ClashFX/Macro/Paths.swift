@@ -1,9 +1,7 @@
 import Darwin
 import Foundation
 
-let kClashFXConfigFolderPath = "\(NSHomeDirectory())/.config/clashfx/"
 let kConfigFolderPath = "\(NSHomeDirectory())/.config/clashwb/"
-let kLegacyConfigFolderPath = "\(NSHomeDirectory())/.config/clash/"
 
 let kDefaultConfigFilePath = "\(kConfigFolderPath)config.yaml"
 let kProfileMixinFileName = ".profile_mixin.yaml"
@@ -50,34 +48,12 @@ enum Paths {
         fileName == kProfileMixinFileName || fileName == kICloudProfileMixinFileName
     }
 
-    static func migrateFromLegacyIfNeeded() {
-        guard !isWorkbenchEdition else { return }
-        let fm = FileManager.default
-        var isDir: ObjCBool = true
-
-        guard !fm.fileExists(atPath: kConfigFolderPath, isDirectory: &isDir) else { return }
-        guard fm.fileExists(atPath: kLegacyConfigFolderPath, isDirectory: &isDir), isDir.boolValue else { return }
-
-        do {
-            try fm.copyItem(atPath: kLegacyConfigFolderPath, toPath: kConfigFolderPath)
-            NSLog("[Clash Workbench] Migrated config from %@ to %@", kLegacyConfigFolderPath, kConfigFolderPath)
-        } catch {
-            NSLog("[Clash Workbench] Config migration failed: %@", error.localizedDescription)
-        }
-    }
-
     static func prepareWorkbenchDirectory() throws {
-        guard isWorkbenchEdition else { return }
-        let applicationSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-        try prepareWorkbenchDirectory(
-            clashFXDirectory: URL(fileURLWithPath: kClashFXConfigFolderPath, isDirectory: true),
-            workbenchDirectory: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true),
-            oldSubscriptions: applicationSupport?.appendingPathComponent("Clash Monitor/Subscriptions", isDirectory: true)
-        )
+        try prepareWorkbenchDirectory(workbenchDirectory: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true))
     }
 
     static func prepareWorkbenchDirectory(
-        clashFXDirectory: URL,
+        importDirectory: URL? = nil,
         workbenchDirectory: URL,
         iCloudDocuments: URL? = nil,
         oldSubscriptions: URL? = nil
@@ -85,7 +61,7 @@ enum Paths {
         if try workbenchDirectoryExists(at: workbenchDirectory) { return }
 
         let destination = workbenchDirectory.resolvingSymlinksInPath().standardizedFileURL
-        for source in [clashFXDirectory, iCloudDocuments, oldSubscriptions].compactMap({ $0 }) {
+        for source in [importDirectory, iCloudDocuments, oldSubscriptions].compactMap({ $0 }) {
             guard !destination.pathComponents.starts(with: source.resolvingSymlinksInPath().standardizedFileURL.pathComponents) else {
                 throw CocoaError(.fileWriteInvalidFileName, userInfo: [NSURLErrorKey: workbenchDirectory])
             }
@@ -110,8 +86,8 @@ enum Paths {
             }
             try copyConfiguration(from: cloud, to: staging, root: .iCloud)
         }
-        if try itemType(at: clashFXDirectory) == .typeDirectory {
-            try copyConfiguration(from: clashFXDirectory, to: staging, root: .local)
+        if let importDirectory, try itemType(at: importDirectory) == .typeDirectory {
+            try copyConfiguration(from: importDirectory, to: staging, root: .local)
         }
         if let oldSubscriptions, try itemType(at: oldSubscriptions) == .typeDirectory {
             try copySubscriptions(from: oldSubscriptions, to: staging)

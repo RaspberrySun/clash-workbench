@@ -33,8 +33,7 @@ class ClashStatusTool {
 
             if !portCheckRetried {
                 portCheckRetried = true
-                Logger.log("checkPortConfig: retrying after killing stale processes...", level: .warning)
-                killStaleMihomoCore()
+                Logger.log("checkPortConfig: retrying the local configuration once", level: .warning)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                     ConfigManager.shared.isRunning = false
                     AppDelegate.shared.isConfigUpdating = false
@@ -59,21 +58,14 @@ class ClashStatusTool {
             let alert = NSAlert()
             alert.messageText = NSLocalizedString("Clash Workbench Start Error!", comment: "")
             alert.informativeText = detail
-            alert.addButton(withTitle: NSLocalizedString("Quit", comment: ""))
+            alert.addButton(withTitle: NSLocalizedString("OK", comment: ""))
             alert.addButton(withTitle: NSLocalizedString("Edit Config", comment: ""))
             DispatchQueue.main.async {
                 let ret = alert.runModal()
                 if ret == .alertSecondButtonReturn {
                     NSWorkspace.shared.openFile(configToOpen)
                 }
-                NSApp.terminate(nil)
             }
-        }
-    }
-
-    private static func killStaleMihomoCore() {
-        PrivilegedHelperManager.shared.helper()?.stopMihomoCore { _ in
-            Logger.log("checkPortConfig: stale mihomo_core cleanup attempted")
         }
     }
 

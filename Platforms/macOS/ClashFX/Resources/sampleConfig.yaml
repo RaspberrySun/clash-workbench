@@ -7,6 +7,8 @@
 ## 如果您不知道如何操作，请参阅 官方Github文档 https://dreamacro.github.io/clash/
 #---------------------------------------------------#
 
+mixed-port: 17890
+allow-lan: false
 mode: rule
 log-level: info
 

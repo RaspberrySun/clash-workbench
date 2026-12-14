@@ -36,6 +36,15 @@ enum PortConflictParser {
            let port = Int(error[range].dropFirst("port=".count)) {
             ports.append(port)
         }
+        if error.hasPrefix("Proxy port handoff timed out"),
+           let labels = try? NSRegularExpression(pattern: #"(\d{1,5})/(tcp|udp)\b"#, options: [.caseInsensitive]) {
+            let text = error as NSString
+            for match in labels.matches(in: error, range: NSRange(location: 0, length: text.length)) {
+                if let port = Int(text.substring(with: match.range(at: 1))), !ports.contains(port) {
+                    ports.append(port)
+                }
+            }
+        }
         if let bindFailure = try? NSRegularExpression(pattern: #":(\d+): bind: address already in use"#) {
             let text = error as NSString
             for match in bindFailure.matches(in: error, range: NSRange(location: 0, length: text.length)) {

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 native="$PWD/Platforms/macOS"
 output="$PWD/build-output"
 arch=${WORKBENCH_ARCH:-}
-release_version=${WORKBENCH_RELEASE_VERSION:-v0.1.4-preview}
+release_version=${WORKBENCH_RELEASE_VERSION:-v0.1.5-dev.1}
 team_id=${WORKBENCH_TEAM_ID:-UNSIGNED-WORKBENCH}
 if [ "$team_id" != UNSIGNED-WORKBENCH ] && ! printf '%s' "$team_id" | LC_ALL=C grep -Eq '^[A-Z0-9]{10}$'; then
     echo "WORKBENCH_TEAM_ID must be a 10-character Apple Team ID." >&2
@@ -23,7 +23,7 @@ case "$arch" in
     *) echo "Unsupported architecture: $arch" >&2; exit 2 ;;
 esac
 if ! xcodebuild -version >/dev/null 2>&1; then
-    echo "完整构建需要 Xcode。只有命令行工具时，可以运行 ./build.sh 构建独立面板。" >&2
+    echo "完整构建需要 Xcode。只有命令行工具时，可运行 swift build 验证原生组件。" >&2
     exit 1
 fi
 
@@ -44,7 +44,8 @@ checks=$(mktemp -d "$output/.state.XXXXXX")
 trap 'rm -rf "$checks"' EXIT
 swiftc "$native/ClashFX/Macro/Paths.swift" \
     "$native/ClashFX/General/Utils/RuntimeControlLease.swift" \
-    Sources/WorkbenchUI/WorkbenchUpdateChecker.swift Tests/WorkbenchState/main.swift \
+    "$native/ClashFX/General/Utils/HandoffDiagnostics.swift" \
+    Sources/WorkbenchRuntime/WorkbenchRuntime.swift Sources/WorkbenchUI/WorkbenchUpdateChecker.swift Tests/WorkbenchState/main.swift \
     -o "$checks/verify-state"
 "$checks/verify-state"
 rm -rf "$checks"

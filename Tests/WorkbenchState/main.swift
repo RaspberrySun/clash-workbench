@@ -25,7 +25,7 @@ func checkState() throws {
     }
     try Data("{}".utf8).write(to: subscriptions.appendingPathComponent(profile + ".json"))
     try fm.createSymbolicLink(at: old.appendingPathComponent("alias.yaml"), withDestinationURL: old.appendingPathComponent(profile))
-    try Paths.prepareWorkbenchDirectory(clashFXDirectory: old, workbenchDirectory: target, oldSubscriptions: subscriptions)
+    try Paths.prepareWorkbenchDirectory(importDirectory: old, workbenchDirectory: target, oldSubscriptions: subscriptions)
     for name in excluded + ["alias.yaml"] {
         precondition(!fm.fileExists(atPath: target.appendingPathComponent(name).path))
     }
@@ -35,11 +35,53 @@ func checkState() throws {
     precondition(fm.fileExists(atPath: target.appendingPathComponent(".profile_mixin.yaml").path))
     precondition(fm.fileExists(atPath: target.appendingPathComponent(".workbench-subscriptions/" + profile + ".json").path))
     try Data("modified".utf8).write(to: migrated)
-    try Paths.prepareWorkbenchDirectory(clashFXDirectory: old, workbenchDirectory: target)
+    try Paths.prepareWorkbenchDirectory(importDirectory: old, workbenchDirectory: target)
     let kept = try Data(contentsOf: migrated)
     let untouched = try Data(contentsOf: old.appendingPathComponent(profile))
     precondition(kept == Data("modified".utf8) && untouched == payload)
     precondition(Paths.dnsSnapshotURL.deletingLastPathComponent().lastPathComponent == "clashwb")
+
+    // A brand new installation must not inspect or import any neighbouring profile.
+    let local = root.appendingPathComponent("local")
+    let library = root.appendingPathComponent("Library")
+    try fm.createDirectory(at: library, withIntermediateDirectories: true)
+    try Paths.prepareWorkbenchDirectory(workbenchDirectory: local)
+    let cleanFiles = try fm.contentsOfDirectory(atPath: local.path)
+    precondition(cleanFiles.isEmpty)
+    func plan(dns: Bool = false, tunnel: Bool = false, known: Bool = false) -> WorkbenchRuntime.Launch {
+        WorkbenchRuntime.plan(home: local, library: library, pendingDNS: dns,
+                              tunnelRequested: tunnel, previouslyAuthorized: known)
+    }
+    precondition(plan() == .local)
+    precondition(plan(dns: true) == .verifyPreviousSession)
+    precondition(plan(tunnel: true) == .verifyPreviousSession)
+    precondition(plan(known: true) == .verifyPreviousSession)
+    let tools = library.appendingPathComponent("PrivilegedHelperTools")
+    try fm.createDirectory(at: tools, withIntermediateDirectories: true)
+    let unrelated = tools.appendingPathComponent("other.Helper")
+    try payload.write(to: unrelated)
+    precondition(plan() == .local)
+    for flag in [local.appendingPathComponent(".tun_dns_snapshot.json"),
+                 local.appendingPathComponent(".enhanced_config.test.yaml"),
+                 tools.appendingPathComponent(WorkbenchRuntime.helperID),
+                 tools.appendingPathComponent(WorkbenchRuntime.helperID + ".trust.plist"),
+                 tools.appendingPathComponent(WorkbenchRuntime.helperID + ".mihomo_core"),
+                 library.appendingPathComponent("LaunchDaemons/" + WorkbenchRuntime.helperID + ".plist")] {
+        try fm.createDirectory(at: flag.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try payload.write(to: flag)
+        precondition(plan() == .verifyPreviousSession)
+        try fm.removeItem(at: flag)
+        precondition(plan() == .local)
+    }
+    let broken = tools.appendingPathComponent(WorkbenchRuntime.helperID)
+    try fm.createSymbolicLink(at: broken, withDestinationURL: local.appendingPathComponent("absent"))
+    precondition(plan() == .verifyPreviousSession)
+    try fm.removeItem(at: broken)
+    let busy = PortConflictParser.ports(in: "Proxy port handoff timed out before bind readiness was confirmed for 17890/tcp, 17890/udp, 7890/tcp.")
+    precondition(busy == [17890, 7890])
+    precondition(WorkbenchRuntime.State.portsBusy(busy).notice?.contains("17890") == true)
+    precondition(WorkbenchRuntime.State.running.notice == nil)
+    print("Clean start, no implicit import, recovery journals, helper ownership and port conflicts passed.")
 
     let lock = root.appendingPathComponent("locks/runtime.lock")
     let first = RuntimeControlLease(lockURL: lock)

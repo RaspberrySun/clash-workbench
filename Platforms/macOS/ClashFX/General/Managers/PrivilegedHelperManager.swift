@@ -68,7 +68,27 @@ class PrivilegedHelperManager {
 
     // MARK: - Public
 
-    func checkInstall() {
+    private var pendingAuthorization: (() -> Void)?
+
+    // Do not queue multiple or stale mode changes behind an administrator prompt.
+    func requestAuthorization(then action: @escaping () -> Void) {
+        guard AppDelegate.shared.ownsRuntimeControl, pendingAuthorization == nil else { return }
+        if isHelperCheckFinished.value { action(); return }
+        cancelInstallCheck = false
+        pendingAuthorization = action
+        checkInstall()
+    }
+
+    private func finishAuthorization(_ ready: Bool) {
+        let resume = pendingAuthorization
+        pendingAuthorization = nil
+        guard ready else { return }
+        UserDefaults.standard.set(true, forKey: "workbenchHelperWasAuthorized")
+        isHelperCheckFinished.accept(true)
+        if let resume { DispatchQueue.main.async { resume() } }
+    }
+
+    private func checkInstall() {
         guard AppDelegate.shared.ownsRuntimeControl else { return }
         Logger.log("checkInstall", level: .debug)
         getHelperStatus { [weak self] status in
@@ -104,8 +124,9 @@ class PrivilegedHelperManager {
                     }
                 }
             case .installed:
-                self.isHelperCheckFinished.accept(true)
+                self.finishAuthorization(true)
             case .unresponsive:
+                self.finishAuthorization(false)
                 // A lost reply does not prove the daemon or its core is gone.
                 // Reinstalling here can strand the old core and its cache lock.
                 self.resetConnection()
@@ -131,6 +152,7 @@ class PrivilegedHelperManager {
         let settlement = ManagedOperationSettlement<Bool> { [weak self] ready in
             DispatchQueue.main.async {
                 if ready {
+                    UserDefaults.standard.set(true, forKey: "workbenchHelperWasAuthorized")
                     self?.isHelperCheckFinished.accept(true)
                 }
                 completion(ready)
@@ -681,9 +703,10 @@ class PrivilegedHelperManager {
 
 extension PrivilegedHelperManager {
     private func notifyInstall() {
-        guard showInstallHelperAlert() else { exit(0) }
+        guard showInstallHelperAlert() else { finishAuthorization(false); return }
 
         if cancelInstallCheck {
+            finishAuthorization(false)
             return
         }
 
@@ -701,6 +724,7 @@ extension PrivilegedHelperManager {
                     self?.checkInstall()
                 }
             } else if !installed {
+                finishAuthorization(false)
                 NSAlert.alert(with: NSLocalizedString("Helper installation failed. Please try again or check the logs.", comment: ""))
             }
             return
@@ -712,6 +736,7 @@ extension PrivilegedHelperManager {
                 DispatchQueue.main.async {
                     guard let self, !self.cancelInstallCheck else { return }
                     if let error {
+                        self.finishAuthorization(false)
                         Logger.log("Failed to install approved helper core trust: \(error)", level: .error)
                         NSAlert.alert(with: error)
                         return
@@ -733,6 +758,7 @@ extension PrivilegedHelperManager {
             if installed, !cancelInstallCheck {
                 checkInstall()
             } else if !installed {
+                finishAuthorization(false)
                 NSAlert.alert(with: NSLocalizedString("Helper installation failed. Please try again or check the logs.", comment: ""))
             }
             return
@@ -740,9 +766,7 @@ extension PrivilegedHelperManager {
 
         result.alertAction()
         NSAlert.alert(with: result.alertContent)
-        if !cancelInstallCheck {
-            checkInstall()
-        }
+        finishAuthorization(false)
     }
 
     private func showInstallHelperAlert() -> Bool {
@@ -755,18 +779,8 @@ extension PrivilegedHelperManager {
         } else {
             alert.addButton(withTitle: NSLocalizedString("Install", comment: ""))
         }
-        alert.addButton(withTitle: NSLocalizedString("Quit", comment: ""))
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
-        switch alert.runModal() {
-        case .alertFirstButtonReturn:
-            return true
-        case .alertThirdButtonReturn:
-            cancelInstallCheck = true
-            Logger.log("cancelInstallCheck = true", level: .error)
-            return true
-        default:
-            return false
-        }
+        return alert.runModal() == .alertFirstButtonReturn
     }
 }
 

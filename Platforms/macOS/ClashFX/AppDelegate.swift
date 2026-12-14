@@ -19,6 +19,7 @@ import SystemConfiguration
 import Yams
 import SwiftUI
 import WorkbenchUI
+import WorkbenchRuntime
 
 let statusItemLengthWithSpeed: CGFloat = 65
 
@@ -571,6 +572,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     )
     private let startupCoreRecovery = StartupCoreRecoveryController()
 
+    private var workbenchState: WorkbenchRuntime.State = .starting
     private var runtimeControlLease: RuntimeControlLease?
     private var runtimeLaunchBlocked = true
     private var wakeSystemProxyRecoveryRequested = false
@@ -584,8 +586,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private static func competingRuntimePID() -> Int32? {
         let ownPID = ProcessInfo.processInfo.processIdentifier
-        let identifiers = Set(["com.clashfx.app", Bundle.main.bundleIdentifier ?? "io.github.raspberrysun.clashworkbench"])
-        return identifiers.flatMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0) }
+        return NSRunningApplication.runningApplications(withBundleIdentifier: WorkbenchRuntime.bundleID)
             .first { $0.processIdentifier != ownPID && !$0.isTerminated }?.processIdentifier
     }
 
@@ -755,10 +756,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 rejectRuntimeLaunch(message: NSLocalizedString("Could not prepare the Workbench configuration directory.", comment: "") + "\n\n" + error.localizedDescription)
                 return
             }
-            ProfilePreferences.migrateLegacyPreferencesIfNeeded()
+            ProfilePreferences.upgradeWorkbenchPreferencesIfNeeded()
             failLaunchProtect()
-        } else {
-            Paths.migrateFromLegacyIfNeeded()
         }
         Logger.log("applicationDidFinishLaunching")
         Logger.log("Appversion: \(AppVersionUtil.currentVersion) \(AppVersionUtil.currentBuild)")
@@ -829,9 +828,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             AutoUpgradeManager.shared.setupCheckForUpdatesMenuItem(checkForUpdateMenuItem)
         }
         installLabHelpMenuItems()
-        // install proxy helper
+        // Ordinary local operation requires no system service.
         _ = ClashResourceManager.check()
-        PrivilegedHelperManager.shared.checkInstall()
         ConfigFileManager.copySampleConfigIfNeed()
 
         // PFMoveToApplicationsFolderIfNecessary() — disabled: App Translocation breaks path detection for ad-hoc signed builds
@@ -967,6 +965,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func finishConfigUpdate(transactionID: UUID, error: ErrorString?) {
         guard configUpdateTransaction.finish(id: transactionID) else { return }
         clearRuntimeTransitionStatus(id: transactionID)
+        if error == nil && ConfigManager.shared.isRunning {
+            workbenchState = .running
+        } else if let error, !ConfigManager.shared.isRunning || confirmedRuntimeProfileName == nil {
+            let ports = PortConflictParser.ports(in: error)
+            workbenchState = ports.isEmpty ? .failed : .portsBusy(ports)
+        }
         let completion = activeConfigUpdateCompletion
         activeConfigUpdateCompletion = nil
         isConfigUpdating = false
@@ -1333,17 +1337,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         remoteConfigAutoupdateMenuItem.state = RemoteConfigManager.autoUpdateEnable ? .on : .off
 
-        if !PrivilegedHelperManager.shared.isHelperCheckFinished.value {
-            proxySettingMenuItem.target = nil
-            PrivilegedHelperManager.shared.isHelperCheckFinished
-                .filter { $0 }
-                .take(1)
-                .observe(on: MainScheduler.instance)
-                .subscribe { [weak self] _ in
-                    guard let self = self else { return }
-                    self.proxySettingMenuItem.target = self
-                }.disposed(by: disposeBag)
-        }
+        // The menu itself is an entry point for on-demand authorization.
+        proxySettingMenuItem.target = self
     }
 
     private func prepareStartupProxyRecoveryIfNeeded() {
@@ -4334,7 +4329,9 @@ extension AppDelegate {
                         canToggleSystemProxy: canToggle && self?.proxySettingMenuItem.isEnabled == true,
                         running: local && ConfigManager.shared.isRunning && !coreChanging,
                         configuration: ConfigManager.selectConfigName,
-                        updateVersion: self?.workbenchUpdateMonitor?.availableVersion
+                        updateVersion: self?.workbenchUpdateMonitor?.availableVersion,
+                        runtimeNotice: self?.workbenchState.notice,
+                        canRetry: canToggle && self?.workbenchState != .recovering
                     )
                 },
                 perform: { [weak self] action in
@@ -4343,6 +4340,7 @@ extension AppDelegate {
                     case .toggleEnhancedMode: self.actionToggleEnhancedMode(nil)
                     case .toggleSystemProxy: self.actionSetSystemProxy(nil)
                     case .reloadConfiguration: self.updateConfig()
+                    case .retryRuntime: self.retryWorkbenchRuntime()
                     case .editConfiguration: self.actionOpenConfigEditor(self)
                     case .editCustomRules: self.actionOpenProfileMixinEditor(self)
                     case .manageSubscriptions: ClashWindowController<RemoteConfigViewController>.create().showWindow(self)
@@ -4396,12 +4394,46 @@ extension AppDelegate {
         }
     }
 
+    private func retryWorkbenchRuntime() {
+        guard ownsRuntimeControl, !isTerminating, !isRestarting, !isConfigUpdating,
+              !isEnhancedModeTransitionInProgress, RemoteControlManager.selectConfig == nil else { return }
+        if !didCompleteStaleEnhancedCoreCleanup {
+            guard authorizeWorkbenchIfNeeded(.recover) else { return }
+            retryStartupCoreHandoff(resetRecoveryBudget: true)
+        } else {
+            workbenchState = .starting
+            loadInitialConfigurationAfterCoreCleanup()
+        }
+    }
+
+    /// Resume only the user's original operation and only in its original local session.
+    private func authorizeWorkbenchIfNeeded(_ action: WorkbenchRuntime.PrivilegedAction) -> Bool {
+        let manager = PrivilegedHelperManager.shared
+        guard !manager.isHelperCheckFinished.value else { return true }
+        guard ownsRuntimeControl, !isTerminating, !isRestarting, RemoteControlManager.selectConfig == nil else { return false }
+        let scope = runtimeCoreSessionID
+        let profile = ConfigManager.selectConfigName
+        let generation = enhancedModeGeneration
+        manager.requestAuthorization { [weak self] in
+            guard let self, self.ownsRuntimeControl, !self.isTerminating, !self.isRestarting,
+                  self.runtimeCoreSessionID == scope, self.enhancedModeGeneration == generation,
+                  ConfigManager.selectConfigName == profile, RemoteControlManager.selectConfig == nil else { return }
+            switch action {
+            case .systemProxy: self.actionSetSystemProxy(nil)
+            case .tunnel: self.actionToggleEnhancedMode(nil)
+            case .recover: self.retryStartupCoreHandoff(resetRecoveryBudget: true)
+            }
+        }
+        return false
+    }
+
     @IBAction func actionToggleEnhancedMode(_ sender: NSMenuItem?) {
         guard ownsRuntimeControl, !isEnhancedModeTransitionInProgress, !isConfigUpdating,
               !ProxyGroupSelectionController.isAnyOperationInProgress,
               !isTerminating, !isRestarting else { return }
         if retryAutomaticRecoveryIfNeeded() { return }
         guard !isConfigUpdateQueued else { return }
+        guard authorizeWorkbenchIfNeeded(.tunnel) else { return }
         if startupCoreHandoffRetryAvailable, !ConfigManager.shared.isRunning {
             retryStartupCoreHandoff(resetRecoveryBudget: true)
             return
@@ -4817,6 +4849,12 @@ extension AppDelegate {
               !isOutboundModeChangeInFlight, outboundModeChangeQueue.isEmpty,
               !isTerminating, !isRestarting,
               RemoteControlManager.selectConfig == nil else { return }
+        if enabled && !PrivilegedHelperManager.shared.isHelperCheckFinished.value {
+            PrivilegedHelperManager.shared.requestAuthorization { [weak self] in
+                self?.applyClaudeProxyLock(enabled: enabled, target: target)
+            }
+            return
+        }
         let change = ClaudeLockChange(enabled: enabled, target: target,
                                       generation: enhancedModeGeneration)
         invalidateProxyInteractionScope(reason: "Claude Proxy Lock change")
@@ -7595,6 +7633,22 @@ extension AppDelegate {
             return
         }
 
+        // Only a clean Workbench home with no privileged session can take this path.
+        // An installed but unreachable helper still goes through the normal recovery protocol.
+        if isWorkbenchEdition, ownsRuntimeControl, !isTerminating, !isRestarting,
+           !ConfigManager.shared.isEnhancedModeActive, enhancedModeOwnershipBlock == nil,
+           WorkbenchRuntime.plan(
+               home: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true),
+               pendingDNS: hasSavedDNSInfo,
+               tunnelRequested: Settings.enhancedMode || Settings.claudeProxyLockEnabled,
+               previouslyAuthorized: UserDefaults.standard.bool(forKey: "workbenchHelperWasAuthorized")
+           ) == .local {
+            didCompleteStaleEnhancedCoreCleanup = true
+            Logger.log("[Workbench] local startup, no prior privileged session")
+            completion(.confirmedAbsent)
+            return
+        }
+        workbenchState = .recovering
         let finishAttempt: (StartupCoreCleanupEvidence) -> Void = { [weak self] evidence in
             guard let self = self else {
                 completion(.unknown)
@@ -7759,6 +7813,7 @@ extension AppDelegate {
         guard !isTerminating, !ConfigManager.shared.isEnhancedModeActive else { return }
         guard StartupCoreHandoffPolicy.mayStartBuiltInCore(after: evidence) else {
             startupCoreHandoffRetryAvailable = true
+            workbenchState = .needsRecovery
             Logger.log(
                 "Startup core cleanup could not verify stale-core exit (\(evidence)); keeping built-in core stopped",
                 level: .error
@@ -7772,6 +7827,7 @@ extension AppDelegate {
         }
 
         startupCoreRecovery.cancel()
+        workbenchState = .starting
         startupCoreHandoffRetryAvailable = false
         startupHelperRecoveryDisposable?.dispose()
         startupHelperRecoveryDisposable = nil
@@ -7847,7 +7903,12 @@ extension AppDelegate {
                     self.fenceFailedBuiltInRecovery()
                     Logger.log("[Startup Configuration] stage=failed outcome=blocked baseline_kind=startup listeners=suspended", level: .error)
                 }
-                UpdateConfigAction.showError(text: error, configName: profile)
+                if self.isWorkbenchEdition {
+                    let ports = PortConflictParser.ports(in: error)
+                    self.workbenchState = ports.isEmpty ? .failed : .portsBusy(ports)
+                } else {
+                    UpdateConfigAction.showError(text: error, configName: profile)
+                }
             }
         }
     }
@@ -8296,6 +8357,7 @@ extension AppDelegate {
     @IBAction func actionSetSystemProxy(_ sender: Any?) {
         guard ownsRuntimeControl, claudeLockChange == nil, !isConfigUpdating,
               !isEnhancedModeTransitionInProgress, !userSystemProxyChangeInProgress else { return }
+        guard authorizeWorkbenchIfNeeded(.systemProxy) else { return }
         if systemProxyAutoRecovery.isSuspended, ConfigManager.shared.proxyPortAutoSet,
            !ConfigManager.shared.proxyShouldPaused.value {
             resetSystemProxyAutoRecovery()

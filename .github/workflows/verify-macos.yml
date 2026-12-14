@@ -54,6 +54,9 @@ jobs:
           WORKBENCH_ARCH: ${{ matrix.arch }}
           WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.5-dev.1' }}
         run: ./build-workbench.sh
+      - name: Check packaged Workbench without an installed helper or another client
+        timeout-minutes: 3
+        run: python3 scripts/verify-standalone-launch.py "build-output/Clash Workbench.app"
       - name: Package verified build
         env:
           WORKBENCH_ARCH: ${{ matrix.arch }}

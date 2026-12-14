@@ -6,7 +6,13 @@
 
 Clash Workbench 是一款独立的原生 macOS 代理客户端，内置 Mihomo。主窗口和菜单栏共用同一套系统代理、TUN 和配置管理功能。
 
-## 下载
+## 独立运行开发版
+
+本分支的 0.1.5-dev.1 将内核、配置、订阅与菜单栏集成到同一个 Workbench 应用。全新安装可直接运行普通代理，默认只在本机监听 17890 端口。首次启用系统代理或 TUN 时再按需授权 Workbench Helper。若之前的隧道或 DNS 状态仍待确认，先完成恢复检查。
+
+从分支构建的 Artifacts 下载对应处理器的安装包。下方链接保留已发布的历史版本。
+
+## 已发布版本
 
 **系统要求** · macOS 13 或更新版本。打开 ** → 关于本机**，查看「芯片」或「处理器」。
 
@@ -19,7 +25,7 @@ Clash Workbench 是一款独立的原生 macOS 代理客户端，内置 Mihomo�
 
 1. 解压对应的 ZIP，将 **Clash Workbench.app** 拖到「应用程序」。
 2. 先退出旧版和其他正在接管系统代理或 TUN 的客户端。运行 Workbench 无需安装其他客户端。
-3. 首次启动时，如果还没有 `~/.config/clashwb`，Workbench 会从 `~/.config/clashfx` 复制本机配置和分流规则，并尝试导入已有订阅及节点选择。已有的 Workbench 目录不会被覆盖。仅存于 iCloud 的配置需先下载，再手动导入。YAML 中的绝对路径保持原样。
+3. 开发版只使用 `~/.config/clashwb`，保留 Workbench 原有配置。在「配置」中导入本地 YAML 或添加订阅。
 4. 使用系统代理或 TUN 时，macOS 可能要求授权安装新的 **Clash Workbench Helper**。新版使用独立的应用标识、后台服务和 DNS 恢复记录，不会移除旧版服务。
 
 全新安装时，可在「配置」页导入 Clash YAML，或在订阅管理中添加订阅。

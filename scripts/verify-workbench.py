@@ -54,6 +54,15 @@ def verify_policy(info, helper, daemon, team):
 def check_sources():
     verify_policy(plist(APP / "Info.plist"), plist(HELPER / "Helper-Info.plist"),
                   plist(HELPER / "Helper-Launchd.plist"), "$(WORKBENCH_TEAM_ID)")
+    delegate = (APP / "AppDelegate.swift").read_text()
+    paths = (APP / "Macro/Paths.swift").read_text()
+    preferences = (APP / "General/Managers/ConfigManager.swift").read_text()
+    for token in ['"com.clashfx.app"', '/.config/clashfx/', '/Applications/ClashFX.app']:
+        check(token not in delegate + paths + preferences, "Foreign runtime dependency: " + token)
+    check("PrivilegedHelperManager.shared.checkInstall()" not in delegate, "Eager helper installation")
+    check("WorkbenchRuntime.plan(" in delegate and "authorizeWorkbenchIfNeeded" in delegate, "Runtime gate")
+    monitor = (ROOT / "Sources/WorkbenchUI/Monitor.swift").read_text()
+    check("Controller.connect()" not in monitor and "func candidates()" not in monitor, "Unowned controller discovery")
     project = (BASE / "ClashFX.xcodeproj/project.pbxproj").read_text()
     for setting in ["PRODUCT_NAME = ClashWorkbench;", "PRODUCT_MODULE_NAME = ClashWorkbench;",
                     "PRODUCT_BUNDLE_IDENTIFIER = " + CLIENT + ";", "CREATE_INFOPLIST_SECTION_IN_BINARY = YES;"]:
