@@ -201,6 +201,9 @@ struct ProfileStore {
         try data.write(to: input)
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/ruby")
+        // Finder can launch a GUI without a locale. Ruby then parses the -e
+        // source as US-ASCII even if the input YAML is valid UTF-8.
+        process.environment = ["PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8", "LC_ALL": "en_US.UTF-8"]
         process.arguments = ["-e", script]
         process.standardInput = try FileHandle(forReadingFrom: input)
         process.standardError = FileHandle.nullDevice

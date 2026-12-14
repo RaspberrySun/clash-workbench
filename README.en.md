@@ -6,7 +6,7 @@
 
 Clash Workbench is a standalone native macOS proxy client with the Mihomo core built in. The main window and menu bar share system proxy, TUN, and profile controls.
 
-## Independent runtime in 0.1.5-dev.1
+## Independent runtime in 0.1.5-dev.2
 
 This branch integrates the engine, menu bar, subscriptions, and profiles into a single application. A fresh install listens locally on port 17890. Workbench requests its own helper for system proxy or TUN operations. Unresolved tunnel and DNS state still requires verified recovery. Download the branch artifacts from Actions.
 

@@ -27,6 +27,8 @@ jobs:
             Sources/WorkbenchUI/WorkbenchUpdateChecker.swift Tests/WorkbenchState/main.swift \
             -o "$RUNNER_TEMP/workbench-state"
           "$RUNNER_TEMP/workbench-state"
+      - name: Verify profile previews under an ASCII parent locale
+        run: LC_ALL=C LANG=C swift test --filter ProfileEncodingTests
       - name: Exercise native handoff and recovery with local fixtures
         working-directory: Platforms/macOS
         run: |
