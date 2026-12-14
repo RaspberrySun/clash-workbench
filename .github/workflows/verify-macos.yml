@@ -71,8 +71,8 @@ jobs:
     if: >-
       startsWith(github.ref, 'refs/tags/v') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-       github.event.before == '1a9d5d263125539829ac594dd0c2644d5d2844ad' &&
-       github.event.head_commit.message == 'Release standalone Clash Workbench v0.1.4-preview')
+       github.event.before == '27e717ccddc66f3a784e3b2f26914d7d824c158a' &&
+       github.event.head_commit.message == 'Fix the migration test fixture for v0.1.4-preview')
     needs: build
     runs-on: ubuntu-24.04
     permissions:

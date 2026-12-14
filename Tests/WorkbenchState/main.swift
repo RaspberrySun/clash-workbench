@@ -1,10 +1,10 @@
 import Foundation
 
 // Paths is compiled without the UI, user preferences or a live iCloud container.
-private struct Flag { let value = false }
+struct Flag { let value = false }
 struct ICloudManager {
     static let shared = ICloudManager()
-    fileprivate let useiCloud = Flag()
+    let useiCloud = Flag()
 }
 
 func checkState() throws {
