@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 import AppKit
 
-struct Speed: Decodable {
+struct Speed: Decodable, Sendable {
     let up: Int64
     let down: Int64
     static let zero = Speed(up: 0, down: 0)
@@ -257,13 +257,21 @@ struct Controller: Sendable {
         try validate(response)
     }
 
-    func stream(_ onSpeed: (Speed) -> Void) async throws {
+    // The network stream runs off the main actor. Publishing here without an
+    // actor hop can deadlock SwiftUI against the concurrent snapshot update.
+    func stream(_ onSpeed: @MainActor @Sendable (Speed) -> Void) async throws {
         let (bytes, response) = try await Self.trafficSession.bytes(for: request("traffic"))
         try validate(response)
-        for try await line in bytes.lines {
+        try await Self.consumeTraffic(bytes.lines, onSpeed: onSpeed)
+    }
+
+    static func consumeTraffic<Lines: AsyncSequence>(
+        _ lines: Lines, onSpeed: @MainActor @Sendable (Speed) -> Void
+    ) async throws where Lines.Element == String {
+        for try await line in lines {
             try Task.checkCancellation()
             if let speed = try? JSONDecoder().decode(Speed.self, from: Data(line.utf8)) {
-                onSpeed(speed)
+                await onSpeed(speed)
             }
         }
     }
@@ -405,9 +413,10 @@ struct Controller: Sendable {
             let traffic = Task {
                 while !Task.isCancelled {
                     do {
-                        try await controller.stream { speed in
-                            history.append(Sample(speed: speed))
-                            if history.count > 60 { history.removeFirst() }
+                        try await controller.stream { [weak self] speed in
+                            guard let self, !Task.isCancelled else { return }
+                            self.history.append(Sample(speed: speed))
+                            if self.history.count > 60 { self.history.removeFirst() }
                         }
                     } catch {}
                     if !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
