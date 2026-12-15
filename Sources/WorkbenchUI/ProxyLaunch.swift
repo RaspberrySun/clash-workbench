@@ -174,13 +174,13 @@ enum ChatGPTRoute: Equatable {
         }
     }
 
-    private func guidance(_ status: WorkbenchHost.Status) -> String {
+    private func guidance(_ status: WorkbenchHost.Status) -> String? {
         if pending != nil { return "请在 60 秒内保存工作并按 ⌘Q 退出 ChatGPT。退出后仅重开一次，离开概览可取消。" }
         let flows = connections ?? []
         switch ChatGPTRoute.classify(flows, workOnly: true) {
         case .blocked: return "Work 的连接被规则拒绝。请在「连接」中检查 Work 的分流规则。"
         case .direct: return "Work 正在直连。请检查分流规则，确保 Work 使用可用的代理节点。"
-        case .observed: return "已看到 ChatGPT 的 Work 流量经过代理。请在 Work 中确认能否发送消息。"
+        case .observed: return nil
         case .unknown: break
         }
         if let message { return message }
@@ -189,7 +189,7 @@ enum ChatGPTRoute: Equatable {
         case .direct: return "当前有 ChatGPT 连接命中 DIRECT。若 Work 一直重连，请在「连接」核对规则并选择可用代理。"
         case .observed, .unknown: break
         }
-        if status.enhancedMode { return "TUN 已开启，可从 Dock 正常启动。暂未识别到 Work 流量，请打开 Work 会话确认。" }
+        if status.enhancedMode { return nil }
         if let instance = chatInstance {
             if !instance.isEmpty && instance == launchedInstance {
                 return "本次已传入代理参数。请在 Work 中确认连接，从 Dock 再次启动时需重新选择代理方式。"
@@ -222,8 +222,10 @@ enum ChatGPTRoute: Equatable {
                         .accessibilityLabel("隐藏 ChatGPT 提示")
                 }
             }.disabled(busy)
-            Text(guidance(status)).font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let text = guidance(status) {
+                Text(text).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .alert("从 Dock 启动时使用 TUN？", isPresented: $showTunnelChoice) {
             Button("取消", role: .cancel) {}
