@@ -537,7 +537,7 @@ struct Dashboard: View {
         let count = app.map { monitor.appHistory.last?.counts[$0] ?? 0 } ?? (monitor.snapshot?.connections?.count ?? 0)
         return ScrollView {
         VStack(alignment: .leading, spacing: 16) {
-            if let host { NativeControls(host: host, surface: surface) }
+            if let host { NativeControls(host: host, surface: surface, connections: monitor.snapshot?.connections) }
             EgressCard(lookup: egress, surface: surface, accent: downloadColor)
             if monitor.connected {
             HStack(spacing: 12) {

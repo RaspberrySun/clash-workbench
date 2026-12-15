@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -70,19 +71,205 @@ struct LocalLaunchProxy: Decodable, Equatable, Sendable {
     }
 }
 
+/// The controller can only see flows it received. Absence, a browser tab,
+/// or a successful HTTP probe cannot establish the desktop Work session state.
+enum ChatGPTRoute: Equatable {
+    case unknown, observed, direct, blocked
+
+    static func classify(_ flows: [Connection]) -> Self {
+        var result = Self.unknown
+        for flow in flows {
+            guard let name = flow.metadata.host?.lowercased(),
+                  ["ws.chatgpt.com", "chatgpt.com"].contains(name),
+                  let chain = flow.chains, !chain.isEmpty else { continue }
+            let desktop = flow.application.name.lowercased() == "chatgpt"
+            guard desktop else { continue }
+            if chain.contains("REJECT") || chain.contains("REJECT-DROP") { return .blocked }
+            if chain.contains("DIRECT") { result = .direct }
+            else if result == .unknown { result = .observed }
+        }
+        return result
+    }
+}
+
 @MainActor struct ProxyLaunchPanel: View {
     let host: WorkbenchHost
     let surface: Color
+    var overview: WorkbenchHost.Status? = nil
+    var connections: [Connection]? = nil
     @State private var message: String?
     @State private var busy = false
     @AppStorage("WorkbenchLastExplicitProxyAppID") private var lastID = ""
+    @AppStorage("WorkbenchChatGPTGuideVisible") private var showGuide = true
+    @AppStorage("WorkbenchChatGPTLaunchInstance") private var launchedInstance = ""
+    @State private var chatURL: URL?
+    @State private var chatInstance: String?
+    @State private var showTunnelChoice = false
+    @State private var pending: PendingLaunch?
+
+    private struct PendingLaunch: Identifiable {
+        let id = UUID()
+        let app: URL
+        let bundleID: String
+        let endpoint: WorkbenchHost.Endpoint
+        let profile: String
+        let original: NSRunningApplication
+        let deadline = Date().addingTimeInterval(60)
+    }
+
+    private static let chatIDs = ["com.openai.chat", "com.openai.chatgpt", "com.openai.codex"]
+
+    private static func isChat(_ url: URL, id: String) -> Bool {
+        url.lastPathComponent.lowercased() == "chatgpt.app" && chatIDs.contains(id.lowercased())
+    }
+
+    private static func instance(_ app: NSRunningApplication) -> String {
+        guard let date = app.launchDate else { return "" }
+        return "\(app.processIdentifier)@\(date.timeIntervalSince1970)"
+    }
+
+    private func refreshChat() {
+        guard overview != nil, showGuide else { return }
+        for id in Self.chatIDs {
+            let running = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+                .first { !$0.isTerminated }
+            guard let url = running?.bundleURL ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: id),
+                  Self.isChat(url, id: id), Bundle(url: url)?.bundleIdentifier?.lowercased() == id else { continue }
+            let next = running.map { Self.instance($0) }
+            if next != chatInstance && !busy { message = nil }
+            chatURL = url
+            chatInstance = next
+            return
+        }
+        chatURL = nil
+        chatInstance = nil
+    }
 
     private var savedApp: URL? {
         guard !lastID.isEmpty else { return nil }
         return NSWorkspace.shared.urlForApplication(withBundleIdentifier: lastID)
     }
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        if let status = overview {
+            if showGuide {
+                Group {
+                    if let url = chatURL { guide(url, status: status) }
+                    else { Color.clear.frame(height: 0) }
+                }
+                .onAppear { refreshChat() }
+                .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in refreshChat() }
+                .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in refreshChat() }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refreshChat() }
+                .task(id: pending?.id) { if let request = pending { await waitForQuit(request) } }
+                .onDisappear { pending = nil }
+            }
+        } else {
+            launchPanel
+        }
+    }
+
+    private func guidance(_ status: WorkbenchHost.Status) -> String {
+        if pending != nil { return "请在 60 秒内保存工作并按 ⌘Q 退出 ChatGPT。退出后仅重开一次，离开概览可取消。" }
+        switch ChatGPTRoute.classify(connections ?? []) {
+        case .blocked: return "当前有 ChatGPT 连接被规则拒绝。请先检查分流规则，打开 TUN 也会执行这些规则。"
+        case .direct: return "当前有 ChatGPT 连接命中 DIRECT。若 Work 一直重连，请在「连接」核对规则并选择可用代理。"
+        case .observed: return "已在引擎中看到 ChatGPT 流量。请在 Work 里确认会话可用。"
+        case .unknown: break
+        }
+        if let message { return message }
+        if status.enhancedMode { return "TUN 已开启。可从 Dock 启动，若 Work 仍重连，请检查「连接」里的规则和代理节点。" }
+        if let instance = chatInstance {
+            if !instance.isEmpty && instance == launchedInstance {
+                return "本次已传入代理参数。请在 Work 中确认连接，从 Dock 再次启动时需重新选择代理方式。"
+            }
+            return "当前进程的代理参数未确认。若 Work 一直重连，可选择下方操作，再按 ⌘Q 退出 ChatGPT。"
+        }
+        return "Work 长连接可能不跟随系统代理。使用内网 VPN 时，建议从此处启动 ChatGPT，保留现有网络设置。"
+    }
+
+    private func guide(_ url: URL, status: WorkbenchHost.Status) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Divider()
+            HStack {
+                Label("ChatGPT 与 Work", systemImage: "network").font(.headline)
+                Spacer()
+                if pending != nil {
+                    Button("取消等待") { pending = nil; message = nil }
+                } else {
+                    if chatInstance == nil {
+                        Button("通过代理启动 ChatGPT") { launch(url) }.buttonStyle(.borderedProminent)
+                    } else {
+                        Button("等我退出后用代理重开") { arm(url) }
+                    }
+                    if !status.enhancedMode {
+                        Button("从 Dock 使用…") { showTunnelChoice = true }
+                            .disabled(!status.canToggleEnhancedMode)
+                    }
+                    Button { showGuide = false } label: { Image(systemName: "xmark") }
+                        .buttonStyle(.plain).help("隐藏，可在「应用代理」中恢复")
+                        .accessibilityLabel("隐藏 ChatGPT 提示")
+                }
+            }.disabled(busy)
+            Text(guidance(status)).font(.callout).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .alert("从 Dock 启动时使用 TUN？", isPresented: $showTunnelChoice) {
+            Button("取消", role: .cancel) {}
+            Button("开启 TUN") {
+                let current = host.status()
+                guard current.running, !current.enhancedMode, current.canToggleEnhancedMode else { return }
+                message = nil
+                host.perform(.toggleEnhancedMode)
+            }
+        } message: {
+            Text("TUN 会接管整机路由和 DNS，可能需要管理员授权，并影响内网 VPN。使用公司 VPN 时建议取消，改用单应用代理。开启后仍按当前分流规则转发。")
+        }
+    }
+
+    private func arm(_ url: URL) {
+        guard !busy, pending == nil, let id = Bundle(url: url)?.bundleIdentifier, Self.isChat(url, id: id),
+              let original = NSRunningApplication.runningApplications(withBundleIdentifier: id)
+                .first(where: { !$0.isTerminated && $0.bundleURL == url }),
+              let endpoint = host.endpoint(), host.status().running else {
+            refreshChat()
+            message = "请检查代理引擎和应用位置后重试。"
+            return
+        }
+        message = nil
+        pending = PendingLaunch(app: url, bundleID: id, endpoint: endpoint,
+                                profile: host.status().configuration, original: original)
+    }
+
+    // Only the user can quit ChatGPT. Never terminate a process, persist a
+    // pending launch, or reopen after a profile/controller change.
+    private func waitForQuit(_ request: PendingLaunch) async {
+        while !Task.isCancelled, pending?.id == request.id {
+            let status = host.status()
+            guard Date() < request.deadline, status.running, host.endpoint() == request.endpoint,
+                  status.configuration == request.profile else {
+                pending = nil
+                message = "等待已结束或代理配置有变，未自动启动。"
+                return
+            }
+            if request.original.isTerminated {
+                pending = nil
+                guard Bundle(url: request.app)?.bundleIdentifier == request.bundleID,
+                      NSRunningApplication.runningApplications(withBundleIdentifier: request.bundleID)
+                        .allSatisfy({ $0.isTerminated }) else {
+                    refreshChat()
+                    message = "应用位置或运行状态已变化，未重复启动。"
+                    return
+                }
+                refreshChat()
+                launch(request.app, afterQuit: request)
+                return
+            }
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+        }
+    }
+
+    private var launchPanel: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Label("通过代理启动", systemImage: "app.badge.checkmark").font(.headline)
@@ -98,6 +285,9 @@ struct LocalLaunchProxy: Decodable, Equatable, Sendable {
             .disabled(busy)
             Text(message ?? "适用于未跟随系统代理的应用。请先完全退出目标应用，再从这里启动。")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if !showGuide {
+                Button("恢复概览中的 ChatGPT 提示") { showGuide = true }.buttonStyle(.link)
+            }
         }
         .padding(14).background(surface, in: RoundedRectangle(cornerRadius: 14))
     }
@@ -145,7 +335,7 @@ struct LocalLaunchProxy: Decodable, Equatable, Sendable {
         if panel.runModal() == .OK, let url = panel.url { launch(url) }
     }
 
-    private func launch(_ url: URL) {
+    private func launch(_ url: URL, afterQuit request: PendingLaunch? = nil) {
         guard !busy, url.isFileURL, url.pathExtension.lowercased() == "app",
               let app = Bundle(url: url), let id = app.bundleIdentifier, id != Bundle.main.bundleIdentifier else {
             message = "请选择其他本地应用。"
@@ -159,6 +349,11 @@ struct LocalLaunchProxy: Decodable, Equatable, Sendable {
                 message = "代理引擎尚未就绪，应用未启动。"
                 return
             }
+            if let request, host.endpoint() != request.endpoint || host.status().configuration != request.profile ||
+                Date() >= request.deadline || id != request.bundleID {
+                message = "等待已结束或代理配置有变，未自动启动。"
+                return
+            }
             guard NSRunningApplication.runningApplications(withBundleIdentifier: id).allSatisfy({ $0.isTerminated }) else {
                 message = "请先保存工作，在 \(name) 按 ⌘Q 完全退出后重试。已有进程不能重新加载启动参数。"
                 return
@@ -169,6 +364,10 @@ struct LocalLaunchProxy: Decodable, Equatable, Sendable {
                 let opened = try await NSWorkspace.shared.openApplication(at: url, configuration: config)
                 guard opened.bundleIdentifier == id else { throw URLError(.cannotOpenFile) }
                 lastID = id
+                if Self.isChat(url, id: id) {
+                    launchedInstance = Self.instance(opened)
+                    refreshChat()
+                }
                 message = "已向 \(name) 传入 \(proxy.address)。请在「连接」中核对流量。以后从这里启动才能再次传入参数。"
             } catch {
                 message = "macOS 未能启动 \(name)。请检查应用位置和打开权限。"

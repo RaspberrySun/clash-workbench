@@ -21,6 +21,27 @@ final class ProxyLaunchTests: XCTestCase {
         XCTAssertEqual(LocalLaunchProxy.describe(status: 28, reply: "200:000"), "连接超时")
     }
 
+    func testOnlyClassifyDesktopConnectionsWithEvidence() {
+        func flow(_ app: String, _ host: String, _ chain: [String]) -> Connection {
+            Connection(id: "local", metadata: .init(host: host, destinationIP: nil, process: "Helper",
+                processPath: "/Applications/\(app).app/Contents/MacOS/Helper"),
+                chains: chain, rule: nil, rulePayload: nil, upload: nil, download: nil)
+        }
+        let direct = flow("ChatGPT", "ws.chatgpt.com", ["DIRECT", "fallback"])
+        let blocked = flow("ChatGPT", "chatgpt.com", ["REJECT-DROP"])
+        let routed = flow("ChatGPT", "WS.ChatGPT.COM", ["node", "group"])
+        XCTAssertEqual(ChatGPTRoute.classify([]), .unknown)
+        XCTAssertEqual(ChatGPTRoute.classify([
+            flow("Browser", "ws.chatgpt.com", ["DIRECT"]),
+            flow("ChatGPT", "ws.chatgpt.com.invalid", ["DIRECT"]),
+            flow("ChatGPT", "chatgpt.com", [])
+        ]), .unknown)
+        XCTAssertEqual(ChatGPTRoute.classify([routed]), .observed)
+        XCTAssertEqual(ChatGPTRoute.classify([routed, direct]), .direct)
+        XCTAssertEqual(ChatGPTRoute.classify([direct, routed, blocked]), .blocked)
+        XCTAssertEqual(ChatGPTRoute.classify([blocked, direct]), .blocked)
+    }
+
     @MainActor func testLaunchSettingsAreScoped() async throws {
         let target = try proxy(#"{"mixed-port":7890}"#)
         let environment = ProcessInfo.processInfo.environment

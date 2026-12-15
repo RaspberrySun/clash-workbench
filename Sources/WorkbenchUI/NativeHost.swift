@@ -81,6 +81,7 @@ enum WorkbenchResources {
 struct NativeControls: View {
     let host: WorkbenchHost
     let surface: Color
+    var connections: [Connection]? = nil
     @State private var status: WorkbenchHost.Status?
 
     var body: some View {
@@ -122,6 +123,9 @@ struct NativeControls: View {
                         Button("重试") { host.perform(.retryRuntime) }
                     }
                 }
+            }
+            if let status, status.running {
+                ProxyLaunchPanel(host: host, surface: surface, overview: status, connections: connections)
             }
             if let version = status?.updateVersion {
                 Button { host.perform(.checkForUpdates) } label: {

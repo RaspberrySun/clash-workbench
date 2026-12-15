@@ -6,9 +6,15 @@
 
 Clash Workbench is a standalone native macOS proxy client with the Mihomo core built in. The main window and menu bar share system proxy, TUN, and profile controls.
 
-## Independent runtime in 0.1.5-dev.4 (Build 9)
+## Independent runtime in 0.1.5-dev.4 (Build 10)
 
 This branch integrates the engine, menu bar, subscriptions, and profiles into a single application. A fresh install listens locally on port 17890. After an upgrade, the local engine can start when Workbench confirms the previous core has stopped and no network settings need recovery. If prior authorization is stale, enable the system proxy again when needed. The system proxy button can request network preferences access directly from macOS without installing a helper. Workbench can reuse an already approved helper. TUN and tunnel recovery may still require the bundled helper. Quit the old app and replace it in place. Keep ZIP backups to avoid duplicate Spotlight results. Download the branch artifacts from Actions.
+
+### Getting started with ChatGPT and Work
+
+When Workbench recognizes an installed ChatGPT app, Overview offers a proxy launch once the engine is ready. If ChatGPT is already running, opt in to a single relaunch, save your work and press ⌘Q within 60 seconds. You can cancel the wait. Workbench never forces an app to quit. Restore a hidden guide or manually choose another app under App Proxies.
+
+Ordinary Dock launches do not inherit previous proxy arguments. The optional TUN prompt explains system routing and DNS changes. Check VPN routes and internal DNS before enabling it. Prefer a single-app launch with a corporate VPN. Check your profile for DIRECT or REJECT decisions if Work keeps reconnecting. Observed traffic alone cannot confirm a working session.
 
 ### Launch one app with the proxy
 
