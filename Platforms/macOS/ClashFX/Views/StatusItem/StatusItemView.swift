@@ -15,6 +15,7 @@ class StatusItemView: NSView, StatusItemViewProtocol {
 
     private var speedTextView: SpeedTextView!
     private var speedAlignmentObserver: NSObjectProtocol?
+    private var proxyEnabled = false
     private let iconOnlyWidth: CGFloat = 25
     private let speedTextPadding: CGFloat = 7
 
@@ -32,7 +33,7 @@ class StatusItemView: NSView, StatusItemViewProtocol {
             let view = (topLevelObjects!.first(where: { $0 is NSView }) as? StatusItemView)!
             view.statusItem = statusItem
             view.setupView()
-            view.imageView.image = StatusItemTool.menuImage
+            view.refreshMenuImage()
 
             if let button = statusItem?.button {
                 // 修复 macOS 15+ 兼容性：在添加新子视图前移除所有现有子视图
@@ -44,7 +45,6 @@ class StatusItemView: NSView, StatusItemViewProtocol {
                 Logger.log("button = nil")
                 AppDelegate.shared.openConfigFolder(self)
             }
-            view.updateViewStatus(enableProxy: false)
             return view
         }
         return NSView() as! StatusItemView
@@ -96,11 +96,20 @@ class StatusItemView: NSView, StatusItemViewProtocol {
         return iconOnlyWidth + speedTextView.textWidth + speedTextPadding
     }
 
+    func refreshMenuImage() {
+        imageView.image = StatusItemTool.menuImage
+        updateViewStatus(enableProxy: proxyEnabled)
+    }
+
     func updateViewStatus(enableProxy: Bool) {
-        if enableProxy {
-            imageView.contentTintColor = NSColor.labelColor
+        proxyEnabled = enableProxy
+        if imageView.image?.isTemplate == false {
+            // Keep the blue fur and green eye. Indicate inactive state with opacity.
+            imageView.contentTintColor = nil
+            imageView.alphaValue = enableProxy ? 1 : 0.65
         } else {
-            imageView.contentTintColor = NSColor.labelColor.withSystemEffect(.disabled)
+            imageView.alphaValue = 1
+            imageView.contentTintColor = enableProxy ? NSColor.labelColor : NSColor.labelColor.withSystemEffect(.disabled)
         }
     }
 

@@ -13,6 +13,7 @@ enum StatusItemTool {
         let id: String
         let title: String
         let resourceName: String
+        var isTemplate: Bool = true
     }
 
     static let defaultMenuIconID = "default"
@@ -25,7 +26,8 @@ enum StatusItemTool {
         BuiltInMenuIcon(id: "cat-lightning-solid", title: NSLocalizedString("Lightning Cat", comment: ""), resourceName: "menu-cat-lightning-solid"),
         BuiltInMenuIcon(id: "cat-network", title: NSLocalizedString("Network Nodes", comment: ""), resourceName: "menu-cat-network"),
         BuiltInMenuIcon(id: "cat-shield", title: NSLocalizedString("Shield Cat", comment: ""), resourceName: "menu-cat-shield"),
-        BuiltInMenuIcon(id: "cat-lightning-outline", title: NSLocalizedString("Bolt Outline", comment: ""), resourceName: "menu-cat-lightning-outline")
+        BuiltInMenuIcon(id: "cat-lightning-outline", title: NSLocalizedString("Bolt Outline", comment: ""), resourceName: "menu-cat-lightning-outline"),
+        BuiltInMenuIcon(id: "cat-blue", title: NSLocalizedString("Blue Cat", comment: ""), resourceName: "menu-cat-blue", isTemplate: false)
     ]
 
     static var selectedMenuIconID: String {
@@ -80,7 +82,7 @@ enum StatusItemTool {
               let image = NSImage(contentsOfFile: imagePath) else {
             return nil
         }
-        image.isTemplate = true
+        image.isTemplate = icon.isTemplate
         return image
     }
 
