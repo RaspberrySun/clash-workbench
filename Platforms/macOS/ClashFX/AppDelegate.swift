@@ -2797,7 +2797,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func mergedTunRouteExcludeList(_ extras: [String]) -> String {
         var seen = Set<String>()
         var merged: [String] = []
-        for entry in Settings.normalizeAndPersistTunRouteExcludeList() + extras {
+        let privateRoutes = WorkbenchRuntime.privateRouteExclusions(
+            enabled: UserDefaults.standard.bool(forKey: WorkbenchRuntime.preservePrivateRoutesKey),
+            proxyExceptions: Settings.proxyIgnoreList
+        )
+        for entry in Settings.normalizeAndPersistTunRouteExcludeList() + extras + privateRoutes {
             let trimmed = entry.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty, seen.insert(trimmed).inserted else { continue }
             merged.append(trimmed)
@@ -7267,7 +7271,7 @@ extension AppDelegate {
             }
         }
 
-        if !hasUsableEnhancedTunInterface(expectedDevice: nil) {
+        if !hasUsableEnhancedTunInterface(expectedDevice: expectedDevice) {
             let logPath = kConfigFolderPath + ".mihomo_core.log"
             let coreLog = (try? String(contentsOfFile: logPath, encoding: .utf8)) ?? ""
             let tunError = coreLog.components(separatedBy: "\n")

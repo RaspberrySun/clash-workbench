@@ -6,6 +6,17 @@ import Darwin
 public enum WorkbenchRuntime {
     public static let bundleID = "io.github.raspberrysun.clashworkbench"
     public static let helperID = bundleID + ".Helper"
+    public static let preservePrivateRoutesKey = "WorkbenchPreservePrivateRoutes"
+
+    /// Only mirror exact RFC 1918 blocks already excluded from the system proxy.
+    /// Never convert arbitrary domains, public prefixes or a default route into
+    /// a system-wide bypass. Manual TUN exclusions are managed separately.
+    public static func privateRouteExclusions(enabled: Bool, proxyExceptions: [String]) -> [String] {
+        guard enabled else { return [] }
+        let entries = Set(proxyExceptions.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+        return ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"].filter(entries.contains)
+    }
+
     public enum Launch: Equatable { case local, verifyPreviousSession }
     public enum PrivilegedAction: Equatable { case tunnel, recover }
 

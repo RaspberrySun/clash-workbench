@@ -8,6 +8,15 @@ struct ICloudManager {
 }
 
 func checkState() throws {
+    let exceptions = ["10.0.0.0/8", "10.0.0.0/8", " 192.168.0.0/16 ", "172.16.0.0/12",
+                      "0.0.0.0/0", "10.0.0.0/7", "203.0.113.0/24", "office.example", "*.local"]
+    precondition(WorkbenchRuntime.privateRouteExclusions(enabled: false, proxyExceptions: exceptions).isEmpty)
+    precondition(WorkbenchRuntime.privateRouteExclusions(enabled: true, proxyExceptions: exceptions)
+                 == ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"])
+    precondition(WorkbenchRuntime.privateRouteExclusions(enabled: true, proxyExceptions: ["10.0.0.0/8"])
+                 == ["10.0.0.0/8"])
+    precondition(WorkbenchRuntime.privateRouteExclusions(enabled: true, proxyExceptions: []).isEmpty)
+
     let fm = FileManager.default
     let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     let old = root.appendingPathComponent("source", isDirectory: true)

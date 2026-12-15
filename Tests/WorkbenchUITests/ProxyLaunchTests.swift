@@ -40,6 +40,16 @@ final class ProxyLaunchTests: XCTestCase {
         XCTAssertEqual(ChatGPTRoute.classify([routed, direct]), .direct)
         XCTAssertEqual(ChatGPTRoute.classify([direct, routed, blocked]), .blocked)
         XCTAssertEqual(ChatGPTRoute.classify([blocked, direct]), .blocked)
+        let executor = Connection(id: "work", metadata: .init(host: ChatGPTRoute.workHost,
+            destinationIP: nil, process: "codex",
+            processPath: "/Applications/ChatGPT.app/Contents/Resources/CodexCLI.app/Contents/MacOS/codex"),
+            chains: ["node", "group"], rule: nil, rulePayload: nil, upload: nil, download: nil)
+        XCTAssertEqual(ChatGPTRoute.classify([routed, blocked], workOnly: true), .unknown)
+        XCTAssertEqual(ChatGPTRoute.classify([executor, direct], workOnly: true), .observed)
+        XCTAssertEqual(ChatGPTRoute.classify([flow("Browser", ChatGPTRoute.workHost, ["node"])], workOnly: true), .unknown)
+        XCTAssertEqual(ChatGPTRoute.classify([flow("ChatGPT", ChatGPTRoute.workHost + ".invalid", ["node"])]), .unknown)
+        XCTAssertEqual(ChatGPTRoute.classify([executor, flow("ChatGPT", ChatGPTRoute.workHost, ["DIRECT"])], workOnly: true), .direct)
+        XCTAssertEqual(ChatGPTRoute.classify([executor, flow("ChatGPT", ChatGPTRoute.workHost, ["REJECT"])], workOnly: true), .blocked)
     }
 
     @MainActor func testLaunchSettingsAreScoped() async throws {

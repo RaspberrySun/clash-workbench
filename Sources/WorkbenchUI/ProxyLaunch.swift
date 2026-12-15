@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import SwiftUI
 import UniformTypeIdentifiers
+import WorkbenchRuntime
 
 /// Read the running engine, not an on-disk profile or the system-wide proxy.
 struct LocalLaunchProxy: Decodable, Equatable, Sendable {
@@ -40,7 +41,7 @@ struct LocalLaunchProxy: Decodable, Equatable, Sendable {
     /// Only an explicit diagnostic sends requests. No credentials, redirects,
     /// shared cookie jar, .curlrc, or fallback to the system proxy.
     func probe(_ host: String) -> String {
-        guard host == "chatgpt.com" || host == "ws.chatgpt.com" else { return "不支持" }
+        guard ChatGPTRoute.probeHosts.contains(host) else { return "不支持" }
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/curl")
         task.arguments = ["-q", "--silent", "--head", "--http1.1", "--noproxy", "",
@@ -76,11 +77,14 @@ struct LocalLaunchProxy: Decodable, Equatable, Sendable {
 enum ChatGPTRoute: Equatable {
     case unknown, observed, direct, blocked
 
-    static func classify(_ flows: [Connection]) -> Self {
+    static let workHost = "codex-cloud-environments.chatgpt.com"
+    static let probeHosts = [workHost, "ws.chatgpt.com", "chatgpt.com"]
+
+    static func classify(_ flows: [Connection], workOnly: Bool = false) -> Self {
         var result = Self.unknown
         for flow in flows {
             guard let name = flow.metadata.host?.lowercased(),
-                  ["ws.chatgpt.com", "chatgpt.com"].contains(name),
+                  probeHosts.contains(name), !workOnly || name == workHost,
                   let chain = flow.chains, !chain.isEmpty else { continue }
             let desktop = flow.application.name.lowercased() == "chatgpt"
             guard desktop else { continue }
@@ -102,6 +106,7 @@ enum ChatGPTRoute: Equatable {
     @AppStorage("WorkbenchLastExplicitProxyAppID") private var lastID = ""
     @AppStorage("WorkbenchChatGPTGuideVisible") private var showGuide = true
     @AppStorage("WorkbenchChatGPTLaunchInstance") private var launchedInstance = ""
+    @AppStorage(WorkbenchRuntime.preservePrivateRoutesKey) private var preservePrivateRoutes = false
     @State private var chatURL: URL?
     @State private var chatInstance: String?
     @State private var showTunnelChoice = false
@@ -171,19 +176,25 @@ enum ChatGPTRoute: Equatable {
 
     private func guidance(_ status: WorkbenchHost.Status) -> String {
         if pending != nil { return "请在 60 秒内保存工作并按 ⌘Q 退出 ChatGPT。退出后仅重开一次，离开概览可取消。" }
-        switch ChatGPTRoute.classify(connections ?? []) {
-        case .blocked: return "当前有 ChatGPT 连接被规则拒绝。请先检查分流规则，打开 TUN 也会执行这些规则。"
-        case .direct: return "当前有 ChatGPT 连接命中 DIRECT。若 Work 一直重连，请在「连接」核对规则并选择可用代理。"
-        case .observed: return "已在引擎中看到 ChatGPT 流量。请在 Work 里确认会话可用。"
+        let flows = connections ?? []
+        switch ChatGPTRoute.classify(flows, workOnly: true) {
+        case .blocked: return "Work 的连接被规则拒绝。请在「连接」中检查 Work 的分流规则。"
+        case .direct: return "Work 正在直连。请检查分流规则，确保 Work 使用可用的代理节点。"
+        case .observed: return "已看到 ChatGPT 的 Work 流量经过代理。请在 Work 中确认能否发送消息。"
         case .unknown: break
         }
         if let message { return message }
-        if status.enhancedMode { return "TUN 已开启。可从 Dock 启动，若 Work 仍重连，请检查「连接」里的规则和代理节点。" }
+        switch ChatGPTRoute.classify(flows) {
+        case .blocked: return "当前有 ChatGPT 连接被规则拒绝。请先检查分流规则，打开 TUN 也会执行这些规则。"
+        case .direct: return "当前有 ChatGPT 连接命中 DIRECT。若 Work 一直重连，请在「连接」核对规则并选择可用代理。"
+        case .observed, .unknown: break
+        }
+        if status.enhancedMode { return "TUN 已开启，可从 Dock 正常启动。暂未识别到 Work 流量，请打开 Work 会话确认。" }
         if let instance = chatInstance {
             if !instance.isEmpty && instance == launchedInstance {
                 return "本次已传入代理参数。请在 Work 中确认连接，从 Dock 再次启动时需重新选择代理方式。"
             }
-            return "当前进程的代理参数未确认。若 Work 一直重连，可选择下方操作，再按 ⌘Q 退出 ChatGPT。"
+            return "暂未识别到 Work 流量。若一直重连，可开启 TUN 或通过代理重开 ChatGPT。"
         }
         return "Work 长连接可能不跟随系统代理。使用内网 VPN 时，建议从此处启动 ChatGPT，保留现有网络设置。"
     }
@@ -197,13 +208,13 @@ enum ChatGPTRoute: Equatable {
                 if pending != nil {
                     Button("取消等待") { pending = nil; message = nil }
                 } else {
-                    if chatInstance == nil {
-                        Button("通过代理启动 ChatGPT") { launch(url) }.buttonStyle(.borderedProminent)
-                    } else {
-                        Button("等我退出后用代理重开") { arm(url) }
-                    }
                     if !status.enhancedMode {
-                        Button("从 Dock 使用…") { showTunnelChoice = true }
+                        if chatInstance == nil {
+                            Button("通过代理启动 ChatGPT") { launch(url) }.buttonStyle(.borderedProminent)
+                        } else {
+                            Button("等我退出后用代理重开") { arm(url) }
+                        }
+                        Button("从 Dock 使用 TUN…") { showTunnelChoice = true }
                             .disabled(!status.canToggleEnhancedMode)
                     }
                     Button { showGuide = false } label: { Image(systemName: "xmark") }
@@ -223,7 +234,10 @@ enum ChatGPTRoute: Equatable {
                 host.perform(.toggleEnhancedMode)
             }
         } message: {
-            Text("TUN 会接管整机路由和 DNS，可能需要管理员授权，并影响内网 VPN。使用公司 VPN 时建议取消，改用单应用代理。开启后仍按当前分流规则转发。")
+            Text("TUN 会接管整机路由和 DNS，可能需要管理员授权。开启后仍按当前分流规则转发。" +
+                 (preservePrivateRoutes
+                  ? "已选择在自动生成的 TUN 配置中保留系统代理例外里的私有网段。请检查内网 DNS 和 VPN。"
+                  : "如需保留内网 VPN，可先在「应用代理」选择保留私有网段，并检查内网 DNS。"))
         }
     }
 
@@ -275,7 +289,7 @@ enum ChatGPTRoute: Equatable {
                 Label("通过代理启动", systemImage: "app.badge.checkmark").font(.headline)
                 Spacer()
                 Button("检测 ChatGPT") { check() }
-                    .help("经本地代理检测 chatgpt.com 和 ws.chatgpt.com 的 HTTPS 连接，不发送登录信息")
+                    .help("经本地代理检测 ChatGPT、WebSocket 服务和 Work 的 HTTPS 响应，不发送登录信息")
                 if let app = savedApp {
                     Button("启动 " + app.deletingPathExtension().lastPathComponent) { launch(app) }
                         .buttonStyle(.borderedProminent)
@@ -285,6 +299,11 @@ enum ChatGPTRoute: Equatable {
             .disabled(busy)
             Text(message ?? "适用于未跟随系统代理的应用。请先完全退出目标应用，再从这里启动。")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Divider()
+            Toggle("TUN 保留系统代理例外中的私有网段", isOn: $preservePrivateRoutes)
+                .toggleStyle(.checkbox)
+            Text("仅同步 10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 中已列入例外的网段。下次开启 TUN 时生效，自定义 TUN 配置除外。内网域名仍需配置 DNS 分流。")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if !showGuide {
                 Button("恢复概览中的 ChatGPT 提示") { showGuide = true }.buttonStyle(.link)
             }
@@ -306,7 +325,7 @@ enum ChatGPTRoute: Equatable {
     private func check() {
         guard !busy else { return }
         busy = true
-        message = "正在经 Workbench 检测两个 HTTPS 地址…"
+        message = "正在经 Workbench 检测 Work 和 ChatGPT 的 HTTPS 连接…"
         Task {
             defer { busy = false }
             guard let proxy = try? await current() else {
@@ -314,7 +333,7 @@ enum ChatGPTRoute: Equatable {
                 return
             }
             let result = await Task.detached(priority: .utility) {
-                ["chatgpt.com", "ws.chatgpt.com"].map { $0 + " " + proxy.probe($0) }.joined(separator: " · ")
+                ChatGPTRoute.probeHosts.map { $0 + " " + proxy.probe($0) }.joined(separator: " · ")
             }.value
             guard (try? await current()) == proxy else {
                 message = "代理端口已变化，请重新检测。"
