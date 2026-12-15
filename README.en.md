@@ -6,9 +6,74 @@
 
 Clash Workbench is a standalone native macOS proxy client with the Mihomo core built in. The main window and menu bar share system proxy, TUN, and profile controls.
 
-## Independent runtime in v0.1.6 (Build 14)
+## Upgrade or switch clients with a local agent
 
-This branch integrates the engine, menu bar, subscriptions, and profiles into a single application. A fresh install listens locally on port 17890. After an upgrade, the local engine can start when Workbench confirms the previous core has stopped and no network settings need recovery. If prior authorization is stale, enable the system proxy again when needed. The system proxy button can request network preferences access directly from macOS without installing a helper. Workbench can reuse an already approved helper. TUN and tunnel recovery may still require the bundled helper. Quit the old app and replace it in place. Keep ZIP backups to avoid duplicate Spotlight results. Download the branch artifacts from Actions.
+**The current source is v0.1.6 (Build 14) for macOS 13 or later.** This development build is ad hoc signed and has not been notarized by Apple. Use [Actions builds from main](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain). The historical release below uses older migration logic.
+
+Give this request to an agent that can operate your Mac. Add any specific requirements such as a fixed port or system proxy only.
+
+> Read https://github.com/RaspberrySun/clash-workbench/blob/main/README.en.md and follow the local upgrade procedure to replace my active Clash client with Clash Workbench or upgrade my existing Workbench in place. Check and back up my setup first. Prepare and verify a main build for my Mac. Keep the active profile, ports, selections, rules, internal exceptions, proxy modes and separate corporate VPN. Explain any network interruption before switching. I will approve macOS prompts locally. Test the proxy, intranet and target apps. Restore my previous setup on failure. Keep my old client and keep my profiles, subscription links and logs private. Report the version, test results and backup location.
+
+### 1. Inventory and backup
+
+Work locally as the logged-in user. Identify the running app's full path, version, profile source, ports and owners, proxy groups and selections, system proxies, TUN, DNS and other VPNs. Establish a baseline using approved public and internal services. Keep raw network output and credentials out of chat and source control.
+
+Use a fresh checkout and the Xcode Command Line Tools with Python 3.9 or later.
+
+```sh
+work=$(mktemp -d)
+git clone --depth 1 --branch main https://github.com/RaspberrySun/clash-workbench.git "$work/repo"
+cd "$work/repo"
+git rev-parse HEAD
+```
+
+Set `OLD_APP` to the absolute path of the active application. When migrating, set `OLD_CONFIG` to its dedicated configuration directory or exported YAML. Download any cloud-only files first. Choose **one** command.
+
+```sh
+# In-place Workbench upgrade
+bash scripts/backup-upgrade.sh "$OLD_APP"
+# Migration from another Clash client
+bash scripts/backup-upgrade.sh "$OLD_APP" "$OLD_CONFIG"
+```
+
+The [backup tool](scripts/backup-upgrade.sh) saves the old app, existing Workbench files and preferences, the specified profile, network settings and checksums in a private folder under `~/Library/Application Support/Clash Workbench/Backups/`. Preserve external rule files and subscription associations separately. Keychain items and other clients' private databases do not migrate automatically. Record the backup path and require `Backup verified` before switching.
+
+### 2. Prepare the matching application
+
+Keep the old client connected. Use an authenticated GitHub CLI with read access to [download Actions artifacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
+
+```sh
+python3 scripts/prepare-upgrade.py
+```
+
+The [preparation tool](scripts/prepare-upgrade.py) selects the native architecture and matches the checked-out commit to a push on `main`. It requires successful runtime tests and a successful build job for that architecture. It checks GitHub's outer SHA-256 digest, the app version, build, architecture, signature and helper. Save the printed `Staged app` path as `STAGED_APP`. Running apps and networking remain untouched.
+
+- If CI is pending, wait for that commit and retry. Agents with a GitHub connector can instead fetch the original `Clash-Workbench-macOS-<arch>` artifact ZIP from the matching successful job and the independent `sha256:…` digest from GitHub metadata. Run `python3 scripts/prepare-upgrade.py --archive "$OUTER_ZIP" --digest "$GITHUB_DIGEST"`. The outer artifact and the inner app ZIP have different hashes.
+- If downloads have expired or are unavailable, use the source build instructions below with full Xcode and run `python3 scripts/verify-workbench.py "build-output/Clash Workbench.app"`. Keep the old client running if validation fails. Avoid installing a historical release by mistake. Skip healthy identical builds and check before downgrading.
+
+### 3. Switch clients
+
+1. Keep the verified candidate, backup and recovery steps available offline. Explain the brief outage, especially if the agent also needs the proxy. The user handles system prompts. Turn off only the old client's TUN and system proxy, then quit it normally. Keep the corporate VPN active. Resolve outstanding DNS recovery, proxy restoration or port conflicts before proceeding. Do not force-stop the core or delete recovery records.
+2. Replace an existing Workbench bundle in its original location. For a migration, keep the previous client and use `~/Applications/Clash Workbench.app` or the user's preferred location. Set `DEST` to the full target app path. For in-place upgrades move the stopped bundle into the backup folder with an `.app.backup` suffix. Use `ditto "$STAGED_APP" "$DEST"` to copy into the vacant path without merging bundles. Run `codesign --verify --deep --strict "$DEST"` and `open "$DEST"`. If macOS blocks the app, let the user verify its origin and follow the system prompts. Keep system protections enabled.
+3. Preserve `~/.config/clashwb/`, `.profile_mixin.yaml` and subscriptions on upgrades. When changing clients, use Configuration → Import to add compatible local YAML or an HTTPS subscription, then activate it. Check external rules, file paths, selections and subscription refresh. Do not transfer cores, caches, controller secrets, generated runtime configurations or another client's recovery journals.
+4. Fresh installs default to local port `17890`. Keep the actual mixed, HTTP and SOCKS ports, including `7890` if previously configured. Test the local engine and selected node first, then restore the requested proxy modes. System proxy access can be authorized separately. TUN may require an updated bundled helper. If recovery is pending, confirm the old client stopped and settings were restored, then use Retry on Overview and follow the macOS prompts.
+5. Verify system bypasses, DIRECT rules, internal DNS and TUN exclusions independently. For a corporate VPN, check its routes and resolver first. Use the private network option in App Proxies when appropriate. Never copy another user's internal domains, DNS or interface names.
+
+### 4. Verify and recover
+
+Set `PORT` to the actual mixed or HTTP port and `TEST_URL` to an approved HTTPS endpoint. For SOCKS-only setups use `socks5h://127.0.0.1:$PORT`. Run the final command only when testing TUN with an approved destination.
+
+```sh
+lsof -nP -iTCP:"$PORT" -sTCP:LISTEN
+scutil --proxy
+curl -q --connect-timeout 5 --max-time 15 --noproxy "" --proxy "http://127.0.0.1:$PORT" -sS -o /dev/null -w '%{http_code}\n' "$TEST_URL"
+curl -q --connect-timeout 5 --max-time 15 --noproxy "*" -sS -o /dev/null -w '%{http_code}\n' "$TEST_URL"
+```
+
+- Verify the listener, proxy destinations, expected responses and real routing. For a privileged TUN core use `netstat -anv -p tcp` and Workbench Connections if `lsof` has no output. Check internal resolution, `route -n get "$INTERNAL_IP"` and real service entry points against the baseline. With ChatGPT Work, check both the local executor and the cloud connection. HTTP responses alone do not verify a WebSocket handshake.
+- On failure, disable the new TUN and system proxy, verify DNS, routes and exceptions, and quit cleanly. Reopen the old client or recover the previous bundle in place from `original-app.zip`. Restore user files selectively, avoiding stale runtime state and journals. Re-enable the previous proxy and repeat baseline tests. Preserve the private backup and report any unresolved recovery issue. After success, clean up temporary copies.
+
+## Usage
 
 ### Menu bar icon
 
@@ -30,9 +95,9 @@ Save your work and quit the target app. In App Proxies, select and launch the ap
 
 The optional ChatGPT diagnostic sends unauthenticated HTTPS HEAD requests through the proxy to chatgpt.com, ws.chatgpt.com and codex-cloud-environments.chatgpt.com. Check an actual Work session to verify its WebSocket connection.
 
-## Previous release
+## Historical release · v0.1.4-preview
 
-**Requires macOS 13 or later.** Open ** → About This Mac** and look for **Chip** or **Processor**.
+These links are for the previous preview. Use the instructions above for the current development build.
 
 | Mac | Download ZIP |
 | --- | --- |
@@ -40,15 +105,6 @@ The optional ChatGPT diagnostic sends unauthenticated HTTPS HEAD requests throug
 | Intel | [x86_64](https://github.com/RaspberrySun/clash-workbench/releases/download/v0.1.4-preview/Clash-Workbench-macOS-x86_64.zip) |
 
 [Release notes and SHA-256 checksums](https://github.com/RaspberrySun/clash-workbench/releases/tag/v0.1.4-preview) · [All releases](https://github.com/RaspberrySun/clash-workbench/releases)
-
-1. Unzip the archive and drag **Clash Workbench.app** to **Applications**.
-2. Quit previous builds and other clients managing your proxy or TUN. No other client is required.
-3. This development build uses only ~/.config/clashwb. Import any additional profiles explicitly.
-4. macOS may ask you to authorize the new **Clash Workbench Helper** when using the system proxy or TUN. The new app has its own identifier, background service, and DNS recovery journal. It leaves previous services installed.
-
-On a fresh installation, import a Clash YAML profile or add a subscription in the configuration view.
-
-> This **preview** is ad hoc signed and has yet to be notarized by Apple. macOS may block the first launch. TUN and system proxy authorization need to be verified on the target Mac.
 
 ## Screenshots
 
