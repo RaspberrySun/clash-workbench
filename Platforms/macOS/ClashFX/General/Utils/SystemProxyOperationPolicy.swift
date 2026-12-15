@@ -32,6 +32,23 @@ struct SystemProxyOperationPolicy {
         return snapshot[captureErrorKey] as? String
     }
 
+    /// A local-only upgrade has no authority to restore network preferences.
+    /// Retire an old journal only when every service can be verified unchanged.
+    static func alreadyRestoredAtStartup(saved: [String: Any], live: [String: Any]) -> Bool {
+        func serviceIDs(_ snapshot: [String: Any]) -> Set<String>? {
+            guard let ids = snapshot[capturedServiceIDsKey] as? [String], !ids.isEmpty,
+                  !ids.contains(""), Set(ids).count == ids.count else { return nil }
+            let services = Set(ids)
+            for (key, value) in snapshot where key != capturedServiceIDsKey {
+                guard services.contains(key), value is [String: Any] else { return nil }
+            }
+            return services
+        }
+        guard let expected = serviceIDs(saved), let current = serviceIDs(live),
+              expected == current else { return false }
+        return restoredSnapshotMatches(expected: saved, actual: live)
+    }
+
     static func restoredSnapshotMatches(expected: [String: Any], actual: [String: Any]) -> Bool {
         guard captureError(in: actual) == nil,
               let currentServices = actual[capturedServiceIDsKey] as? [String] else { return false }

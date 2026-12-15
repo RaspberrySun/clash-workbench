@@ -6,13 +6,13 @@
 
 Clash Workbench is a standalone native macOS proxy client with the Mihomo core built in. The main window and menu bar share system proxy, TUN, and profile controls.
 
-## Independent runtime in 0.1.5-dev.4 (Build 11)
+## Independent runtime in 0.1.5-dev.4 (Build 12)
 
 This branch integrates the engine, menu bar, subscriptions, and profiles into a single application. A fresh install listens locally on port 17890. After an upgrade, the local engine can start when Workbench confirms the previous core has stopped and no network settings need recovery. If prior authorization is stale, enable the system proxy again when needed. The system proxy button can request network preferences access directly from macOS without installing a helper. Workbench can reuse an already approved helper. TUN and tunnel recovery may still require the bundled helper. Quit the old app and replace it in place. Keep ZIP backups to avoid duplicate Spotlight results. Download the branch artifacts from Actions.
 
 ### Menu bar icon
 
-Choose Blue Cat under Settings → Appearance → Built-in menu bar icons for a blue-gray sitting cat with a green eye. It dims when the proxy is off. The default and previous selections stay unchanged. Imported PNGs still use the monochrome template path, so select the built-in option for color.
+The green-eyed Blue Cat is now the default menu bar icon. It dims when the proxy is off. Settings → Appearance lets you choose the classic icon or reset to Blue Cat. Existing custom PNGs and other explicit icon choices are preserved.
 
 ### Getting started with ChatGPT and Work
 

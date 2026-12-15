@@ -98,6 +98,23 @@ precondition(otherPort.isEmpty)
 services["wifi"]?["Proxies"] = ["HTTPProxy":"unrelated.example"]
 do { _ = try Native.changes(restore, in: services, filter: true); fatalError("overwriting external settings") }
 catch Native.Failure.changed {}
+// Retry after another client has restored the original settings. Service order
+// is immaterial. Missing keys, a changed proxy or an incomplete read must block.
+typealias Gate = SystemProxyOperationPolicy
+let ids = Gate.capturedServiceIDsKey
+let same: [String: Any] = [ids: ["lan", "wifi"], "wifi": prior]
+precondition(Gate.alreadyRestoredAtStartup(saved: snapshot, live: same))
+for invalid: [String: Any] in [
+    [:], [Gate.captureErrorKey: "unavailable"], [ids: [String]()], [ids: ["wifi"], "wifi": prior],
+    [ids: ["wifi","lan","extra"], "wifi": prior], [ids: ["wifi","lan","wifi"], "wifi": prior],
+    [ids: ["wifi","lan"], "wifi": active], [ids: ["wifi","lan"], "wifi": prior, "lan": [:]],
+    [ids: ["wifi","lan"], "wifi": prior, Gate.captureErrorKey: "partial"],
+    [ids: ["wifi","lan"], "wifi": "malformed"]
+] {
+    precondition(!Gate.alreadyRestoredAtStartup(saved: snapshot, live: invalid))
+    precondition(!Gate.alreadyRestoredAtStartup(saved: invalid, live: same))
+}
+print("PASS startup recovery: restored settings, active proxy, changed services and incomplete snapshots")
 print("PASS native proxy plan: 7890, bypass merge, VPN isolation, snapshot restore, external changes")
 """
 with tempfile.TemporaryDirectory() as temp:

@@ -59,7 +59,7 @@ class TrayIconPickerView: ImagePickerView {
 
         let defaultButton = makeIconButton(
             id: StatusItemTool.defaultMenuIconID,
-            title: NSLocalizedString("Default", comment: ""),
+            title: StatusItemTool.defaultIcon.title + " · " + NSLocalizedString("Default", comment: ""),
             image: StatusItemTool.loadDefaultPreviewIcon()
         )
         let buttons = [defaultButton] + StatusItemTool.builtInMenuIcons.map { icon in

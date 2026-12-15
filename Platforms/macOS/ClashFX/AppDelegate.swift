@@ -4402,6 +4402,8 @@ extension AppDelegate {
         guard ownsRuntimeControl, !isTerminating, !isRestarting, !isConfigUpdating,
               !isEnhancedModeTransitionInProgress, RemoteControlManager.selectConfig == nil else { return }
         if !didCompleteStaleEnhancedCoreCleanup {
+            guard startupCoreHandoffRetryAvailable, !isStartupCoreHandoffRetryInProgress else { return }
+            if resumeLocalUpgradeIfSafe() { return }
             guard authorizeWorkbenchIfNeeded(.recover) else { return }
             retryStartupCoreHandoff(resetRecoveryBudget: true)
         } else {
@@ -7626,6 +7628,39 @@ extension AppDelegate {
         }
     }
 
+    /// Called on the main queue before the first configuration is loaded.
+    /// An earlier process may have lost its authorization after the original
+    /// system settings were restored. Never replay an old proxy preference.
+    private func prepareLocalUpgradeIfSafe() -> Bool {
+        guard isWorkbenchEdition, ownsRuntimeControl, !isTerminating, !isRestarting,
+              !didCompleteStaleEnhancedCoreCleanup, !ConfigManager.shared.isEnhancedModeActive,
+              !isEnhancedModeTransitionInProgress, enhancedModeOwnershipBlock == nil,
+              !userSystemProxyChangeInProgress, RemoteControlManager.selectConfig == nil,
+              !PrivilegedHelperManager.shared.isHelperCheckFinished.value else { return false }
+        let defaults = UserDefaults.standard
+        let hasJournal = defaults.bool(forKey: SystemProxyOperationPolicy.savedSnapshotValidityKey)
+        let restored = hasJournal && SystemProxyOperationPolicy.alreadyRestoredAtStartup(
+            saved: defaults.dictionary(forKey: SystemProxyOperationPolicy.savedSnapshotKey) ?? [:],
+            live: WorkbenchProxySession.snapshot()
+        )
+        guard WorkbenchRuntime.canStartLocalAfterUpgrade(
+            home: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true),
+            pendingDNS: hasSavedDNSInfo,
+            tunnelRequested: Settings.enhancedMode || Settings.claudeProxyLockEnabled,
+            pendingProxyRestore: hasJournal && !restored
+        ) else { return false }
+        if restored {
+            defaults.set(false, forKey: SystemProxyOperationPolicy.savedSnapshotValidityKey)
+            defaults.removeObject(forKey: SystemProxyOperationPolicy.savedSnapshotKey)
+            Logger.log("[Workbench] system proxy snapshot already restored on all services")
+        }
+        finishStartupProxyRecovery(generation: startupProxyRecoveryGeneration,
+                                   success: false, reason: "local-only upgrade")
+        ConfigManager.shared.proxyPortAutoSet = false
+        Logger.log("[Workbench] local startup after upgrade; no running external core or pending network recovery")
+        return true
+    }
+
     private func cleanupStaleMihomoCoreOnLaunch(
         attemptsLeft: Int? = nil,
         completion: @escaping (StartupCoreCleanupEvidence) -> Void
@@ -7697,24 +7732,7 @@ extension AppDelegate {
                             attemptsLeft: attemptsLeft,
                             completion: completion
                         )
-                    } else if self.isWorkbenchEdition, self.ownsRuntimeControl,
-                              !self.isTerminating, !self.isRestarting,
-                              !ConfigManager.shared.isEnhancedModeActive,
-                              self.enhancedModeOwnershipBlock == nil,
-                              RemoteControlManager.selectConfig == nil,
-                              !PrivilegedHelperManager.shared.isHelperCheckFinished.value,
-                              WorkbenchRuntime.canStartLocalAfterUpgrade(
-                                  home: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true),
-                                  pendingDNS: self.hasSavedDNSInfo,
-                                  tunnelRequested: Settings.enhancedMode || Settings.claudeProxyLockEnabled,
-                                  pendingProxyRestore: UserDefaults.standard.bool(forKey: SystemProxyOperationPolicy.savedSnapshotValidityKey)
-                              ) {
-                        // Do not replay an unapproved system-proxy preference.
-                        // The user can opt in again after the local core is ready.
-                        self.finishStartupProxyRecovery(generation: self.startupProxyRecoveryGeneration,
-                                                        success: false, reason: "local-only upgrade")
-                        ConfigManager.shared.proxyPortAutoSet = false
-                        Logger.log("[Workbench] local startup after upgrade; no running external core or pending network recovery")
+                    } else if self.prepareLocalUpgradeIfSafe() {
                         finishAttempt(.confirmedAbsent)
                     } else {
                         finishAttempt(.unknown)
@@ -7949,6 +7967,13 @@ extension AppDelegate {
         Logger.log("[Startup Configuration] stage=skipped reason=remote_control_selected recovery_wait=ended")
     }
 
+    private func resumeLocalUpgradeIfSafe() -> Bool {
+        guard prepareLocalUpgradeIfSafe() else { return false }
+        didCompleteStaleEnhancedCoreCleanup = true
+        continueStartupAfterCoreCleanup(.confirmedAbsent)
+        return true
+    }
+
     private func retryStartupCoreHandoff(resetRecoveryBudget: Bool = false) {
         guard claudeLockChange == nil, !isEnhancedModeTransitionInProgress,
               !ConfigManager.shared.isEnhancedModeActive else { return }
@@ -7957,6 +7982,7 @@ extension AppDelegate {
               !isStartupCoreHandoffRetryInProgress,
               !isTerminating,
               !isRestarting else { return }
+        if resumeLocalUpgradeIfSafe() { return }
         if resetRecoveryBudget { startupCoreRecovery.begin() }
         startupCoreRecovery.cancelPending()
         isStartupCoreHandoffRetryInProgress = true

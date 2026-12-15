@@ -16,10 +16,17 @@ enum StatusItemTool {
         var isTemplate: Bool = true
     }
 
-    static let defaultMenuIconID = "default"
+    static let defaultMenuIconID = "cat-blue"
+    static let defaultIcon = BuiltInMenuIcon(
+        id: defaultMenuIconID, title: NSLocalizedString("Blue Cat", comment: ""),
+        resourceName: "menu-cat-blue", isTemplate: false
+    )
     static let customMenuIconID = "custom"
     static let customImagePath = kConfigFolderPath + "menuImage.png"
 
+    private static let classicIcon = BuiltInMenuIcon(
+        id: "classic-profile", title: NSLocalizedString("Classic Face", comment: ""), resourceName: "menu_icon@2x"
+    )
     static let builtInMenuIcons: [BuiltInMenuIcon] = [
         BuiltInMenuIcon(id: "cat-outline-face", title: NSLocalizedString("Outline Face Cat", comment: ""), resourceName: "menu-cat-outline-face"),
         BuiltInMenuIcon(id: "cat-filled-face", title: NSLocalizedString("Filled Face Cat", comment: ""), resourceName: "menu-cat-filled-face"),
@@ -27,7 +34,7 @@ enum StatusItemTool {
         BuiltInMenuIcon(id: "cat-network", title: NSLocalizedString("Network Nodes", comment: ""), resourceName: "menu-cat-network"),
         BuiltInMenuIcon(id: "cat-shield", title: NSLocalizedString("Shield Cat", comment: ""), resourceName: "menu-cat-shield"),
         BuiltInMenuIcon(id: "cat-lightning-outline", title: NSLocalizedString("Bolt Outline", comment: ""), resourceName: "menu-cat-lightning-outline"),
-        BuiltInMenuIcon(id: "cat-blue", title: NSLocalizedString("Blue Cat", comment: ""), resourceName: "menu-cat-blue", isTemplate: false)
+        classicIcon
     ]
 
     static var selectedMenuIconID: String {
@@ -35,7 +42,8 @@ enum StatusItemTool {
            FileManager.default.fileExists(atPath: customImagePath) {
             return customMenuIconID
         }
-        return Settings.selectedMenuIconID
+        let id = Settings.selectedMenuIconID
+        return id == "default" ? defaultMenuIconID : id
     }
 
     static var isDefaultMenuIconSelected: Bool {
@@ -78,7 +86,8 @@ enum StatusItemTool {
     }
 
     static func loadBuiltInMenuIcon(_ icon: BuiltInMenuIcon) -> NSImage? {
-        guard let imagePath = Bundle.main.path(forResource: icon.resourceName, ofType: "png", inDirectory: "MenuIcons"),
+        let folder: String? = icon.id == classicIcon.id ? nil : "MenuIcons"
+        guard let imagePath = Bundle.main.path(forResource: icon.resourceName, ofType: "png", inDirectory: folder),
               let image = NSImage(contentsOfFile: imagePath) else {
             return nil
         }
@@ -93,12 +102,7 @@ enum StatusItemTool {
     }
 
     private static func loadDefaultMenuIcon() -> NSImage {
-        if let imagePath = Bundle.main.path(forResource: "menu_icon@2x", ofType: "png"),
-           let image = NSImage(contentsOfFile: imagePath) {
-            image.isTemplate = true
-            return image
-        }
-        return NSImage()
+        loadBuiltInMenuIcon(defaultIcon) ?? loadBuiltInMenuIcon(classicIcon) ?? NSImage()
     }
 
     static func reloadMenuImage() {

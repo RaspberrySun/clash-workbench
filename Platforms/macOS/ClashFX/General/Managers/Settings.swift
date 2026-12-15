@@ -348,7 +348,7 @@ enum Settings {
     @UserDefault("appLanguage", defaultValue: "")
     static var appLanguage: String
 
-    @UserDefault("selectedMenuIconID", defaultValue: "default")
+    @UserDefault("selectedMenuIconID", defaultValue: StatusItemTool.defaultMenuIconID)
     static var selectedMenuIconID: String
 
     // MARK: - Update Channel (Lab)
