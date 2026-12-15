@@ -30,10 +30,22 @@ public enum WorkbenchRuntime {
     /// An upgrade can leave an incompatible helper and old generated YAMLs.
     /// Never use that helper for a privileged operation. A local-only handoff
     /// also requires an independent, read-only check for a live external core.
+    public static func canStartLocalAfterUpgrade(
+        home: URL, library: URL = URL(fileURLWithPath: "/Library"),
+        pendingDNS: Bool, tunnelRequested: Bool, pendingProxyRestore: Bool
+    ) -> Bool {
+        return canStartLocalAfterUpgrade(
+            home: home, library: library, pendingDNS: pendingDNS,
+            tunnelRequested: tunnelRequested, pendingProxyRestore: pendingProxyRestore,
+            coreAbsent: externalCoreAbsent
+        )
+    }
+
+    // Only the runtime tests inject process evidence. The host always uses the kernel probe.
     static func canStartLocalAfterUpgrade(
         home: URL, library: URL = URL(fileURLWithPath: "/Library"),
         pendingDNS: Bool, tunnelRequested: Bool, pendingProxyRestore: Bool,
-        coreAbsent: () -> Bool = externalCoreAbsent
+        coreAbsent: () -> Bool
     ) -> Bool {
         guard !pendingDNS, !tunnelRequested, !pendingProxyRestore else { return false }
         var info = stat()
