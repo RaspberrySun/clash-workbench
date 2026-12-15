@@ -25,7 +25,7 @@ enum TerminalConfirmAction {
         }
         // A remembered switch or another client's listener on the same port
         // does not establish ownership for an unprivileged local session.
-        let localOnly = Paths.isWorkbenchEdition &&
+        let localOnly = Paths.isWorkbenchEdition && WorkbenchProxySession.current == nil &&
             !PrivilegedHelperManager.shared.isHelperCheckFinished.value &&
             !UserDefaults.standard.bool(forKey: SystemProxyOperationPolicy.savedSnapshotValidityKey)
         let policy = TerminationCleanupPolicy.make(observation: TerminationCleanupObservation(

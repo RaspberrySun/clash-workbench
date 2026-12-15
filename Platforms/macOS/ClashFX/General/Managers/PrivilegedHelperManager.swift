@@ -770,6 +770,7 @@ extension PrivilegedHelperManager {
     }
 
     private func showInstallHelperAlert() -> Bool {
+        Logger.log("[Workbench] helper installer requested", level: .info)
         let alert = NSAlert()
         alert.messageText = "Clash Workbench"
         alert.informativeText = NSLocalizedString("Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN.", comment: "")

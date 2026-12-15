@@ -7,7 +7,7 @@ public enum WorkbenchRuntime {
     public static let bundleID = "io.github.raspberrysun.clashworkbench"
     public static let helperID = bundleID + ".Helper"
     public enum Launch: Equatable { case local, verifyPreviousSession }
-    public enum PrivilegedAction: Equatable { case systemProxy, tunnel, recover }
+    public enum PrivilegedAction: Equatable { case tunnel, recover }
 
     public static func plan(home: URL, library: URL = URL(fileURLWithPath: "/Library"),
                             pendingDNS: Bool, tunnelRequested: Bool, previouslyAuthorized: Bool) -> Launch {

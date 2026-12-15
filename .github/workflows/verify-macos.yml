@@ -38,6 +38,8 @@ jobs:
           cache-dependency-path: Platforms/macOS/ClashFX/goClash/go.sum
       - name: Report native toolchain
         run: xcodebuild -version
+      - name: Verify system proxy button and network preferences planning
+        run: python3 scripts/verify-system-proxy.py
       - name: Prepare the native core and dependencies
         timeout-minutes: 15
         env:
@@ -50,7 +52,7 @@ jobs:
         env:
           GIT_TERMINAL_PROMPT: '0'
           WORKBENCH_ARCH: ${{ matrix.arch }}
-          WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.5-dev.3' }}
+          WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.5-dev.4' }}
         run: |
           if ! ./build-workbench.sh > "$RUNNER_TEMP/build.log" 2>&1; then
             grep -E 'error:|fatal error:' "$RUNNER_TEMP/build.log" | tail -60 || true

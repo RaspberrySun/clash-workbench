@@ -8,6 +8,7 @@
 
 import Alamofire
 import Cocoa
+import Security
 import CocoaLumberjack
 import CoreFoundation
 import Darwin
@@ -573,6 +574,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private let startupCoreRecovery = StartupCoreRecoveryController()
 
     private var workbenchState: WorkbenchRuntime.State = .starting
+    private var systemProxyNotice: String?
     private var runtimeControlLease: RuntimeControlLease?
     private var runtimeLaunchBlocked = true
     private var wakeSystemProxyRecoveryRequested = false
@@ -705,7 +707,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             isPaused: ConfigManager.shared.proxyShouldPaused.value,
             isReady: isCoreConfigSnapshotVerified && ConfigManager.shared.isRunning && RemoteControlManager.selectConfig == nil &&
                 confirmedRuntimeProfileName != nil &&
-                PrivilegedHelperManager.shared.isHelperCheckFinished.value &&
+                (WorkbenchProxySession.current != nil || PrivilegedHelperManager.shared.isHelperCheckFinished.value) &&
                 NetworkChangeNotifier.getPrimaryInterface() != nil &&
                 (config?.usedHttpPort ?? 0) > 0 && (config?.usedSocksPort ?? 0) > 0 &&
                 (!isStartupProxyRecoveryActive || startupSystemProxyHealthVerified) &&
@@ -1389,7 +1391,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             coreRunning: ConfigManager.shared.isRunning,
             httpPort: config?.usedHttpPort ?? 0,
             socksPort: config?.usedSocksPort ?? 0,
-            helperReady: PrivilegedHelperManager.shared.isHelperCheckFinished.value,
+            helperReady: WorkbenchProxySession.current != nil || PrivilegedHelperManager.shared.isHelperCheckFinished.value,
             primaryInterfaceReady: NetworkChangeNotifier.getPrimaryInterface() != nil
         )
     }
@@ -4327,12 +4329,13 @@ extension AppDelegate {
                         systemProxy: local && ConfigManager.shared.isRunning &&
                             NetworkChangeNotifier.isCurrentSystemSetToClash(),
                         canToggleEnhancedMode: canToggle && self?.enhancedModeMenuItem.isEnabled == true,
-                        canToggleSystemProxy: canToggle && self?.proxySettingMenuItem.isEnabled == true,
+                        canToggleSystemProxy: canToggle && self?.userSystemProxyChangeInProgress == false &&
+                            self?.proxySettingMenuItem.isEnabled == true,
                         running: local && ConfigManager.shared.isRunning && !coreChanging,
                         configuration: ConfigManager.selectConfigName,
                         updateVersion: self?.workbenchUpdateMonitor?.availableVersion,
-                        runtimeNotice: self?.workbenchState.notice,
-                        canRetry: canToggle && self?.workbenchState != .recovering
+                        runtimeNotice: self?.workbenchState.notice ?? self?.systemProxyNotice,
+                        canRetry: canToggle && self?.workbenchState.notice != nil && self?.workbenchState != .recovering
                     )
                 },
                 perform: { [weak self] action in
@@ -4420,7 +4423,6 @@ extension AppDelegate {
                   self.runtimeCoreSessionID == scope, self.enhancedModeGeneration == generation,
                   ConfigManager.selectConfigName == profile, RemoteControlManager.selectConfig == nil else { return }
             switch action {
-            case .systemProxy: self.actionSetSystemProxy(nil)
             case .tunnel: self.actionToggleEnhancedMode(nil)
             case .recover: self.retryStartupCoreHandoff(resetRecoveryBudget: true)
             }
@@ -8376,7 +8378,52 @@ extension AppDelegate {
     @IBAction func actionSetSystemProxy(_ sender: Any?) {
         guard ownsRuntimeControl, claudeLockChange == nil, !isConfigUpdating,
               !isEnhancedModeTransitionInProgress, !userSystemProxyChangeInProgress else { return }
-        guard authorizeWorkbenchIfNeeded(.systemProxy) else { return }
+        guard !isTerminating, !isRestarting, RemoteControlManager.selectConfig == nil else { return }
+        systemProxyNotice = nil
+        let disabling = ConfigManager.shared.proxyPortAutoSet && !ConfigManager.shared.isProxySetByOtherVariable.value
+        if disabling && Settings.claudeProxyLockEnabled {
+            presentClaudeProxyLockProtectionNotice()
+            return
+        }
+        guard disabling || (ConfigManager.shared.isRunning && isCoreConfigSnapshotVerified) else {
+            systemProxyNotice = "请等本地代理引擎就绪后，再开启系统代理。"
+            return
+        }
+
+        // An already verified TUN helper may serve the existing session. This
+        // button never installs or upgrades a daemon, including after denial.
+        if PrivilegedHelperManager.shared.isHelperCheckFinished.value && WorkbenchProxySession.current == nil {
+            performSystemProxyToggle()
+            return
+        }
+        let scope = runtimeCoreSessionID
+        let profile = ConfigManager.selectConfigName
+        let generation = enhancedModeGeneration
+        let desired = ConfigManager.shared.proxyPortAutoSet
+        let external = ConfigManager.shared.isProxySetByOtherVariable.value
+        userSystemProxyChangeInProgress = true
+        WorkbenchProxySession.request { [weak self] session, status in
+            guard let self else { return }
+            self.userSystemProxyChangeInProgress = false
+            guard self.ownsRuntimeControl, !self.isTerminating, !self.isRestarting,
+                  !self.isConfigUpdating, !self.isEnhancedModeTransitionInProgress,
+                  self.claudeLockChange == nil, self.runtimeCoreSessionID == scope,
+                  self.enhancedModeGeneration == generation, ConfigManager.selectConfigName == profile,
+                  RemoteControlManager.selectConfig == nil, desired == ConfigManager.shared.proxyPortAutoSet,
+                  external == ConfigManager.shared.isProxySetByOtherVariable.value,
+                  disabling || (ConfigManager.shared.isRunning && self.isCoreConfigSnapshotVerified) else { return }
+            guard let session else {
+                self.systemProxyNotice = status == errAuthorizationCanceled
+                    ? "已取消系统代理授权，网络设置未更改。"
+                    : "macOS 未允许修改网络设置，请检查系统权限后再点系统代理。"
+                return
+            }
+            WorkbenchProxySession.use(session)
+            self.performSystemProxyToggle()
+        }
+    }
+
+    private func performSystemProxyToggle() {
         if systemProxyAutoRecovery.isSuspended, ConfigManager.shared.proxyPortAutoSet,
            !ConfigManager.shared.proxyShouldPaused.value {
             resetSystemProxyAutoRecovery()
@@ -8408,11 +8455,13 @@ extension AppDelegate {
         SystemProxyManager.shared.enableProxy(
             port: config?.usedHttpPort ?? 0,
             socksPort: config?.usedSocksPort ?? 0,
-            replacingExternalProxy: replacingExternalProxy
+            // Native preferences replace all three protocols in one commit.
+            replacingExternalProxy: replacingExternalProxy && WorkbenchProxySession.current == nil
         ) { [weak self] success in
             guard let self else { return }
             self.userSystemProxyChangeInProgress = false
             if success { ConfigManager.shared.proxyPortAutoSet = true }
+            else { self.systemProxyNotice = "系统代理未开启，请检查网络权限或当前网络服务后重试。" }
             self.requestSystemProxyAutoRecovery()
         }
     }
@@ -8425,6 +8474,7 @@ extension AppDelegate {
             guard let self else { return }
             self.userSystemProxyChangeInProgress = false
             if success { ConfigManager.shared.proxyPortAutoSet = false }
+            else { self.systemProxyNotice = "无法确认系统代理已恢复，请检查系统网络设置。" }
             self.requestSystemProxyAutoRecovery()
         })
     }

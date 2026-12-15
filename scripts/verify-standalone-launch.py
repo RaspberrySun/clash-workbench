@@ -87,6 +87,9 @@ def exercise(binary, upgraded=False):
                                         verify_forwarding(second)
                                         assert child.poll() is None
                                         assert not helper.exists()
+                                        logs.flush()
+                                        for entry in [home/"output.log", *home.glob("Library/Logs/ClashWorkbench/*.log")]:
+                                            assert "[Workbench] helper installer requested" not in entry.read_text(errors="ignore"), "Unexpected installer at launch"
                                         assert before == subprocess.check_output(["scutil", "--proxy"])
                                         print("PASS packaged Workbench: two SOCKS5 handshakes and bidirectional TCP forwarding without a helper or another app. System proxy unchanged.")
                                         return

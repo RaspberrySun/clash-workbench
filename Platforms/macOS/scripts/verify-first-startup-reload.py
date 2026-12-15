@@ -92,6 +92,7 @@ enum NetworkChangeNotifier {
     static func getPrimaryInterface() -> String? { "private-interface" }
     static func isCurrentSystemSetToClash() -> Bool { true }
 }
+final class WorkbenchProxySession { static let current: WorkbenchProxySession? = nil }
 final class PrivilegedHelperManager {
     static let shared = PrivilegedHelperManager()
     let isHelperCheckFinished = Flag(true)

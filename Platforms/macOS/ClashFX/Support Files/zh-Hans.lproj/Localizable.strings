@@ -978,7 +978,7 @@
 
 "Open Workbench Panel" = "打开 Workbench 面板";
 
-"Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN." = "辅助程序已随 Workbench 提供，无需下载。设置系统代理、启用 TUN 或恢复之前的网络设置时，需要管理员授权安装或更新此组件。";
+"Clash Workbench needs administrator permission to install or update its helper for the system proxy and TUN." = "启用 TUN 或恢复先前的网络状态需要管理员授权安装或更新随包辅助程序。普通系统代理可单独授权，无需安装此组件。";
 "Another proxy client is already running. Quit it before starting Clash Workbench." = "已有代理客户端在运行。请先退出该客户端，再启动 Clash Workbench。";
 "Could not prepare the Workbench configuration directory." = "无法准备 Workbench 配置目录。";
 "Download and unzip the Workbench package for your Mac." = "下载适合你这台 Mac 的 Workbench 安装包并解压。";
