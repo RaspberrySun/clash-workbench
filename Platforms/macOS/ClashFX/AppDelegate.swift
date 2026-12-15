@@ -4324,7 +4324,8 @@ extension AppDelegate {
                     let canToggle = local && !coreChanging
                     return WorkbenchHost.Status(
                         enhancedMode: ConfigManager.shared.isEnhancedModeActive,
-                        systemProxy: self?.proxySettingMenuItem.state == .on,
+                        systemProxy: local && ConfigManager.shared.isRunning &&
+                            NetworkChangeNotifier.isCurrentSystemSetToClash(),
                         canToggleEnhancedMode: canToggle && self?.enhancedModeMenuItem.isEnabled == true,
                         canToggleSystemProxy: canToggle && self?.proxySettingMenuItem.isEnabled == true,
                         running: local && ConfigManager.shared.isRunning && !coreChanging,
@@ -7633,8 +7634,7 @@ extension AppDelegate {
             return
         }
 
-        // Only a clean Workbench home with no privileged session can take this path.
-        // An installed but unreachable helper still goes through the normal recovery protocol.
+        // Clean installations do not need to contact a privileged helper.
         if isWorkbenchEdition, ownsRuntimeControl, !isTerminating, !isRestarting,
            !ConfigManager.shared.isEnhancedModeActive, enhancedModeOwnershipBlock == nil,
            WorkbenchRuntime.plan(
@@ -7695,6 +7695,25 @@ extension AppDelegate {
                             attemptsLeft: attemptsLeft,
                             completion: completion
                         )
+                    } else if self.isWorkbenchEdition, self.ownsRuntimeControl,
+                              !self.isTerminating, !self.isRestarting,
+                              !ConfigManager.shared.isEnhancedModeActive,
+                              self.enhancedModeOwnershipBlock == nil,
+                              RemoteControlManager.selectConfig == nil,
+                              !PrivilegedHelperManager.shared.isHelperCheckFinished.value,
+                              WorkbenchRuntime.canStartLocalAfterUpgrade(
+                                  home: URL(fileURLWithPath: kConfigFolderPath, isDirectory: true),
+                                  pendingDNS: self.hasSavedDNSInfo,
+                                  tunnelRequested: Settings.enhancedMode || Settings.claudeProxyLockEnabled,
+                                  pendingProxyRestore: UserDefaults.standard.bool(forKey: SystemProxyOperationPolicy.savedSnapshotValidityKey)
+                              ) {
+                        // Do not replay an unapproved system-proxy preference.
+                        // The user can opt in again after the local core is ready.
+                        self.finishStartupProxyRecovery(generation: self.startupProxyRecoveryGeneration,
+                                                        success: false, reason: "local-only upgrade")
+                        ConfigManager.shared.proxyPortAutoSet = false
+                        Logger.log("[Workbench] local startup after upgrade; no running external core or pending network recovery")
+                        finishAttempt(.confirmedAbsent)
                     } else {
                         finishAttempt(.unknown)
                     }

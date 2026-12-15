@@ -27,6 +27,63 @@ public enum WorkbenchRuntime {
         return .local
     }
 
+    /// An upgrade can leave an incompatible helper and old generated YAMLs.
+    /// Never use that helper for a privileged operation. A local-only handoff
+    /// also requires an independent, read-only check for a live external core.
+    static func canStartLocalAfterUpgrade(
+        home: URL, library: URL = URL(fileURLWithPath: "/Library"),
+        pendingDNS: Bool, tunnelRequested: Bool, pendingProxyRestore: Bool,
+        coreAbsent: () -> Bool = externalCoreAbsent
+    ) -> Bool {
+        guard !pendingDNS, !tunnelRequested, !pendingProxyRestore else { return false }
+        var info = stat()
+        guard lstat(home.appendingPathComponent(".tun_dns_snapshot.json").path, &info) == -1,
+              errno == ENOENT,
+              let files = try? FileManager.default.contentsOfDirectory(atPath: home.path) else { return false }
+        let helper = library.appendingPathComponent("PrivilegedHelperTools/" + helperID).path
+        let installed = [helper, helper + ".mihomo_core", helper + ".trust.plist",
+                         library.appendingPathComponent("LaunchDaemons/" + helperID + ".plist").path]
+        for path in installed {
+            if lstat(path, &info) == -1 {
+                guard errno == ENOENT else { return false }
+            } else if info.st_mode & S_IFMT != S_IFREG { return false }
+        }
+        for entry in files where entry.hasPrefix(".enhanced_config.") {
+            guard lstat(home.appendingPathComponent(entry).path, &info) == 0,
+                  info.st_mode & S_IFMT == S_IFREG else { return false }
+        }
+        return coreAbsent()
+    }
+
+    // KERN_PROC_ALL includes root-owned processes. Read only kernel names,
+    // never command lines. Reject ambiguous, truncated helper/core names too.
+    static func couldBeExternalCore(_ name: String) -> Bool {
+        let binary = helperID + ".mihomo_core"
+        return name.isEmpty || binary.hasPrefix(name) || name.hasSuffix("mihomo_core")
+    }
+
+    private static func externalCoreAbsent() -> Bool {
+        var query: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0]
+        var size = 0
+        let stride = MemoryLayout<kinfo_proc>.stride
+        guard sysctl(&query, 4, nil, &size, nil, 0) == 0, size > 0 else { return false }
+        var rows = [kinfo_proc](repeating: kinfo_proc(), count: size / stride + 64)
+        size = rows.count * stride
+        let result = rows.withUnsafeMutableBytes { sysctl(&query, 4, $0.baseAddress, &size, nil, 0) }
+        guard result == 0, size % stride == 0, size / stride <= rows.count else { return false }
+        var sawInit = false, sawSelf = false
+        for row in rows.prefix(size / stride) where row.kp_proc.p_pid > 0 {
+            let pid = row.kp_proc.p_pid
+            if pid == 1 { sawInit = true }
+            if pid == getpid() { sawSelf = true }
+            let name = withUnsafeBytes(of: row.kp_proc.p_comm) {
+                String(decoding: $0.prefix(while: { $0 != 0 }), as: UTF8.self)
+            }
+            if couldBeExternalCore(name) { return false }
+        }
+        return sawInit && sawSelf
+    }
+
     /// Keep UI state independent from the privileged helper's readiness.
     public enum State: Equatable {
         case starting, recovering, running, needsRecovery, failed, portsBusy([Int])
@@ -34,7 +91,7 @@ public enum WorkbenchRuntime {
             switch self {
             case .starting, .running: return nil
             case .recovering: return "正在核对上次的隧道和 DNS 状态…"
-            case .needsRecovery: return "上次的网络状态尚未确认。请检查 Workbench 辅助程序后重试。"
+            case .needsRecovery: return "无法确认上次的隧道或网络设置已恢复。重试时可能需要管理员授权，以检查随应用附带的辅助程序。"
             case .failed: return "内核启动失败。请检查配置文件和端口设置后重试。"
             case .portsBusy(let ports):
                 let detail = ports.map(String.init).joined(separator: "、")

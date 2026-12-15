@@ -46,7 +46,7 @@ def verify_forwarding(proxy):
             assert receive(proxy, len(inbound)) == inbound
 
 
-def exercise(binary):
+def exercise(binary, upgraded=False):
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise SystemExit("This test only runs on a fresh GitHub-hosted macOS runner.")
     helper = Path("/Library/PrivilegedHelperTools/io.github.raspberrysun.clashworkbench.Helper")
@@ -63,6 +63,10 @@ def exercise(binary):
             port = listener.getsockname()[1]
         config = f"mixed-port: {port}\nallow-lan: false\nmode: rule\ndns:\n  enable: false\nrules:\n  - MATCH,DIRECT\n"
         (profile/"config.yaml").write_text(config)
+        if upgraded:
+            # Generated profiles survive a clean exit. No helper or DNS journal
+            # is present; the app must prove core absence and still forward.
+            (profile/".enhanced_config.previous.yaml").write_text(config)
         env = dict(os.environ, HOME=tmp, CFFIXED_USER_HOME=tmp)
         with (home/"output.log").open("wb") as logs:
             child = subprocess.Popen([binary], cwd=home, env=env, stdout=logs, stderr=subprocess.STDOUT)
@@ -104,4 +108,6 @@ def exercise(binary):
                         child.wait()
 
 if __name__ == "__main__":
-    exercise(Path(sys.argv[1]).resolve()/"Contents/MacOS/ClashWorkbench")
+    binary = Path(sys.argv[1]).resolve()/"Contents/MacOS/ClashWorkbench"
+    exercise(binary)
+    exercise(binary, upgraded=True)

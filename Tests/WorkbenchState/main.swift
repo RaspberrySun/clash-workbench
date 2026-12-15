@@ -74,7 +74,28 @@ func checkState() throws {
         precondition(plan() == .local)
     }
     let broken = tools.appendingPathComponent(WorkbenchRuntime.helperID)
+    func fallback(dns: Bool = false, tunnel: Bool = false, proxy: Bool = false, absent: Bool = true) -> Bool {
+        WorkbenchRuntime.canStartLocalAfterUpgrade(home: local, library: library, pendingDNS: dns,
+            tunnelRequested: tunnel, pendingProxyRestore: proxy, coreAbsent: { absent })
+    }
+    let staleProfile = local.appendingPathComponent(".enhanced_config.previous.yaml")
+    try payload.write(to: staleProfile)
+    try payload.write(to: broken)
+    precondition(plan(known: true) == .verifyPreviousSession && fallback())
+    precondition(!fallback(dns: true) && !fallback(tunnel: true) && !fallback(proxy: true))
+    precondition(!fallback(absent: false))
+    let journal = local.appendingPathComponent(".tun_dns_snapshot.json")
+    try payload.write(to: journal)
+    precondition(!fallback())
+    try fm.removeItem(at: journal)
+    try fm.removeItem(at: broken)
+    try fm.removeItem(at: staleProfile)
+    precondition(WorkbenchRuntime.couldBeExternalCore("io.github.raspbe"))
+    precondition(WorkbenchRuntime.couldBeExternalCore(WorkbenchRuntime.helperID + ".mihomo_core"))
+    precondition(WorkbenchRuntime.couldBeExternalCore("mihomo_core"))
+    precondition(!WorkbenchRuntime.couldBeExternalCore("ClashWorkbench"))
     try fm.createSymbolicLink(at: broken, withDestinationURL: local.appendingPathComponent("absent"))
+    precondition(!fallback())
     precondition(plan() == .verifyPreviousSession)
     try fm.removeItem(at: broken)
     let busy = PortConflictParser.ports(in: "Proxy port handoff timed out before bind readiness was confirmed for 17890/tcp, 17890/udp, 7890/tcp.")

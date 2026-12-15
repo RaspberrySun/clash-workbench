@@ -23,13 +23,18 @@ enum TerminalConfirmAction {
         guard skipConfirmation || confirmAction() else {
             return .terminateCancel
         }
+        // A remembered switch or another client's listener on the same port
+        // does not establish ownership for an unprivileged local session.
+        let localOnly = Paths.isWorkbenchEdition &&
+            !PrivilegedHelperManager.shared.isHelperCheckFinished.value &&
+            !UserDefaults.standard.bool(forKey: SystemProxyOperationPolicy.savedSnapshotValidityKey)
         let policy = TerminationCleanupPolicy.make(observation: TerminationCleanupObservation(
             enhancedModeActive: AppDelegate.shared.isEnhancedModeCleanupRequired,
             proxyPortAutoSet: ConfigManager.shared.proxyPortAutoSet,
             isProxySetByOther: ConfigManager.shared.isProxySetByOtherVariable.value,
             currentSystemSetToClash: NetworkChangeNotifier.isCurrentSystemSetToClash(looser: true),
             hasInterfaceProxySetToClash: NetworkChangeNotifier.hasInterfaceProxySetToClash(),
-            preserveSystemProxyForFailClosed: Settings.claudeProxyLockEnabled
+            preserveSystemProxyForFailClosed: Settings.claudeProxyLockEnabled || localOnly
         ))
         AppDelegate.shared.prepareForTerminationCleanup()
         let group = DispatchGroup()

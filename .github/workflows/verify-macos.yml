@@ -50,7 +50,7 @@ jobs:
         env:
           GIT_TERMINAL_PROMPT: '0'
           WORKBENCH_ARCH: ${{ matrix.arch }}
-          WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.5-dev.2' }}
+          WORKBENCH_RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.5-dev.3' }}
         run: |
           if ! ./build-workbench.sh > "$RUNNER_TEMP/build.log" 2>&1; then
             grep -E 'error:|fatal error:' "$RUNNER_TEMP/build.log" | tail -60 || true
