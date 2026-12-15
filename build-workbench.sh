@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 native="$PWD/Platforms/macOS"
 output="$PWD/build-output"
 arch=${WORKBENCH_ARCH:-}
-release_version=${WORKBENCH_RELEASE_VERSION:-v0.1.5-dev.4}
+release_version=${WORKBENCH_RELEASE_VERSION:-v0.1.6}
 team_id=${WORKBENCH_TEAM_ID:-UNSIGNED-WORKBENCH}
 if [ "$team_id" != UNSIGNED-WORKBENCH ] && ! printf '%s' "$team_id" | LC_ALL=C grep -Eq '^[A-Z0-9]{10}$'; then
     echo "WORKBENCH_TEAM_ID must be a 10-character Apple Team ID." >&2

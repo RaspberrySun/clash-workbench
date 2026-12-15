@@ -188,8 +188,19 @@ class SettingsSidebarViewController: NSViewController {
         brandTitleField.font = .systemFont(ofSize: 13, weight: .semibold)
         brandTitleField.textColor = .labelColor
 
+        let version = Bundle.main.object(forInfoDictionaryKey: "ClashWorkbenchVersion") as? String ?? ""
+        let displayVersion = !version.isEmpty ? version : "v\(AppVersionUtil.currentVersion)"
+        let versionField = NSTextField(labelWithString: "\(displayVersion) · Build \(AppVersionUtil.currentBuild)")
+        versionField.translatesAutoresizingMaskIntoConstraints = false
+        versionField.alignment = .center
+        versionField.font = .systemFont(ofSize: 11)
+        versionField.textColor = .secondaryLabelColor
+        versionField.lineBreakMode = .byTruncatingMiddle
+        versionField.toolTip = versionField.stringValue
+
         brandView.addSubview(brandIconView)
         brandView.addSubview(brandTitleField)
+        brandView.addSubview(versionField)
 
         NSLayoutConstraint.activate([
             brandIconView.topAnchor.constraint(equalTo: brandView.topAnchor),
@@ -200,7 +211,10 @@ class SettingsSidebarViewController: NSViewController {
             brandTitleField.topAnchor.constraint(equalTo: brandIconView.bottomAnchor, constant: 7),
             brandTitleField.leadingAnchor.constraint(equalTo: brandView.leadingAnchor, constant: 8),
             brandTitleField.trailingAnchor.constraint(equalTo: brandView.trailingAnchor, constant: -8),
-            brandTitleField.bottomAnchor.constraint(equalTo: brandView.bottomAnchor)
+            versionField.topAnchor.constraint(equalTo: brandTitleField.bottomAnchor, constant: 3),
+            versionField.leadingAnchor.constraint(equalTo: brandView.leadingAnchor),
+            versionField.trailingAnchor.constraint(equalTo: brandView.trailingAnchor),
+            versionField.bottomAnchor.constraint(equalTo: brandView.bottomAnchor)
         ])
 
         return brandView
