@@ -516,11 +516,17 @@
 
 /* App icon picker */
 "Built-in app icons" = "Встроенные значки приложения";
-"Portal" = "Portal";
-"Frost" = "Frost";
-"Classic Face" = "Classic Face";
-"Classic Sitting" = "Classic Sitting";
-"Flat Blue" = "Flat Blue";
+"Orbit Cat" = "Робокот";
+"Mischief" = "Шалун";
+"Matcha" = "Матча";
+"Sakura" = "Сакура";
+"Lucky Cat" = "На удачу";
+"Astro Cat" = "Космокот";
+"Diver Cat" = "Водолаз";
+"Neon Cat" = "Неон";
+"Doraemon" = "Дораэмон";
+"Tom Cat" = "Том";
+"Garfield" = "Гарфилд";
 "The file could not be converted to PNG." = "Не удалось преобразовать файл в PNG.";
 "App logo changed" = "Значок приложения изменен";
 "Dock and Finder may need a moment to refresh the app icon." = "Dock и Finder может потребоваться немного времени, чтобы обновить значок приложения.";
@@ -532,6 +538,7 @@
 
 /* Menu bar icon picker */
 "Built-in menu bar icons" = "Встроенные значки меню";
+"Classic Face" = "Classic Face";
 "Lightning Cat" = "Кот-молния";
 "Network Nodes" = "Сетевые узлы";
 "Shield Cat" = "Кот-щит";

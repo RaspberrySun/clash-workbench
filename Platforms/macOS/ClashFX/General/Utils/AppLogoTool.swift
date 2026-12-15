@@ -26,19 +26,27 @@ enum AppLogoTool {
     struct BuiltInLogo: Equatable {
         let id: String
         let title: String
-        let resourceName: String
     }
 
     static let builtInLogos = [
-        BuiltInLogo(id: "fx-portal", title: NSLocalizedString("Portal", comment: ""), resourceName: "fx-portal"),
-        BuiltInLogo(id: "fx-frost", title: NSLocalizedString("Frost", comment: ""), resourceName: "fx-frost"),
-        BuiltInLogo(id: "classic-face", title: NSLocalizedString("Classic Face", comment: ""), resourceName: "classic-face"),
-        BuiltInLogo(id: "classic-sitting", title: NSLocalizedString("Classic Sitting", comment: ""), resourceName: "classic-sitting"),
-        BuiltInLogo(id: "flat-blue", title: NSLocalizedString("Flat Blue", comment: ""), resourceName: "flat-blue")
+        BuiltInLogo(id: "orbit", title: NSLocalizedString("Orbit Cat", comment: "Built-in app icon")),
+        BuiltInLogo(id: "mischief", title: NSLocalizedString("Mischief", comment: "Built-in app icon")),
+        BuiltInLogo(id: "matcha", title: NSLocalizedString("Matcha", comment: "Built-in app icon")),
+        BuiltInLogo(id: "sakura", title: NSLocalizedString("Sakura", comment: "Built-in app icon")),
+        BuiltInLogo(id: "lucky-calico", title: NSLocalizedString("Lucky Cat", comment: "Built-in app icon")),
+        BuiltInLogo(id: "astro", title: NSLocalizedString("Astro Cat", comment: "Built-in app icon")),
+        BuiltInLogo(id: "diver", title: NSLocalizedString("Diver Cat", comment: "Built-in app icon")),
+        BuiltInLogo(id: "synth", title: NSLocalizedString("Neon Cat", comment: "Built-in app icon")),
+        BuiltInLogo(id: "doraemon", title: NSLocalizedString("Doraemon", comment: "Built-in app icon")),
+        BuiltInLogo(id: "tom", title: NSLocalizedString("Tom Cat", comment: "Built-in app icon")),
+        BuiltInLogo(id: "garfield", title: NSLocalizedString("Garfield", comment: "Built-in app icon"))
     ]
 
     static var selectedLogoID: String {
-        UserDefaults.standard.string(forKey: selectedLogoKey) ?? defaultLogoID
+        // A saved choice may refer to a retired built-in icon.
+        guard let id = UserDefaults.standard.string(forKey: selectedLogoKey),
+              id == customLogoID || builtInLogos.contains(where: { $0.id == id }) else { return defaultLogoID }
+        return id
     }
 
     static var isDefaultLogoSelected: Bool {
@@ -71,7 +79,7 @@ enum AppLogoTool {
     }
 
     static func loadBuiltInLogo(_ logo: BuiltInLogo) -> NSImage? {
-        guard let url = Bundle.main.url(forResource: logo.resourceName, withExtension: "png", subdirectory: "AppIcons") else { return nil }
+        guard let url = Bundle.main.url(forResource: logo.id, withExtension: "png", subdirectory: "AppIcons") else { return nil }
         return NSImage(contentsOf: url)
     }
 

@@ -8,7 +8,9 @@ Clash Workbench is a standalone native macOS proxy client with the Mihomo core b
 
 ## Upgrade or switch clients with a local agent
 
-**The current source is v0.1.6 (Build 15) for macOS 13 or later.** This development build is ad hoc signed and has not been notarized by Apple. Use [Actions builds from main](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain). The historical release below uses older migration logic.
+**The current source is v0.1.6 (Build 16) for macOS 13 or later.** Choose the default white cat or one of 11 new icons in Settings → Appearance → App Icon. If your previous built-in icon was retired, Workbench falls back to the white cat. Custom images and menu bar icons are unchanged.
+
+Development builds are ad hoc signed and have not been notarized by Apple. The upgrade steps below use [Actions builds from main](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain). The installed version depends on the commit on that branch. The historical release below uses older migration logic.
 
 Give this request to an agent that can operate your Mac. Add any specific requirements such as a fixed port or system proxy only.
 

@@ -8,7 +8,9 @@ Clash Workbench 是一款独立的原生 macOS 代理客户端，内置 Mihomo�
 
 ## 用本地 Agent 替换或升级
 
-**当前源码为 v0.1.6（Build 15），适用于 macOS 13 及以上。** 这是开发构建，使用临时签名，尚未经过 Apple 公证。安装包来自 [main 分支的 GitHub Actions](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain)。下方的历史 Release 使用旧版迁移逻辑。
+**当前源码为 v0.1.6（Build 16），适用于 macOS 13 及以上。** 在「设置 → 外观 → 应用图标」可从默认白猫和 11 款新图标中选择。升级时，已移除的内置图标会回退到默认白猫，自定义图片和菜单栏图标不受影响。
+
+开发构建使用临时签名，尚未经过 Apple 公证。以下升级步骤使用 [main 分支的 GitHub Actions](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain)，版本以该分支的提交为准。下方的历史 Release 使用旧版迁移逻辑。
 
 把下面这段发给能操作这台 Mac 的本地 Agent。若只想使用系统代理或需要保留指定端口，可以在末尾补充要求。
 

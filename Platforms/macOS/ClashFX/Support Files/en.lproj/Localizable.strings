@@ -516,11 +516,17 @@
 
 /* App icon picker */
 "Built-in app icons" = "Built-in app icons";
-"Portal" = "Portal";
-"Frost" = "Frost";
-"Classic Face" = "Classic Face";
-"Classic Sitting" = "Classic Sitting";
-"Flat Blue" = "Flat Blue";
+"Orbit Cat" = "Orbit Cat";
+"Mischief" = "Mischief";
+"Matcha" = "Matcha";
+"Sakura" = "Sakura";
+"Lucky Cat" = "Lucky Cat";
+"Astro Cat" = "Astro Cat";
+"Diver Cat" = "Diver Cat";
+"Neon Cat" = "Neon Cat";
+"Doraemon" = "Doraemon";
+"Tom Cat" = "Tom Cat";
+"Garfield" = "Garfield";
 "The file could not be converted to PNG." = "The file could not be converted to PNG.";
 "App logo changed" = "App logo changed";
 "Dock and Finder may need a moment to refresh the app icon." = "Dock and Finder may need a moment to refresh the app icon.";
@@ -532,6 +538,7 @@
 
 /* Menu bar icon picker */
 "Built-in menu bar icons" = "Built-in menu bar icons";
+"Classic Face" = "Classic Face";
 "Lightning Cat" = "Lightning Cat";
 "Network Nodes" = "Network Nodes";
 "Shield Cat" = "Shield Cat";

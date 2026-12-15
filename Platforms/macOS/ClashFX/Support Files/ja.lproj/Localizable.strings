@@ -516,11 +516,17 @@
 
 /* App icon picker */
 "Built-in app icons" = "内蔵アプリアイコン";
-"Portal" = "FX ポータル";
-"Frost" = "FX フロスト";
-"Classic Face" = "クラシックフェイス";
-"Classic Sitting" = "クラシック座り猫";
-"Flat Blue" = "フラットブルー";
+"Orbit Cat" = "ロボにゃん";
+"Mischief" = "いたずら猫";
+"Matcha" = "抹茶だんご";
+"Sakura" = "桜ねこ";
+"Lucky Cat" = "招き三毛";
+"Astro Cat" = "宇宙ねこ";
+"Diver Cat" = "潜水ねこ";
+"Neon Cat" = "ネオン猫";
+"Doraemon" = "ドラえもん";
+"Tom Cat" = "トム";
+"Garfield" = "ガーフィールド";
 "The file could not be converted to PNG." = "ファイルを PNG に変換できませんでした。";
 "App logo changed" = "アプリアイコンを変更しました";
 "Dock and Finder may need a moment to refresh the app icon." = "Dock と Finder がアプリアイコンを更新するまで少し時間がかかる場合があります。";
@@ -532,6 +538,7 @@
 
 /* Menu bar icon picker */
 "Built-in menu bar icons" = "内蔵メニューバーアイコン";
+"Classic Face" = "クラシックフェイス";
 "Lightning Cat" = "稲妻猫";
 "Network Nodes" = "ノードネットワーク";
 "Shield Cat" = "シールド猫";

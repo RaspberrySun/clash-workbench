@@ -516,11 +516,17 @@
 
 /* App icon picker */
 "Built-in app icons" = "內置 APP 圖示";
-"Portal" = "FX 舷窗";
-"Frost" = "冰霜舷窗";
-"Classic Face" = "經典貓臉";
-"Classic Sitting" = "經典坐姿貓";
-"Flat Blue" = "扁平藍貓";
+"Orbit Cat" = "藍莓機喵";
+"Mischief" = "頑皮灰貓";
+"Matcha" = "抹茶糰子";
+"Sakura" = "櫻花布偶";
+"Lucky Cat" = "招財三花";
+"Astro Cat" = "星航黑貓";
+"Diver Cat" = "潛水橘貓";
+"Neon Cat" = "霓虹銀貓";
+"Doraemon" = "哆啦A夢";
+"Tom Cat" = "湯姆貓";
+"Garfield" = "加菲貓";
 "The file could not be converted to PNG." = "檔案無法轉換為 PNG。";
 "App logo changed" = "應用程式圖示已更換";
 "Dock and Finder may need a moment to refresh the app icon." = "Dock 和 Finder 可能需要一點時間重新整理應用程式圖示。";
@@ -532,6 +538,7 @@
 
 /* Menu bar icon picker */
 "Built-in menu bar icons" = "內置選單列圖示";
+"Classic Face" = "經典貓臉";
 "Lightning Cat" = "閃電貓";
 "Network Nodes" = "節點網路";
 "Shield Cat" = "盾牌貓";
