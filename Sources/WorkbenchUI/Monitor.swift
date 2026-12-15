@@ -601,6 +601,7 @@ struct Dashboard: View {
             monitor.route(for: $0).contains { $0.localizedCaseInsensitiveContains(groupFilter) }
         }
         return VStack(alignment: .leading, spacing: 14) {
+            if let host { ProxyLaunchPanel(host: host, surface: surface) }
             HStack {
                 TextField("搜索应用、代理组或节点", text: $groupFilter)
                     .textFieldStyle(.roundedBorder)
