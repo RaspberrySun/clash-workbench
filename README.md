@@ -8,7 +8,7 @@ Clash Workbench 是一款独立的原生 macOS 代理客户端，内置 Mihomo�
 
 ## 用本地 Agent 替换或升级
 
-**当前源码为 v0.1.6（Build 14），适用于 macOS 13 及以上。** 这是开发构建，使用临时签名，尚未经过 Apple 公证。安装包来自 [main 分支的 GitHub Actions](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain)。下方的历史 Release 使用旧版迁移逻辑。
+**当前源码为 v0.1.6（Build 15），适用于 macOS 13 及以上。** 这是开发构建，使用临时签名，尚未经过 Apple 公证。安装包来自 [main 分支的 GitHub Actions](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain)。下方的历史 Release 使用旧版迁移逻辑。
 
 把下面这段发给能操作这台 Mac 的本地 Agent。若只想使用系统代理或需要保留指定端口，可以在末尾补充要求。
 
@@ -53,6 +53,8 @@ python3 scripts/prepare-upgrade.py
 - 若已装同一版本和构建号且运行正常，无需重复替换。发现更高版本时先核对目标，避免降级。
 
 ### 3. 切换应用与配置
+
+从 Build 13 或 14 升级时，如果退出提示网络设置恢复失败，请选「保持 Clash Workbench 运行」。先在概览分别关闭 TUN 和系统代理，逐项确认还原后再退出。旧版退出弹窗中的「重试」可能导致窗口失去响应。Build 15 已改为只重试尚未完成的还原步骤。
 
 1. 确认备份、候选应用和回退步骤已在本机，说明可能短暂断网，尤其是 Agent 也依赖当前代理时。让用户自行完成系统授权。只关闭旧代理客户端管理的 TUN 和系统代理，正常退出旧客户端。保留独立的公司 VPN。若恢复失败、端口仍被占用或有未完成的 DNS 恢复，先处理原客户端的恢复提示。不要强杀内核、删除恢复记录或覆盖其他服务的设置。
 2. 已有 Workbench 时，在原路径替换整个 `Clash Workbench.app`，避免把两个应用包的内容合并。首次迁入可装到 `~/Applications/Clash Workbench.app` 或用户指定的位置，保留原 Clash 客户端。将 `DEST` 设为目标应用的完整路径。原位更新时先把已退出的旧应用移到备份目录并以 `.app.backup` 结尾。用 `ditto "$STAGED_APP" "$DEST"` 将校验过的应用复制到空的目标路径，执行 `codesign --verify --deep --strict "$DEST"`，再用 `open "$DEST"` 启动。遇到 macOS 拦截请用户核对来源并按系统提示处理，不要关闭系统安全保护。

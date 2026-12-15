@@ -8,7 +8,7 @@ Clash Workbench is a standalone native macOS proxy client with the Mihomo core b
 
 ## Upgrade or switch clients with a local agent
 
-**The current source is v0.1.6 (Build 14) for macOS 13 or later.** This development build is ad hoc signed and has not been notarized by Apple. Use [Actions builds from main](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain). The historical release below uses older migration logic.
+**The current source is v0.1.6 (Build 15) for macOS 13 or later.** This development build is ad hoc signed and has not been notarized by Apple. Use [Actions builds from main](https://github.com/RaspberrySun/clash-workbench/actions/workflows/verify-macos.yml?query=branch%3Amain). The historical release below uses older migration logic.
 
 Give this request to an agent that can operate your Mac. Add any specific requirements such as a fixed port or system proxy only.
 
@@ -52,6 +52,8 @@ The [preparation tool](scripts/prepare-upgrade.py) selects the native architectu
 - If downloads have expired or are unavailable, use the source build instructions below with full Xcode and run `python3 scripts/verify-workbench.py "build-output/Clash Workbench.app"`. Keep the old client running if validation fails. Avoid installing a historical release by mistake. Skip healthy identical builds and check before downgrading.
 
 ### 3. Switch clients
+
+When upgrading from Build 13 or 14, choose **Keep Clash Workbench Open** if restoring network settings fails during quit. Turn off TUN and the system proxy separately in Overview. Verify each change before quitting again. Retry in the old quit dialog can freeze the window. Build 15 retries only unfinished steps.
 
 1. Keep the verified candidate, backup and recovery steps available offline. Explain the brief outage, especially if the agent also needs the proxy. The user handles system prompts. Turn off only the old client's TUN and system proxy, then quit it normally. Keep the corporate VPN active. Resolve outstanding DNS recovery, proxy restoration or port conflicts before proceeding. Do not force-stop the core or delete recovery records.
 2. Replace an existing Workbench bundle in its original location. For a migration, keep the previous client and use `~/Applications/Clash Workbench.app` or the user's preferred location. Set `DEST` to the full target app path. For in-place upgrades move the stopped bundle into the backup folder with an `.app.backup` suffix. Use `ditto "$STAGED_APP" "$DEST"` to copy into the vacant path without merging bundles. Run `codesign --verify --deep --strict "$DEST"` and `open "$DEST"`. If macOS blocks the app, let the user verify its origin and follow the system prompts. Keep system protections enabled.

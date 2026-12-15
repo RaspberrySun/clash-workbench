@@ -519,25 +519,26 @@ final class TerminationCleanupPolicyTests: XCTestCase {
         XCTAssertFalse(policy.forceDisableProxy)
     }
 
-    func testFailedCleanupRetryCancelsPendingQuitAndQuitsAgain() {
-        let resolution = TerminationCleanupFailureResolution.resolve(.retry)
-        XCTAssertFalse(resolution.allowTermination)
-        XCTAssertTrue(resolution.cancelTerminationCleanup)
-        XCTAssertTrue(resolution.retryQuit)
+    func testRetrySkipsRestoredSystemProxyAfterDNSTimeout() {
+        let both = TerminationCleanupPolicy(cleanEnhancedMode: true, cleanSystemProxy: true, forceDisableProxy: false)
+        let retry = both.remaining(enhancedModeRestored: false, systemProxyRestored: true)
+        XCTAssertTrue(retry.cleanEnhancedMode)
+        XCTAssertFalse(retry.cleanSystemProxy)
+        XCTAssertFalse(retry.remaining(enhancedModeRestored: true, systemProxyRestored: false).shouldWait)
     }
 
-    func testFailedCleanupQuitAnywayTerminatesAndKeepsTerminationState() {
-        let resolution = TerminationCleanupFailureResolution.resolve(.quitAnyway)
-        XCTAssertTrue(resolution.allowTermination)
-        XCTAssertFalse(resolution.cancelTerminationCleanup)
-        XCTAssertFalse(resolution.retryQuit)
+    func testRetrySkipsRestoredTunnelAndKeepsProxyOwnershipPolicy() {
+        let both = TerminationCleanupPolicy(cleanEnhancedMode: true, cleanSystemProxy: true, forceDisableProxy: false)
+        let retry = both.remaining(enhancedModeRestored: true, systemProxyRestored: false)
+        XCTAssertFalse(retry.cleanEnhancedMode)
+        XCTAssertTrue(retry.cleanSystemProxy)
+        XCTAssertEqual(retry, retry.remaining(enhancedModeRestored: false, systemProxyRestored: false))
+        XCTAssertFalse(retry.forceDisableProxy)
     }
 
-    func testFailedCleanupStayOpenRestoresRunningState() {
-        let resolution = TerminationCleanupFailureResolution.resolve(.stayOpen)
-        XCTAssertFalse(resolution.allowTermination)
-        XCTAssertTrue(resolution.cancelTerminationCleanup)
-        XCTAssertFalse(resolution.retryQuit)
+    func testLateSuccessfulRestoreNeedsNoFurtherRetry() {
+        let both = TerminationCleanupPolicy(cleanEnhancedMode: true, cleanSystemProxy: true, forceDisableProxy: false)
+        XCTAssertFalse(both.remaining(enhancedModeRestored: true, systemProxyRestored: true).shouldWait)
     }
 
     func testFailClosedLockPreservesSystemProxyWhileCleaningEnhancedMode() {

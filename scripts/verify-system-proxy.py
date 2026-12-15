@@ -124,3 +124,90 @@ with tempfile.TemporaryDirectory() as temp:
         executable = Path(temp) / case
         subprocess.run(["swiftc", str(main), "-o", str(executable)], check=True)
         subprocess.run([str(executable)], check=True)
+
+# Exercise the production retry path without invoking AppKit or touching the
+# host's network. The fake application can only reply to the existing quit.
+quit_action = (app / "Actions/TerminalCleanUpAction.swift").read_text()
+assert "NSApp.terminate(" not in quit_action and "NSApplication.shared.terminate(" not in quit_action
+cleanup = quit_action[quit_action.index("    private static func performCleanup("):
+                      quit_action.index("    /// Asked on the main queue")]
+probe = r"""
+import Foundation
+
+enum Logger {
+    enum Level { case error }
+    static func log(_ message: String, level: Level? = nil) {}
+}
+
+let scenario = CommandLine.arguments[1]
+var events: [String] = []
+var lateReply: ((String?) -> Void)?
+class AppDelegate {
+    static let shared = AppDelegate()
+    func cancelTerminationCleanup() { events.append("resume") }
+    func cleanupEnhancedModeForTermination(_ done: @escaping (String?) -> Void) {
+        events.append("tun")
+        let attempt = events.filter { $0 == "tun" }.count
+        if scenario == "timeout" && attempt == 1 {
+            lateReply = done
+            return
+        }
+        let failures = scenario == "proxy" ? 0 : (scenario == "twice" ? 2 : 1)
+        DispatchQueue.main.async { done(attempt <= failures ? "fixture" : nil) }
+    }
+}
+enum SystemProxyManager {
+    static let shared = AppDelegate.shared
+}
+extension AppDelegate {
+    func restoreForTermination(_ done: @escaping (Bool) -> Void) {
+        let fail = scenario == "proxy" && !events.contains("proxy")
+        events.append("proxy")
+        done(!fail)
+    }
+    func reply(toApplicationShouldTerminate allow: Bool) {
+        events.append(allow ? "quit" : "stay")
+        lateReply?("obsolete callback")
+    }
+}
+let NSApp = AppDelegate.shared
+enum Probe {
+    static func start() {
+        performCleanup(TerminationCleanupPolicy(cleanEnhancedMode: true, cleanSystemProxy: true,
+                                               forceDisableProxy: false))
+    }
+    static func confirmFailureChoice() -> TerminationCleanupFailureChoice {
+        events.append("prompt")
+        switch scenario {
+        case "stay": return .stayOpen
+        case "anyway": return .quitAnyway
+        default: return .retry
+        }
+    }
+""" + cleanup.replace("after: 40, queue:", "after: 0.05, queue:") + """
+}
+Probe.start()
+let until = Date().addingTimeInterval(2)
+while !events.contains("quit") && !events.contains("stay") && Date() < until {
+    RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+}
+RunLoop.main.run(until: Date().addingTimeInterval(0.09))
+print(events.joined(separator: " "))
+"""
+with tempfile.TemporaryDirectory() as temp:
+    main = Path(temp) / "main.swift"
+    main.write_text(probe)
+    executable = Path(temp) / "quit"
+    subprocess.run(["swiftc", str(app / "General/Utils/ManagedOperationSettlement.swift"),
+                    str(main), "-o", str(executable)], check=True)
+    for scenario, expected in {
+        "retry": "tun proxy prompt tun quit",
+        "twice": "tun proxy prompt tun prompt tun quit",
+        "proxy": "tun proxy prompt proxy quit",
+        "stay": "tun proxy prompt resume stay",
+        "anyway": "tun proxy prompt quit",
+        "timeout": "tun proxy prompt tun quit",
+    }.items():
+        observed = subprocess.check_output([str(executable), scenario], text=True, timeout=5).strip()
+        assert observed == expected, (scenario, observed)
+    print("PASS quit recovery: retry failed steps only, repeated retries, cancel, quit and late replies")

@@ -11,16 +11,10 @@ import Foundation
 import RxSwift
 
 enum TerminalConfirmAction {
-    /// Set when the user chose "Retry" after a failed cleanup, so the quit that
-    /// follows does not ask "Quit ClashFX?" a second time.
-    private static var skipNextConfirmation = false
-
     static func run() -> NSApplication.TerminateReply {
         guard AppDelegate.shared.ownsRuntimeControl else { return .terminateNow }
         guard !AppDelegate.shared.isTerminating else { return .terminateLater }
-        let skipConfirmation = skipNextConfirmation
-        skipNextConfirmation = false
-        guard skipConfirmation || confirmAction() else {
+        guard confirmAction() else {
             return .terminateCancel
         }
         // A remembered switch or another client's listener on the same port
@@ -37,6 +31,33 @@ enum TerminalConfirmAction {
             preserveSystemProxyForFailClosed: Settings.claudeProxyLockEnabled || localOnly
         ))
         AppDelegate.shared.prepareForTerminationCleanup()
+        if !policy.shouldWait {
+            Logger.log("Clash Workbench quit without clean waiting")
+            return .terminateNow
+        }
+
+        DispatchQueue.main.async {
+            if let statusItem = AppDelegate.shared.statusItem, statusItem.menu != nil {
+                let quittingMenu = NSMenu()
+                let quittingItem = NSMenuItem(
+                    title: NSLocalizedString("Quitting…", comment: ""),
+                    action: nil,
+                    keyEquivalent: ""
+                )
+                quittingItem.isEnabled = false
+                quittingMenu.addItem(quittingItem)
+                statusItem.menu = quittingMenu
+            }
+        }
+
+        performCleanup(policy)
+        return .terminateLater
+    }
+
+    // Retry within the original AppKit request. Calling terminate() from a
+    // main-queue block can trap the queue in AppKit's termination loop, so
+    // neither helper callbacks nor the timeout can reach the pending reply.
+    private static func performCleanup(_ policy: TerminationCleanupPolicy) {
         let group = DispatchGroup()
         var proxyCleanupSucceeded = !policy.cleanSystemProxy
         var enhancedCleanupSucceeded = !policy.cleanEnhancedMode
@@ -63,39 +84,29 @@ enum TerminalConfirmAction {
             }
         }
 
-        if !policy.shouldWait {
-            Logger.log("Clash Workbench quit without clean waiting")
-            return .terminateNow
-        }
-
-        DispatchQueue.main.async {
-            if let statusItem = AppDelegate.shared.statusItem, statusItem.menu != nil {
-                let quittingMenu = NSMenu()
-                let quittingItem = NSMenuItem(
-                    title: NSLocalizedString("Quitting…", comment: ""),
-                    action: nil,
-                    keyEquivalent: ""
-                )
-                quittingItem.isEnabled = false
-                quittingMenu.addItem(quittingItem)
-                statusItem.menu = quittingMenu
-            }
-        }
-
         let terminationSettlement = ManagedOperationSettlement<Bool> { succeeded in
             DispatchQueue.main.async {
-                if succeeded {
+                if succeeded || (enhancedCleanupSucceeded && proxyCleanupSucceeded) {
                     NSApp.reply(toApplicationShouldTerminate: true)
                     return
                 }
-                let resolution = TerminationCleanupFailureResolution.resolve(confirmFailureChoice())
-                if resolution.cancelTerminationCleanup {
+                switch confirmFailureChoice() {
+                case .retry:
+                    let remaining = policy.remaining(
+                        enhancedModeRestored: enhancedCleanupSucceeded,
+                        systemProxyRestored: proxyCleanupSucceeded
+                    )
+                    // A helper may have finished while the warning was open.
+                    if remaining.shouldWait {
+                        performCleanup(remaining)
+                    } else {
+                        NSApp.reply(toApplicationShouldTerminate: true)
+                    }
+                case .quitAnyway:
+                    NSApp.reply(toApplicationShouldTerminate: true)
+                case .stayOpen:
                     AppDelegate.shared.cancelTerminationCleanup()
-                }
-                NSApp.reply(toApplicationShouldTerminate: resolution.allowTermination)
-                if resolution.retryQuit {
-                    skipNextConfirmation = true
-                    DispatchQueue.main.async { NSApp.terminate(nil) }
+                    NSApp.reply(toApplicationShouldTerminate: false)
                 }
             }
         }
@@ -108,7 +119,6 @@ enum TerminalConfirmAction {
         }
 
         Logger.log("Clash Workbench quit wait for clean up")
-        return .terminateLater
     }
 
     /// Asked on the main queue after cleanup could not be confirmed. The app is
