@@ -98,7 +98,7 @@ struct Snapshot: Decodable {
     let connections: [Connection]?
 }
 struct ProxyCatalog: Decodable {
-    struct Proxy: Decodable {
+    struct Proxy: Decodable, Equatable {
         let type: String
         let now: String?
         let all: [String]?
@@ -261,8 +261,13 @@ struct Controller: Sendable {
     // actor hop can deadlock SwiftUI against the concurrent snapshot update.
     func stream(_ onSpeed: @MainActor @Sendable (Speed) -> Void) async throws {
         let (bytes, response) = try await Self.trafficSession.bytes(for: request("traffic"))
+        defer { bytes.task.cancel() }
         try validate(response)
-        try await Self.consumeTraffic(bytes.lines, onSpeed: onSpeed)
+        try await withTaskCancellationHandler {
+            try await Self.consumeTraffic(bytes.lines, onSpeed: onSpeed)
+        } onCancel: {
+            bytes.task.cancel()
+        }
     }
 
     static func consumeTraffic<Lines: AsyncSequence>(
@@ -292,6 +297,24 @@ struct Controller: Sendable {
 
 }
 
+enum DashboardActivity: Equatable {
+    case paused, overview, applications, connections, configuration
+
+    init(visible: Bool, page: Int) {
+        guard visible else { self = .paused; return }
+        switch page {
+        case 0: self = .overview
+        case 1: self = .applications
+        case 2: self = .connections
+        default: self = .configuration
+        }
+    }
+
+    var needsTraffic: Bool { self == .overview }
+    var needsConnections: Bool { self == .overview || self == .applications || self == .connections }
+    var needsGroups: Bool { self == .overview || self == .applications }
+}
+
 @MainActor final class Monitor: ObservableObject {
     @Published var connected = false
     @Published var snapshot: Snapshot?
@@ -300,24 +323,13 @@ struct Controller: Sendable {
     @Published private(set) var appHistory: [AppTrafficSample] = []
     private var appSampler = AppTrafficSampler()
 
-    var applications: [TrafficApp] {
-        Set(appHistory.flatMap { $0.counts.keys }).sorted {
-            if $0 == .unknown { return false }
-            if $1 == .unknown { return true }
-            return $0.name.localizedStandardCompare($1.name) == .orderedAscending
-        }
-    }
+    private(set) var applications: [TrafficApp] = []
     private var controller: Controller?
+    private var currentEndpoint: WorkbenchHost.Endpoint?
     private let host: WorkbenchHost?
 
     init(host: WorkbenchHost? = nil) { self.host = host }
 
-    private func connection() async -> Controller? {
-        guard let host else { return nil }
-        guard let endpoint = host.endpoint(), let candidate = Controller.direct(address: endpoint.address, secret: endpoint.secret),
-              let _: Snapshot = try? await candidate.get("connections") else { return nil }
-        return candidate
-    }
     private(set) var changingSelection = false
 
     func customRuleSnapshot() async -> RuntimeRuleSnapshot? {
@@ -401,51 +413,113 @@ struct Controller: Sendable {
         }
     }
 
-    func run() async {
+    private func resetConnection() {
+        guard currentEndpoint != nil else { return }
+        currentEndpoint = nil
+        controller = nil
+        connected = false
+        snapshot = nil
+        groups = [:]
+        history = []
+        applications = []
+        appHistory = []
+        appSampler = AppTrafficSampler()
+    }
+
+    private func recordApps(_ current: Snapshot, at date: Date) {
+        var recent = appHistory.filter { date.timeIntervalSince($0.date) <= 60 }
+        recent.append(appSampler.record(current.connections ?? [], at: date))
+        let apps = Set(recent.flatMap { $0.counts.keys })
+        if apps != Set(applications) {
+            applications = apps.sorted {
+                if $0 == .unknown { return false }
+                if $1 == .unknown { return true }
+                return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            }
+        }
+        appHistory = recent
+    }
+
+    private func streamTraffic(_ source: Controller) async {
         while !Task.isCancelled {
-            guard let controller = await connection() else {
-                connected = false
+            do {
+                try await source.stream { [weak self] speed in
+                    guard let self, !Task.isCancelled else { return }
+                    let sample = Sample(speed: speed)
+                    var recent = self.history.filter { sample.date.timeIntervalSince($0.date) <= 60 }
+                    recent.append(sample)
+                    self.history = Array(recent.suffix(60))
+                }
+            } catch {}
+            if !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
+        }
+    }
+
+    // SwiftUI cancels this task on page and window visibility changes. Only real
+    // disconnects clear the UI. A cancelled request must not reset a newer session.
+    func run(_ activity: DashboardActivity) async {
+        guard activity != .paused, !Task.isCancelled else { return }
+        appSampler = AppTrafficSampler()
+        while !Task.isCancelled {
+            guard let endpoint = host?.endpoint(),
+                  let source = Controller.direct(address: endpoint.address, secret: endpoint.secret) else {
+                resetConnection()
                 try? await Task.sleep(for: .seconds(3))
                 continue
             }
-            self.controller = controller
-            connected = true
-            let traffic = Task {
-                while !Task.isCancelled {
-                    do {
-                        try await controller.stream { [weak self] speed in
-                            guard let self, !Task.isCancelled else { return }
-                            self.history.append(Sample(speed: speed))
-                            if self.history.count > 60 { self.history.removeFirst() }
-                        }
-                    } catch {}
-                    if !Task.isCancelled { try? await Task.sleep(for: .seconds(1)) }
+            if currentEndpoint != endpoint { resetConnection() }
+            do {
+                try await poll(source, endpoint: endpoint, activity: activity)
+            } catch {
+                guard !Task.isCancelled else { return }
+                resetConnection()
+                try? await Task.sleep(for: .seconds(3))
+            }
+        }
+    }
+
+    private func poll(_ source: Controller, endpoint: WorkbenchHost.Endpoint,
+                      activity: DashboardActivity) async throws {
+        var traffic: Task<Void, Never>?
+        defer { traffic?.cancel() }
+        var nextGroups = ContinuousClock.now
+        while !Task.isCancelled, host?.endpoint() == endpoint {
+            let current: Snapshot?
+            if activity.needsConnections {
+                current = try await source.get("connections")
+            } else {
+                // A small authenticated health check keeps the header accurate
+                // without decoding every open connection on the configuration page.
+                struct Version: Decodable { let version: String }
+                let _: Version = try await source.get("version")
+                current = nil
+            }
+            try Task.checkCancellation()
+            guard host?.endpoint() == endpoint else { return }
+            if currentEndpoint != endpoint {
+                currentEndpoint = endpoint
+                controller = source
+                connected = true
+            }
+            if let current {
+                snapshot = current
+                if activity.needsTraffic {
+                    recordApps(current, at: Date())
+                    if traffic == nil {
+                        traffic = Task { await self.streamTraffic(source) }
+                    }
                 }
             }
-            let endpointAtStartup = host?.endpoint()
-            await withTaskCancellationHandler {
-                while !Task.isCancelled {
-                    guard host?.endpoint() == endpointAtStartup else { break }
-                    do {
-                        let current: Snapshot = try await controller.get("connections")
-                        snapshot = current
-                        let date = Date()
-                        appHistory.append(appSampler.record(current.connections ?? [], at: date))
-                        appHistory.removeAll { date.timeIntervalSince($0.date) > 60 }
-                        let catalog: ProxyCatalog = try await controller.get("proxies")
-                        if !changingSelection { groups = catalog.proxies.filter { $0.value.now?.isEmpty == false } }
-                    } catch { break }
-                    try? await Task.sleep(for: .seconds(2))
-                }
-                traffic.cancel()
-            } onCancel: { traffic.cancel() }
-            connected = false
-            self.controller = nil
-            snapshot = nil
-            groups = [:]
-            history = []
-            appHistory = []
-            appSampler = AppTrafficSampler()
+            if activity.needsGroups, ContinuousClock.now >= nextGroups {
+                let catalog: ProxyCatalog = try await source.get("proxies")
+                try Task.checkCancellation()
+                guard host?.endpoint() == endpoint else { return }
+                let updated = catalog.proxies.filter { $0.value.now?.isEmpty == false }
+                if !changingSelection, updated != groups { groups = updated }
+                nextGroups = .now + .seconds(5)
+            }
+            try await Task.sleep(for: activity.needsConnections ? .seconds(2) : .seconds(5),
+                                 tolerance: .milliseconds(200))
         }
     }
 }
@@ -462,6 +536,8 @@ struct Dashboard: View {
     @StateObject private var egress = EgressLookup()
     @State private var filter = ""
     @State private var page = 0
+    @State private var windowVisible = false
+    private var activity: DashboardActivity { DashboardActivity(visible: windowVisible, page: page) }
     @State private var configSection = 0
     @State private var groupFilter = ""
     @State private var selectedTrafficApp: String?
@@ -494,22 +570,16 @@ struct Dashboard: View {
                         .foregroundStyle(monitor.connected ? Color.green : Color.secondary)
                 }
                 Spacer()
-                Picker("页面", selection: $page) {
-                    Text("概览").tag(0)
-                    Text("应用代理").tag(1)
-                    Text("连接").tag(2)
-                    Text("配置").tag(3)
-                }.pickerStyle(.segmented).frame(width: 290).labelsHidden()
+                DashboardSegments(title: "页面", labels: ["概览", "应用代理", "连接", "配置"], selection: $page)
+                    .frame(width: 290)
                 AppearanceButtons(selection: $appearance).fixedSize()
             }
             if page == 0 {
                 overview
             } else if page == 3 {
                 VStack(alignment: .leading, spacing: 14) {
-                    Picker("配置内容", selection: $configSection) {
-                        Text("配置文件").tag(0)
-                        Text("自定义规则").tag(1)
-                    }.pickerStyle(.segmented).labelsHidden().frame(width: 240)
+                    DashboardSegments(title: "配置内容", labels: ["配置文件", "自定义规则"], selection: $configSection)
+                        .frame(width: 240)
                     if configSection == 1 {
                         CustomRulesPage(monitor: monitor, surface: surface, accent: downloadColor, host: host)
                     } else {
@@ -528,10 +598,11 @@ struct Dashboard: View {
         .padding(26)
         .frame(minWidth: 730, minHeight: 640)
         .background(canvas)
-        .task { await monitor.run() }
-        .task(id: page) {
-            if page == 0, egress.state == .idle ||
-                (page == 0 && (egress.checkedAt.map { Date().timeIntervalSince($0) > 90 } ?? false)) {
+        .background(DashboardVisibility(visible: $windowVisible))
+        .task(id: activity) { [activity] in await monitor.run(activity) }
+        .task(id: activity.needsTraffic) {
+            guard activity.needsTraffic else { return }
+            if egress.state == .idle || (egress.checkedAt.map { Date().timeIntervalSince($0) > 90 } ?? false) {
                 await egress.refresh()
             }
         }
@@ -546,7 +617,7 @@ struct Dashboard: View {
         let count = app.map { monitor.appHistory.last?.counts[$0] ?? 0 } ?? (monitor.snapshot?.connections?.count ?? 0)
         return ScrollView {
         VStack(alignment: .leading, spacing: 16) {
-            if let host { NativeControls(host: host, surface: surface, connections: monitor.snapshot?.connections) }
+            if let host { NativeControls(host: host, surface: surface, visible: windowVisible, connections: monitor.snapshot?.connections) }
             EgressCard(lookup: egress, surface: surface, accent: downloadColor)
             if monitor.connected {
             HStack(spacing: 12) {

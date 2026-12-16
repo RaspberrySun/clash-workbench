@@ -529,11 +529,9 @@ struct ProfilesPage: View {
                 Label("DNS: " + summary.dns, systemImage: "network")
                 Label(summary.tunnel ? "配置启用 TUN" : "配置未启用 TUN", systemImage: "switch.2")
             }.font(.caption).foregroundStyle(.secondary)
-            Picker("配置内容", selection: $tab) {
-                Text("代理组 \(summary.groups.count)").tag(0)
-                Text("节点 \(summary.proxies.count)").tag(1)
-                Text("规则 \(summary.rules.count)").tag(2)
-            }.pickerStyle(.segmented)
+            DashboardSegments(title: "配置内容", labels: [
+                "代理组 \(summary.groups.count)", "节点 \(summary.proxies.count)", "规则 \(summary.rules.count)"
+            ], selection: $tab)
             TextField("搜索当前分类", text: $query).textFieldStyle(.roundedBorder)
             List {
                 if tab == 2 {

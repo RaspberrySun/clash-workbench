@@ -4382,10 +4382,22 @@ extension AppDelegate {
             window.contentViewController = NSHostingController(rootView: WorkbenchDashboard(host: host))
             window.center()
             window.setFrameAutosaveName("ClashWorkbenchMainWindow")
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(workbenchWindowWillClose(_:)),
+                name: NSWindow.willCloseNotification, object: window
+            )
             workbenchWindow = window
         }
         workbenchWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @MainActor @objc private func workbenchWindowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow, window === workbenchWindow else { return }
+        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: window)
+        // Release the hosting graph and its UI tasks. Runtime ownership and the
+        // status item belong to the app delegate and continue independently.
+        workbenchWindow = nil
     }
 
     @IBAction func actionDashboard(_ sender: NSMenuItem?) {

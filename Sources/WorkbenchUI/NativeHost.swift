@@ -81,6 +81,7 @@ enum WorkbenchResources {
 struct NativeControls: View {
     let host: WorkbenchHost
     let surface: Color
+    let visible: Bool
     var connections: [Connection]? = nil
     @State private var status: WorkbenchHost.Status?
 
@@ -138,11 +139,12 @@ struct NativeControls: View {
         .buttonStyle(.bordered)
         .padding(14)
         .background(surface, in: RoundedRectangle(cornerRadius: 12))
-        .task {
+        .task(id: visible) {
+            guard visible else { return }
             while !Task.isCancelled {
                 let current = host.status()
                 if status != current { status = current }
-                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                do { try await Task.sleep(for: .seconds(1), tolerance: .milliseconds(150)) } catch { return }
             }
         }
     }
